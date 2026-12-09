@@ -1,12 +1,11 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpDown, Heart, SlidersHorizontal, Sparkles } from "lucide-react";
+import { ArrowUpDown, Heart, SlidersHorizontal } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { QuickViewModal } from "@/components/shop/QuickViewModal";
 import { ShopProductCard } from "@/components/shop/ShopProductCard";
-import { Badge } from "@/components/ui/Badge";
 import { Container } from "@/components/ui/Container";
 import {
   SHOP_CATEGORIES,
@@ -93,67 +92,39 @@ export function ShopCatalogView() {
 
   return (
     <>
-      {/* Editorial Shop Banner */}
-      <section className="relative overflow-hidden border-b border-parchment bg-cream/65 py-12 sm:py-16 lg:py-20">
+      {/* Full-Width Clean Shop Banner */}
+      <section className="relative flex min-h-[40vh] w-full items-center overflow-hidden border-b border-parchment sm:min-h-[46vh]">
+        <Image
+          src="/images/hero-himalayan-pantry.jpg"
+          alt="Chatori Pahadan Himalayan pantry collection"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
+        />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 right-0 h-80 w-80 rounded-full bg-mustard-soft/50 blur-3xl"
+          className="absolute inset-0 bg-gradient-to-r from-ink/80 via-ink/50 to-ink/25"
         />
 
-        <Container>
-          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-              className="space-y-4 lg:col-span-7"
-            >
-              <div className="flex flex-wrap items-center gap-2.5">
-                <Badge tone="mustard">
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  Shop All Products
-                </Badge>
-                <span className="font-mono text-xs tracking-[0.18em] text-forest uppercase">
-                  {SHOP_PRODUCTS.length} Small-Batch Provisions
-                </span>
-              </div>
-
-              <h1 className="font-display text-4xl leading-[1.04] font-semibold tracking-tight text-ink sm:text-5xl lg:text-6xl">
-                The Himalayan{" "}
-                <span className="italic text-chilli">Pantry</span> Collection
-              </h1>
-
-              <p className="max-w-2xl text-base leading-relaxed text-ink-muted sm:text-lg">
-                Sun-cured Pahadi pickles, Bilona A2 mountain ghee, rare foraged
-                morel mushrooms, and heirloom chutneys — jarred fresh in
-                Himachal Pradesh.
-              </p>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, scale: 0.97 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:col-span-5"
-            >
-              <div className="relative aspect-[16/10] overflow-hidden rounded-3xl border border-parchment bg-ivory p-2 shadow-md">
-                <div className="relative h-full w-full overflow-hidden rounded-2xl">
-                  <Image
-                    src="/images/hero-himalayan-pantry.jpg"
-                    alt="Chatori Pahadan jars, spices, and mountain pantry spread"
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 40vw"
-                    className="object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-ink/55 via-transparent to-transparent" />
-                  <p className="absolute bottom-3.5 left-4 font-mono text-[11px] tracking-[0.18em] text-mustard-soft uppercase">
-                    Free Pan-India Shipping Above ₹999
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-          </div>
+        <Container className="relative z-10 py-16 sm:py-24">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="max-w-2xl space-y-4 text-ivory"
+          >
+            <p className="text-xs font-semibold tracking-[0.22em] text-mustard-soft uppercase">
+              Shop All Products
+            </p>
+            <h1 className="font-display text-4xl leading-[1.06] font-semibold tracking-tight sm:text-6xl">
+              The Himalayan Pantry
+            </h1>
+            <p className="max-w-lg text-base leading-relaxed text-ivory/85 sm:text-lg">
+              Sun-cured Pahadi pickles, Bilona A2 desi ghee, wild Guchhi
+              mushrooms, and orchard specials.
+            </p>
+          </motion.div>
         </Container>
       </section>
 

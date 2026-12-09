@@ -1,13 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  /* Chatori Pahadan — Brand Palette */
   --bg-ivory: #faf6ee;
   --bg-cream: #f2e9da;
-  --border-parchment: #e5d8c3;
+  --border-parchment: #e4d7c2;
 
-  --ink-primary: #1f1a17;
-  --ink-muted: #5c524a;
+  --ink-primary: #1c1815;
+  --ink-muted: #5a5048;
 
   --accent-chilli: #9e1f1b;
   --accent-chilli-dark: #7a1411;
@@ -20,14 +19,12 @@
 }
 
 @theme inline {
-  /* Surface & Ink Tokens */
   --color-ivory: var(--bg-ivory);
   --color-cream: var(--bg-cream);
   --color-parchment: var(--border-parchment);
   --color-ink: var(--ink-primary);
   --color-ink-muted: var(--ink-muted);
 
-  /* Brand Accent Tokens */
   --color-chilli: var(--accent-chilli);
   --color-chilli-dark: var(--accent-chilli-dark);
   --color-mustard: var(--accent-mustard);
@@ -35,14 +32,12 @@
   --color-forest: var(--accent-forest);
   --color-forest-muted: var(--accent-forest-muted);
 
-  /* Semantic Aliases */
   --color-background: var(--bg-ivory);
   --color-foreground: var(--ink-primary);
 
-  /* Editorial Typography */
-  --font-display: var(--font-cormorant), Georgia, serif;
-  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-display: var(--font-prompt), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-inter), ui-monospace, monospace;
 }
 
 html {
