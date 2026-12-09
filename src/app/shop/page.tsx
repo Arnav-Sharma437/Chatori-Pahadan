@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { ShopFoundation } from "@/components/shop/ShopFoundation";
+import { ShopCatalogView } from "@/components/shop/ShopCatalogView";
 
 export const metadata: Metadata = {
   title: "Shop",
-  description: "Explore small-batch Himachali pickles, chutneys, and mountain spices.",
+  description:
+    "Shop small-batch Himachali pickles, Bilona A2 desi ghee, wild Guchhi mushrooms, and Pahadi specials.",
 };
 
 export default function ShopPage() {
-  return <ShopFoundation />;
+  return <ShopCatalogView />;
 }
