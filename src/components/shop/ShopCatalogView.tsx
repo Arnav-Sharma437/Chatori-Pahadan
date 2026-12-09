@@ -11,6 +11,7 @@ import { QuickViewModal } from "@/components/shop/QuickViewModal";
 import { ShopProductCard } from "@/components/shop/ShopProductCard";
 import { Container } from "@/components/ui/Container";
 import { HimalayanBackdrop } from "@/components/ui/HimalayanBackdrop";
+import { PopMarquee } from "@/components/ui/PopArt";
 import {
   SHOP_CATEGORIES,
   SHOP_PRODUCTS,
@@ -148,6 +149,8 @@ export function ShopCatalogView() {
           className="absolute -top-6 right-6 z-20 hidden h-20 w-20 sm:block lg:right-14"
         />
       </div>
+
+      <PopMarquee />
 
       {/* Filter Bar & Product Grid */}
       <section className="relative overflow-hidden bg-ivory py-12 sm:py-16">

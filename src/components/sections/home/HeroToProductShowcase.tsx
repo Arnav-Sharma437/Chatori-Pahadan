@@ -8,6 +8,7 @@ import { useCart } from "@/components/cart/CartContext";
 import { LinkButton } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { HimalayanBackdrop } from "@/components/ui/HimalayanBackdrop";
+import { PopMarquee, PopStarburst } from "@/components/ui/PopArt";
 import { SIGNATURE_JAR } from "@/data/products";
 import { cn } from "@/lib/cn";
 import { formatINR } from "@/utils/format";
@@ -118,7 +119,13 @@ export function HeroToProductShowcase() {
           <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
             {/* Target Product Image Slot */}
             <div className="lg:col-span-5">
-              <div className="glass-cream relative mx-auto aspect-square w-full max-w-md rounded-2xl border-2 border-ink p-5 shadow-[6px_6px_0px_#1c1815]">
+              <div className="bg-halftone-mustard glass-cream relative mx-auto aspect-square w-full max-w-md rounded-2xl border-2 border-ink p-5 shadow-[8px_8px_0px_#1c1815]">
+                <PopStarburst
+                  label="21-DAY"
+                  sublabel="SUN CURE"
+                  tone="mustard"
+                  className="absolute -top-8 -right-6 z-30 -rotate-6"
+                />
                 <motion.div
                   style={{
                     y: boxY,
@@ -220,6 +227,8 @@ export function HeroToProductShowcase() {
           </div>
         </Container>
       </section>
+
+      <PopMarquee />
     </div>
   );
 }

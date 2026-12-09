@@ -6,6 +6,7 @@ import { ProductCard } from "@/components/shop/ProductCard";
 import { LinkButton } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { HimalayanBackdrop } from "@/components/ui/HimalayanBackdrop";
+import { PopStarburst } from "@/components/ui/PopArt";
 import { PRODUCTS_DATA } from "@/data/products";
 
 export function BestsellingSection() {
@@ -61,7 +62,13 @@ export function BestsellingSection() {
               </p>
             </ScrollReveal>
 
-            <ScrollReveal delay={0.1}>
+            <ScrollReveal delay={0.1} className="flex items-center gap-5">
+              <PopStarburst
+                label="PAHADI"
+                sublabel="HEAT!"
+                tone="mustard"
+                className="hidden rotate-6 sm:inline-flex"
+              />
               <LinkButton href="/shop" variant="mustard" size="lg">
                 Shop All Jars
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { LinkButton } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
+import { PopStarburst } from "@/components/ui/PopArt";
 
 export function PromoBanner() {
   const [copied, setCopied] = useState(false);
@@ -20,11 +21,18 @@ export function PromoBanner() {
   }
 
   return (
-    <section className="w-full bg-chilli py-16 text-ivory sm:py-20">
-      <Container>
+    <section className="bg-halftone-pop relative w-full overflow-hidden border-t-2 border-ink bg-chilli py-16 text-ivory sm:py-20">
+      <Container className="relative z-10">
         <ScrollReveal>
           <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
-            <div className="max-w-2xl space-y-3">
+            <div className="flex items-center gap-6">
+              <PopStarburst
+                label="10% OFF"
+                sublabel="PAHADI10"
+                tone="mustard"
+                className="hidden shrink-0 -rotate-6 sm:inline-flex"
+              />
+              <div className="max-w-2xl space-y-3">
               <p className="text-xs font-semibold tracking-[0.22em] text-mustard-soft uppercase">
                 First Pantry Box Offer
               </p>
@@ -36,6 +44,7 @@ export function PromoBanner() {
               <p className="text-base leading-relaxed text-ivory/85">
                 Free pan-India shipping on orders above ₹999.
               </p>
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">

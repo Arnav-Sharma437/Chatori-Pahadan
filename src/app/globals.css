@@ -61,6 +61,17 @@ body {
   background-size: 22px 22px;
 }
 
+/* Pop Art Ben-Day Halftone Patterns */
+.bg-halftone-pop {
+  background-image: radial-gradient(rgba(28, 24, 21, 0.14) 2px, transparent 2px);
+  background-size: 14px 14px;
+}
+
+.bg-halftone-mustard {
+  background-image: radial-gradient(rgba(212, 150, 34, 0.25) 2.5px, transparent 2.5px);
+  background-size: 16px 16px;
+}
+
 /* Frosted Glassmorphism Surfaces */
 .glass-ivory {
   background: rgba(250, 246, 238, 0.72);
