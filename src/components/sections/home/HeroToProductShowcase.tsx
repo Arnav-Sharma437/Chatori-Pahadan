@@ -59,8 +59,8 @@ export function HeroToProductShowcase() {
 
   return (
     <div ref={showcaseRef} className="relative overflow-x-clip">
-      {/* 1. Full-Bleed Clean Hero Banner */}
-      <section className="relative flex min-h-[76vh] w-full items-center sm:min-h-[82vh]">
+      {/* 1. Full-Bleed Premium Editorial Hero Banner (No Glass Box) */}
+      <section className="relative flex min-h-[80vh] w-full items-center sm:min-h-[86vh]">
         <Image
           src="/images/hero-himalayan-pantry.jpg"
           alt="Chatori Pahadan artisanal Himachali food spread"
@@ -71,7 +71,11 @@ export function HeroToProductShowcase() {
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-ink/80 via-ink/45 to-ink/15"
+          className="absolute inset-0 bg-gradient-to-r from-ink/80 via-ink/40 to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-ink/45 to-transparent"
         />
 
         <Container className="relative z-10 py-20">
@@ -79,17 +83,20 @@ export function HeroToProductShowcase() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="glass-dark max-w-2xl space-y-6 rounded-3xl p-7 text-ivory sm:p-10"
+            className="max-w-2xl space-y-6 text-ivory"
           >
-            <p className="text-xs font-semibold tracking-[0.22em] text-mustard-soft uppercase">
-              Chatori Pahadan · Himachal Pradesh
-            </p>
+            <div className="flex items-center gap-3">
+              <span className="h-px w-8 bg-mustard-soft" />
+              <p className="text-xs font-semibold tracking-[0.26em] text-mustard-soft uppercase">
+                Chatori Pahadan · Himachal Pradesh
+              </p>
+            </div>
 
-            <h1 className="font-display text-4xl leading-[1.08] font-semibold tracking-tight sm:text-6xl lg:text-7xl">
+            <h1 className="font-display text-5xl leading-[1.03] font-semibold tracking-tight drop-shadow-sm sm:text-6xl lg:text-7xl">
               Sun-Cured Flavours of the Himalayas
             </h1>
 
-            <p className="max-w-lg text-base leading-relaxed text-ivory/85 sm:text-lg">
+            <p className="max-w-lg text-base leading-relaxed text-ivory/90 sm:text-lg">
               Small-batch Pahadi achaars, mountain chutneys, and heirloom
               spices crafted in Kangra and Kullu.
             </p>

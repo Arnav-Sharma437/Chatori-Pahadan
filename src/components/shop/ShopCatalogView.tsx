@@ -123,7 +123,7 @@ export function ShopCatalogView() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="glass-dark max-w-2xl space-y-4 rounded-3xl p-7 text-ivory sm:p-9"
+            className="max-w-2xl space-y-4 text-ivory"
           >
             <p className="text-xs font-semibold tracking-[0.22em] text-mustard-soft uppercase">
               Shop All Products

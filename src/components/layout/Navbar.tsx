@@ -15,7 +15,7 @@ export function Navbar() {
   const { totalItems, openCart } = useCart();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-parchment/80 bg-ivory/75 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-ink/10 bg-ivory/65 shadow-[0_4px_24px_rgba(28,24,21,0.06)] backdrop-blur-2xl supports-[backdrop-filter]:bg-ivory/60">
       <div className="border-b border-parchment/70 bg-forest px-4 py-1.5 text-center text-[11px] font-medium tracking-[0.16em] text-ivory uppercase">
         Sun-cured in Himachal · Free Pan-India Shipping Above ₹999 · Use Code{" "}
         <span className="text-mustard-soft">PAHADI10</span>
