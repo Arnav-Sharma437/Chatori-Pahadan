@@ -12,46 +12,44 @@ import { Container } from "@/components/ui/Container";
 import { PRODUCTS_DATA } from "@/data/products";
 
 /**
- * Unified scroll journey:
- * The center product from "Foraged & Small-Batch Reserves" travels down
- * with scroll directly into the open Pahadi Farm kraft box below,
- * which then folds its flaps shut with "Ready to Ship with Pahadi Farm".
+ * Reserves section followed by the Pahadi Farm Kraft Box section.
+ * A clean isolated jar glides down from above the box, visibly drops
+ * inside behind the front kraft wall, and the box flaps fold shut.
  */
 export function SpecialReservesToBox() {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const boxStageRef = useRef<HTMLDivElement>(null);
   const specialItems = PRODUCTS_DATA.filter((p) => p.isSpecialCollection);
-  const travelingProduct = specialItems[1] ?? specialItems[0];
 
   const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end end"],
+    target: boxStageRef,
+    offset: ["start end", "center center"],
   });
 
   const smooth = useSpring(scrollYProgress, {
-    stiffness: 110,
+    stiffness: 105,
     damping: 22,
     mass: 0.7,
   });
 
-  // Travels from the center Reserves card down into the open kraft box below
-  const jarY = useTransform(smooth, [0.12, 0.58, 0.72], [0, 380, 460]);
-  const jarScale = useTransform(smooth, [0.12, 0.58, 0.72], [0.85, 0.7, 0.55]);
-  const jarRotate = useTransform(smooth, [0.12, 0.4, 0.65], [0, -8, 0]);
-  const jarOpacity = useTransform(smooth, [0.1, 0.2, 0.6, 0.74], [0, 1, 1, 0]);
+  // Jar glides cleanly from above the open box straight down INSIDE the box mouth
+  const jarY = useTransform(smooth, [0, 0.58, 0.75], [-190, 20, 115]);
+  const jarScale = useTransform(smooth, [0, 0.58, 0.75], [1, 0.86, 0.76]);
+  const jarRotate = useTransform(smooth, [0, 0.35, 0.6], [-8, 3, 0]);
+  const jarOpacity = useTransform(smooth, [0, 0.12, 0.65, 0.78], [0, 1, 1, 0]);
 
-  // Box flaps fold shut once the reserve jar lands inside
-  const leftFlapRotate = useTransform(smooth, [0.56, 0.86], [-28, 86]);
-  const rightFlapRotate = useTransform(smooth, [0.56, 0.86], [28, -86]);
-  const topFlapScaleY = useTransform(smooth, [0.64, 0.92], [1, -0.95]);
+  // Box flaps fold closed after the jar is inside
+  const leftFlapRotate = useTransform(smooth, [0.58, 0.88], [-28, 86]);
+  const rightFlapRotate = useTransform(smooth, [0.58, 0.88], [28, -86]);
+  const topFlapScaleY = useTransform(smooth, [0.66, 0.94], [1, -0.95]);
 
-  // Ready to Ship reveal
-  const sealedOpacity = useTransform(smooth, [0.78, 0.95], [0, 1]);
-  const sealedY = useTransform(smooth, [0.78, 0.95], [14, 0]);
+  // Ready to Ship confirmation
+  const sealedOpacity = useTransform(smooth, [0.8, 0.96], [0, 1]);
+  const sealedY = useTransform(smooth, [0.8, 0.96], [14, 0]);
 
   return (
-    <div ref={containerRef} className="relative overflow-x-clip">
-      {/* 1. Foraged & Small-Batch Reserves Section */}
-      <section className="relative border-b border-parchment bg-cream py-20 sm:py-28">
+    <>
+      {/* 1. Foraged & Small-Batch Reserves Section (Clean, Unobstructed Cards) */}
+      <section className="relative overflow-x-clip border-b border-parchment bg-cream py-20 sm:py-28">
         <ScrollGarnish
           variant="chilli"
           degrees={260}
@@ -72,43 +70,23 @@ export function SpecialReservesToBox() {
             </p>
           </ScrollReveal>
 
-          <div className="relative grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
             {specialItems.map((product, index) => (
-              <div key={product.id} className="relative h-full">
-                <ScrollReveal delay={index * 0.1} className="h-full">
-                  <ProductCard product={product} colorIndex={index + 1} />
-                </ScrollReveal>
-
-                {/* Traveling Reserve Jar emerging from the center card on scroll */}
-                {index === 1 && travelingProduct ? (
-                  <motion.div
-                    style={{
-                      y: jarY,
-                      scale: jarScale,
-                      rotate: jarRotate,
-                      opacity: jarOpacity,
-                    }}
-                    className="pointer-events-none absolute top-16 left-1/2 z-30 h-44 w-44 -translate-x-1/2 overflow-hidden rounded-2xl border-2 border-ivory bg-ivory shadow-2xl will-change-transform sm:h-52 sm:w-52"
-                  >
-                    <Image
-                      src={travelingProduct.image}
-                      alt={travelingProduct.name}
-                      fill
-                      sizes="208px"
-                      className="object-cover"
-                    />
-                  </motion.div>
-                ) : null}
-              </div>
+              <ScrollReveal key={product.id} delay={index * 0.1} className="h-full">
+                <ProductCard product={product} colorIndex={index + 1} />
+              </ScrollReveal>
             ))}
           </div>
         </Container>
       </section>
 
       {/* 2. Pahadi Farm Kraft Box Packing Section */}
-      <section className="relative border-b border-parchment bg-ivory py-20 sm:py-28">
+      <section
+        ref={boxStageRef}
+        className="relative overflow-x-clip border-b border-parchment bg-ivory py-24 sm:py-32"
+      >
         <Container>
-          <div className="mb-12 text-center">
+          <div className="mb-16 text-center">
             <p className="text-xs font-semibold tracking-[0.22em] text-chilli uppercase">
               Packed Fresh To Order
             </p>
@@ -116,14 +94,14 @@ export function SpecialReservesToBox() {
               Ready to Ship with Pahadi Farm
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-base text-ink-muted">
-              Your small-batch reserve jar settles straight into our cushioned,
-              plastic-free kraft box — sealed fresh in Himachal.
+              Watch our small-batch jar drop straight into our cushioned kraft
+              box and seal for dispatch.
             </p>
           </div>
 
-          <div className="relative mx-auto flex max-w-xl flex-col items-center pt-6 pb-4">
-            <div className="relative z-10 w-full max-w-md">
-              {/* Top Lid Flap */}
+          <div className="relative mx-auto flex max-w-xl flex-col items-center pt-20 pb-4">
+            <div className="relative w-full max-w-md">
+              {/* Top Lid Flap (z-10 behind jar while open) */}
               <motion.div
                 style={{
                   scaleY: topFlapScaleY,
@@ -136,30 +114,50 @@ export function SpecialReservesToBox() {
                 </span>
               </motion.div>
 
+              {/* Isolated Single Jar (z-20: sits in front of open back/lid, drops behind z-30 front wall!) */}
+              <motion.div
+                style={{
+                  y: jarY,
+                  scale: jarScale,
+                  rotate: jarRotate,
+                  opacity: jarOpacity,
+                }}
+                className="pointer-events-none absolute -top-10 left-1/2 z-20 h-44 w-44 -translate-x-1/2 will-change-transform sm:h-52 sm:w-52"
+              >
+                <Image
+                  src="/images/achaar-jar-hero.jpg"
+                  alt="Pahadi Farm Achaar Jar entering box"
+                  fill
+                  sizes="208px"
+                  className="object-contain mix-blend-multiply drop-shadow-xl"
+                />
+              </motion.div>
+
               {/* Box Interior + Side Flaps + Front Wall */}
               <div className="relative mx-auto w-[86%]">
-                <div className="relative flex h-20 items-end justify-around overflow-hidden border-x-2 border-[#8D6438] bg-[#6E4D29] px-6">
-                  <div className="relative h-16 w-16 overflow-hidden rounded-t-lg border border-parchment bg-chilli/80">
+                {/* Inner dark recess (z-10) */}
+                <div className="relative z-10 flex h-20 items-end justify-around overflow-hidden border-x-2 border-[#8D6438] bg-[#6E4D29] px-6">
+                  <div className="relative h-14 w-14 overflow-hidden rounded-t-lg border border-parchment bg-chilli/80">
                     <Image
-                      src="/images/achaar-jar-hero.jpg"
+                      src="/images/hero-himalayan-pantry.jpg"
                       alt="Pahadi Reserve Jar 1"
                       fill
-                      sizes="64px"
+                      sizes="56px"
                       className="object-cover"
                     />
                   </div>
-                  <div className="relative h-16 w-16 overflow-hidden rounded-t-lg border border-parchment bg-mustard/80">
+                  <div className="relative h-14 w-14 overflow-hidden rounded-t-lg border border-parchment bg-mustard/80">
                     <Image
                       src="/images/chutney-preserves.jpg"
                       alt="Pahadi Reserve Jar 2"
                       fill
-                      sizes="64px"
+                      sizes="56px"
                       className="object-cover"
                     />
                   </div>
                 </div>
 
-                {/* Left & Right Folding Side Flaps */}
+                {/* Left & Right Folding Side Flaps (z-30) */}
                 <motion.div
                   style={{ rotate: leftFlapRotate, transformOrigin: "top right" }}
                   className="pointer-events-none absolute top-0 -left-14 z-30 h-20 w-14 rounded-l-sm border-2 border-[#9B7042] bg-[#C89B69] shadow-md will-change-transform sm:-left-16 sm:w-16"
@@ -169,7 +167,7 @@ export function SpecialReservesToBox() {
                   className="pointer-events-none absolute top-0 -right-14 z-30 h-20 w-14 rounded-r-sm border-2 border-[#9B7042] bg-[#C89B69] shadow-md will-change-transform sm:-right-16 sm:w-16"
                 />
 
-                {/* Front Kraft Box Wall */}
+                {/* Front Kraft Box Wall (z-30: jar visibly slides behind this wall into the box!) */}
                 <div className="relative z-30 flex h-44 flex-col items-center justify-center border-2 border-[#9B7042] bg-[#CFA372] px-6 text-center shadow-[0_22px_35px_-12px_rgba(28,24,21,0.35)] sm:h-48">
                   <p className="font-display text-2xl font-bold tracking-tight text-[#2B1E12] sm:text-3xl">
                     Ready to Ship with Pahadi Farm
@@ -199,6 +197,6 @@ export function SpecialReservesToBox() {
           </div>
         </Container>
       </section>
-    </div>
+    </>
   );
 }
