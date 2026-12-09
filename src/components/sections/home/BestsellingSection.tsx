@@ -14,13 +14,12 @@ export function BestsellingSection() {
 
   return (
     <div className="relative overflow-x-clip">
-      {/* Top Flowing Wave Transition + Statement Band (Mirchiwalla-inspired) */}
+      {/* Top Flowing Wave Transition + Pahadi Statement Band */}
       <div className="relative bg-ivory pt-4">
-        <FlowingWave fillClass="text-chilli" flip duration={20} />
+        <FlowingWave fillClass="text-forest" flip duration={22} />
 
-        <div className="relative py-14 sm:py-20">
+        <div className="relative py-16 sm:py-20">
           <HimalayanBackdrop variant="botanical" />
-          {/* Scroll-rotating garnishes */}
           <ScrollGarnish
             variant="achaar-bowl"
             degrees={320}
@@ -32,40 +31,43 @@ export function BestsellingSection() {
             className="absolute -bottom-8 right-4 z-20 h-20 w-20 sm:right-14 sm:h-28 sm:w-28"
           />
 
-          <Container className="text-center">
-            <ScrollReveal>
-              <h2 className="mx-auto max-w-4xl font-display text-4xl leading-[1.02] font-bold tracking-tight text-ink uppercase sm:text-6xl lg:text-7xl">
-                Himachal in a Jar. Four Valleys, Endless Flavour.
+          <Container className="relative z-10 text-center">
+            <ScrollReveal className="space-y-3">
+              <p className="text-xs font-semibold tracking-[0.24em] text-chilli uppercase">
+                Wild &amp; Pure · Himachal Pradesh
+              </p>
+              <h2 className="mx-auto max-w-4xl font-display text-4xl leading-[1.08] font-semibold tracking-tight text-ink sm:text-5xl lg:text-6xl">
+                Four Valleys in a Jar, Sun-Cured the Pahadi Way.
               </h2>
             </ScrollReveal>
           </Container>
         </div>
 
-        <FlowingWave fillClass="text-chilli" duration={18} />
+        <FlowingWave fillClass="text-forest" duration={20} />
       </div>
 
-      {/* Bold Chilli-Red Bestselling Product Showcase */}
-      <section className="relative overflow-hidden bg-chilli py-16 text-ivory sm:py-24">
+      {/* Deep Deodar Forest Green Bestselling Showcase */}
+      <section className="relative overflow-hidden bg-forest py-16 text-ivory sm:py-24">
         <HimalayanBackdrop variant="dark-botanical" />
         <Container className="relative z-10 space-y-12">
           <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
-            <ScrollReveal className="space-y-2">
-              <p className="text-xs font-bold tracking-[0.22em] text-mustard-soft uppercase">
-                Bestselling Products
+            <ScrollReveal className="space-y-2.5">
+              <p className="text-xs font-semibold tracking-[0.22em] text-mustard-soft uppercase">
+                Bestselling Provisions
               </p>
-              <h3 className="font-display text-4xl leading-none font-bold tracking-tight uppercase sm:text-6xl">
-                Meet the Mountain Bestsellers
+              <h3 className="font-display text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">
+                Most Loved Mountain Jars
               </h3>
-              <p className="max-w-xl text-base text-ivory/85 sm:text-lg">
-                Sun-cured in Kangra and Kullu — big flavour, honest ingredients,
-                and reusable glass jars.
+              <p className="max-w-xl text-base text-ivory/80 sm:text-lg">
+                Handcrafted in small batches across Kangra, Kullu, and Kinnaur —
+                honest ingredients sealed in reusable glass.
               </p>
             </ScrollReveal>
 
             <ScrollReveal delay={0.1} className="flex items-center gap-5">
               <PopStarburst
-                label="PAHADI"
-                sublabel="HEAT!"
+                label="Wild &"
+                sublabel="Pure"
                 tone="mustard"
                 className="hidden rotate-6 sm:inline-flex"
               />
@@ -87,7 +89,7 @@ export function BestsellingSection() {
       </section>
 
       <div className="relative bg-ivory">
-        <FlowingWave fillClass="text-chilli" flip duration={22} />
+        <FlowingWave fillClass="text-forest" flip duration={24} />
       </div>
     </div>
   );

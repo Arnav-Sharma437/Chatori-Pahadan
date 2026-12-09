@@ -13,11 +13,11 @@ interface ProductCardProps {
   colorIndex?: number;
 }
 
-const CARD_BACKDROPS = [
-  "bg-mustard",
-  "bg-forest",
-  "bg-chilli-dark",
-  "bg-[#C85A17]",
+const EARTHY_BACKDROPS = [
+  "bg-[#EFE4D1]",
+  "bg-[#E3EAD9]",
+  "bg-[#F3E4CC]",
+  "bg-[#EAE0D5]",
 ] as const;
 
 export function ProductCard({ product, colorIndex = 0 }: ProductCardProps) {
@@ -26,7 +26,7 @@ export function ProductCard({ product, colorIndex = 0 }: ProductCardProps) {
   const { addItem } = useCart();
 
   const activeVariant = product.variants[selectedIndex] ?? product.variants[0];
-  const backdropClass = CARD_BACKDROPS[colorIndex % CARD_BACKDROPS.length];
+  const backdropClass = EARTHY_BACKDROPS[colorIndex % EARTHY_BACKDROPS.length];
 
   function handleAdd() {
     addItem({
@@ -43,11 +43,11 @@ export function ProductCard({ product, colorIndex = 0 }: ProductCardProps) {
   }
 
   return (
-    <article className="group relative flex flex-col border-2 border-ink bg-ivory p-4 shadow-[6px_6px_0px_#1c1815] transition-transform duration-300 hover:-translate-y-1.5 sm:p-5">
-      {/* Bold Color-Blocked Product Frame */}
+    <article className="group relative flex flex-col overflow-hidden rounded-3xl border border-parchment bg-ivory p-4 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-forest/35 hover:shadow-xl sm:p-5">
+      {/* Earthy Organic Product Frame */}
       <div
         className={cn(
-          "relative aspect-[4/4.2] w-full overflow-hidden border-2 border-ink",
+          "relative aspect-[4/4.2] w-full overflow-hidden rounded-2xl",
           backdropClass
         )}
       >
@@ -56,36 +56,39 @@ export function ProductCard({ product, colorIndex = 0 }: ProductCardProps) {
           alt={product.name}
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className="object-cover mix-blend-normal transition-transform duration-700 ease-out group-hover:scale-105"
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />
 
-        {product.heatLevel > 0 ? (
-          <span
-            title={`Spice level ${product.heatLevel} of 3`}
-            className="absolute top-3 right-3 inline-flex items-center gap-0.5 border border-ink bg-ivory px-2.5 py-1 text-chilli"
-          >
-            {Array.from({ length: product.heatLevel }).map((_, i) => (
-              <Flame key={i} className="h-3.5 w-3.5 fill-chilli" aria-hidden="true" />
-            ))}
-          </span>
-        ) : null}
+        <div className="absolute inset-x-3.5 top-3.5 flex items-start justify-between gap-2">
+          {product.badge ? (
+            <span className="rounded-full bg-ivory/90 px-3 py-1 text-[11px] font-semibold tracking-wider text-forest uppercase shadow-xs backdrop-blur-xs">
+              {product.badge}
+            </span>
+          ) : (
+            <span />
+          )}
+
+          {product.heatLevel > 0 ? (
+            <span
+              title={`Spice level ${product.heatLevel} of 3`}
+              className="inline-flex items-center gap-0.5 rounded-full bg-ivory/90 px-2.5 py-1 text-chilli shadow-xs backdrop-blur-xs"
+            >
+              {Array.from({ length: product.heatLevel }).map((_, i) => (
+                <Flame key={i} className="h-3.5 w-3.5 fill-chilli" aria-hidden="true" />
+              ))}
+            </span>
+          ) : null}
+        </div>
       </div>
 
-      {/* Playful Tilted Sticker */}
-      {product.badge ? (
-        <span className="pointer-events-none absolute top-3 left-3 z-10 -rotate-6 border-2 border-ink bg-mustard px-3 py-1 font-display text-xs font-bold tracking-wider text-ink uppercase shadow-xs">
-          {product.badge}
-        </span>
-      ) : null}
-
-      {/* Bold Editorial Typography & Controls */}
+      {/* Warm Pahadi Editorial Details */}
       <div className="flex flex-1 flex-col justify-between pt-5">
         <div className="space-y-1.5">
-          <p className="text-xs font-bold tracking-[0.16em] text-forest uppercase">
+          <p className="text-xs font-semibold tracking-[0.16em] text-forest uppercase">
             {product.origin}
           </p>
 
-          <h3 className="font-display text-2xl leading-tight font-bold tracking-tight text-ink uppercase sm:text-[1.65rem]">
+          <h3 className="font-display text-2xl leading-snug font-semibold tracking-tight text-ink">
             {product.name}
           </h3>
 
@@ -103,10 +106,10 @@ export function ProductCard({ product, colorIndex = 0 }: ProductCardProps) {
                   type="button"
                   onClick={() => setSelectedIndex(idx)}
                   className={cn(
-                    "border px-3 py-1 text-xs font-bold tracking-wide uppercase transition-colors",
+                    "rounded-full border px-3.5 py-1 text-xs font-medium transition-colors",
                     idx === selectedIndex
-                      ? "border-ink bg-ink text-ivory"
-                      : "border-parchment bg-cream text-ink hover:border-ink"
+                      ? "border-forest bg-forest text-ivory"
+                      : "border-parchment bg-cream/65 text-ink-muted hover:border-forest/40 hover:text-ink"
                   )}
                 >
                   {variant.weight}
@@ -120,7 +123,7 @@ export function ProductCard({ product, colorIndex = 0 }: ProductCardProps) {
                   {formatINR(activeVariant.compareAtPrice)}
                 </span>
               ) : null}
-              <span className="font-display text-2xl font-bold text-ink">
+              <span className="font-display text-2xl font-semibold text-ink">
                 {formatINR(activeVariant.price)}
               </span>
             </div>
@@ -130,10 +133,10 @@ export function ProductCard({ product, colorIndex = 0 }: ProductCardProps) {
             type="button"
             onClick={handleAdd}
             className={cn(
-              "flex w-full items-center justify-center gap-2 border-2 border-ink px-5 py-3.5 font-display text-sm font-bold tracking-wider uppercase transition-colors",
+              "flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 font-display text-sm font-medium tracking-wide transition-colors",
               justAdded
                 ? "bg-forest text-ivory"
-                : "bg-chilli text-ivory hover:bg-mustard hover:text-ink"
+                : "bg-chilli text-ivory hover:bg-chilli-dark"
             )}
           >
             {justAdded ? (

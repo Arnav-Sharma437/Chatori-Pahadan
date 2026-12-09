@@ -18,20 +18,18 @@ export function SpecialCollectionSection() {
       />
 
       <Container className="relative z-10 space-y-12">
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <ScrollReveal className="space-y-3">
-            <p className="text-xs font-bold tracking-[0.22em] text-chilli uppercase">
-              Our Special Pahadi Collection
-            </p>
-            <h2 className="font-display text-4xl leading-[1.05] font-bold tracking-tight text-ink uppercase sm:text-6xl">
-              Foraged &amp; Small-Batch Reserves
-            </h2>
-            <p className="max-w-2xl text-base leading-relaxed text-ink-muted sm:text-lg">
-              Limited-window Himalayan treasures — wild fiddlehead ferns, spring
-              Buransh petals, and Kotgarh orchard plums.
-            </p>
-          </ScrollReveal>
-        </div>
+        <ScrollReveal className="space-y-2.5">
+          <p className="text-xs font-semibold tracking-[0.22em] text-chilli uppercase">
+            Our Special Pahadi Collection
+          </p>
+          <h2 className="font-display text-4xl leading-tight font-semibold tracking-tight text-ink sm:text-5xl">
+            Foraged &amp; Small-Batch Reserves
+          </h2>
+          <p className="max-w-2xl text-base leading-relaxed text-ink-muted sm:text-lg">
+            Limited-window Himalayan treasures — wild fiddlehead ferns, spring
+            Buransh petals, and Kotgarh orchard plums.
+          </p>
+        </ScrollReveal>
 
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
           {specialItems.map((product, index) => (

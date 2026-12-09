@@ -6,33 +6,34 @@ import { cn } from "@/lib/cn";
 interface PopStarburstProps {
   label: string;
   sublabel?: string;
-  tone?: "mustard" | "chilli" | "ivory";
+  tone?: "mustard" | "chilli" | "ivory" | "forest";
   className?: string;
 }
 
 const TONE_STYLES = {
-  mustard: { fill: "#D49622", text: "text-ink" },
-  chilli: { fill: "#9E1F1B", text: "text-ivory" },
-  ivory: { fill: "#FAF6EE", text: "text-ink" },
+  mustard: { fill: "#D49622", stroke: "#2B231D", text: "text-ink" },
+  chilli: { fill: "#9E1F1B", stroke: "#FAF6EE", text: "text-ivory" },
+  ivory: { fill: "#FAF6EE", stroke: "#223F2B", text: "text-forest" },
+  forest: { fill: "#223F2B", stroke: "#F5E3B3", text: "text-mustard-soft" },
 } as const;
 
 /**
- * Classic Pop Art 14-point comic starburst sticker with bold ink outline.
+ * Artisanal Pahadi heritage seal / stamp with soft organic edges.
  */
 export function PopStarburst({
   label,
   sublabel,
-  tone = "mustard",
+  tone = "forest",
   className,
 }: PopStarburstProps) {
   const style = TONE_STYLES[tone];
 
   return (
     <motion.div
-      whileHover={{ scale: 1.08, rotate: 6 }}
-      transition={{ type: "spring", stiffness: 280, damping: 18 }}
+      whileHover={{ scale: 1.06, rotate: 4 }}
+      transition={{ type: "spring", stiffness: 240, damping: 20 }}
       className={cn(
-        "relative inline-flex h-28 w-28 items-center justify-center select-none drop-shadow-[4px_4px_0px_#1c1815] sm:h-32 sm:w-32",
+        "relative inline-flex h-24 w-24 items-center justify-center select-none drop-shadow-[0_10px_20px_rgba(28,24,21,0.18)] sm:h-28 sm:w-28",
         className
       )}
     >
@@ -41,26 +42,30 @@ export function PopStarburst({
         aria-hidden="true"
         className="absolute inset-0 h-full w-full"
       >
-        <polygon
-          points="60,3 71,22 93,12 91,34 114,38 100,56 117,73 95,80 100,102 78,96 70,117 55,100 37,114 35,92 12,96 22,76 4,62 23,49 12,28 34,30 39,8 55,22"
-          fill={style.fill}
-          stroke="#1C1815"
-          strokeWidth="3.5"
-          strokeLinejoin="round"
+        <circle cx="60" cy="60" r="54" fill={style.fill} />
+        <circle
+          cx="60"
+          cy="60"
+          r="47"
+          fill="none"
+          stroke={style.stroke}
+          strokeWidth="1.5"
+          strokeDasharray="4 4"
+          opacity="0.7"
         />
       </svg>
 
       <div
         className={cn(
-          "relative z-10 flex flex-col items-center justify-center px-3 text-center leading-none",
+          "relative z-10 flex flex-col items-center justify-center px-3 text-center leading-tight",
           style.text
         )}
       >
-        <span className="font-display text-sm font-bold tracking-tight uppercase sm:text-base">
+        <span className="font-display text-xs font-semibold tracking-wider uppercase sm:text-sm">
           {label}
         </span>
         {sublabel ? (
-          <span className="mt-0.5 text-[10px] font-bold tracking-wider uppercase opacity-90">
+          <span className="mt-0.5 text-[9px] font-medium tracking-[0.16em] uppercase opacity-90">
             {sublabel}
           </span>
         ) : null}
@@ -70,38 +75,38 @@ export function PopStarburst({
 }
 
 const MARQUEE_ITEMS = [
-  "SUN-CURED 21 DAYS",
-  "KANGRA LAL MIRCH",
-  "100% KACHI GHANI OIL",
-  "HIMALAYAN A2 GHEE",
-  "ZERO PRESERVATIVES",
-  "WILD KULLU FORAGE",
+  "WILD & PURE",
+  "SUN-CURED 21 DAYS IN HIMACHAL",
+  "COLD-PRESSED KACHI GHANI OIL",
+  "WOMEN-LED PAHADI KITCHENS",
+  "ZERO SYNTHETIC PRESERVATIVES",
+  "SINGLE-ORIGIN MOUNTAIN HARVEST",
 ] as const;
 
 /**
- * High-energy Pop Art marquee ticker strip.
+ * Earthy Pahadi ticker strip in deep deodar forest green & warm mustard.
  */
 export function PopMarquee({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "relative w-full overflow-hidden border-y-2 border-ink bg-mustard py-3.5 text-ink select-none",
+        "relative w-full overflow-hidden border-y border-parchment bg-forest py-3.5 text-ivory select-none",
         className
       )}
     >
       <motion.div
         animate={{ x: ["0%", "-50%"] }}
-        transition={{ duration: 24, repeat: Infinity, ease: "linear" }}
+        transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
         className="flex w-max items-center gap-8 whitespace-nowrap will-change-transform"
       >
         {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS, ...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map(
           (text, idx) => (
             <span
               key={idx}
-              className="inline-flex items-center gap-6 font-display text-sm font-bold tracking-[0.18em] uppercase sm:text-base"
+              className="inline-flex items-center gap-6 font-display text-xs font-medium tracking-[0.22em] text-mustard-soft uppercase sm:text-sm"
             >
               <span>{text}</span>
-              <span className="inline-block h-2.5 w-2.5 rotate-45 border border-ink bg-chilli" />
+              <span className="inline-block h-1.5 w-1.5 rotate-45 bg-mustard" />
             </span>
           )
         )}

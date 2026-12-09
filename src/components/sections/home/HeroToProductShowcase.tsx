@@ -119,12 +119,12 @@ export function HeroToProductShowcase() {
           <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
             {/* Target Product Image Slot */}
             <div className="lg:col-span-5">
-              <div className="bg-halftone-mustard glass-cream relative mx-auto aspect-square w-full max-w-md rounded-2xl border-2 border-ink p-5 shadow-[8px_8px_0px_#1c1815]">
+              <div className="glass-cream relative mx-auto aspect-square w-full max-w-md rounded-3xl border border-parchment p-5 shadow-lg">
                 <PopStarburst
-                  label="21-DAY"
-                  sublabel="SUN CURE"
-                  tone="mustard"
-                  className="absolute -top-8 -right-6 z-30 -rotate-6"
+                  label="21-Day"
+                  sublabel="Sun Cure"
+                  tone="forest"
+                  className="absolute -top-7 -right-5 z-30 -rotate-6"
                 />
                 <motion.div
                   style={{
@@ -132,7 +132,7 @@ export function HeroToProductShowcase() {
                     scale: boxScale,
                     rotate: boxRotate,
                   }}
-                  className="relative z-20 h-full w-full overflow-hidden rounded-xl border border-parchment bg-ivory shadow-2xl will-change-transform"
+                  className="relative z-20 h-full w-full overflow-hidden rounded-2xl border border-parchment bg-ivory shadow-xl will-change-transform"
                 >
                   <Image
                     src={SIGNATURE_JAR.image}

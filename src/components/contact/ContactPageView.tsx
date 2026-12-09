@@ -113,7 +113,7 @@ export function ContactPageView() {
           <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
             {/* Left Column: Direct Details, WhatsApp & Socials */}
             <ScrollReveal className="space-y-8 lg:col-span-5">
-              <div className="space-y-5 border-2 border-ink bg-cream/55 p-6 shadow-[6px_6px_0px_#1c1815] sm:p-8">
+              <div className="glass-ivory space-y-5 rounded-3xl border border-parchment p-6 shadow-sm sm:p-8">
                 <div className="space-y-1">
                   <p className="text-xs font-bold tracking-[0.2em] text-forest uppercase">
                     Direct Connect
@@ -196,7 +196,7 @@ export function ContactPageView() {
               </div>
 
               {/* Social Links */}
-              <div className="border-2 border-ink bg-ivory p-6 sm:p-7">
+              <div className="glass-ivory rounded-3xl border border-parchment p-6 sm:p-7">
                 <p className="text-xs font-bold tracking-[0.2em] text-chilli uppercase">
                   Follow the Harvest
                 </p>
@@ -229,7 +229,7 @@ export function ContactPageView() {
 
             {/* Right Column: Contact Form */}
             <ScrollReveal delay={0.1} className="lg:col-span-7">
-              <div className="border-2 border-ink bg-ivory p-6 shadow-[6px_6px_0px_#1c1815] sm:p-10">
+              <div className="glass-ivory rounded-3xl border border-parchment p-6 shadow-sm sm:p-10">
                 {submitted ? (
                   <motion.div
                     initial={{ opacity: 0, scale: 0.96 }}

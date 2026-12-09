@@ -177,7 +177,7 @@ export function ProductDetailView({
           <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
             {/* Left: Large Image Gallery + Thumbnails */}
             <div className="space-y-4 lg:col-span-6">
-              <div className="relative aspect-[4/4.2] w-full overflow-hidden border-2 border-ink bg-cream shadow-[8px_8px_0px_#1c1815]">
+              <div className="relative aspect-[4/4.2] w-full overflow-hidden rounded-3xl border border-parchment bg-cream shadow-lg">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activeImage}
@@ -222,10 +222,10 @@ export function ProductDetailView({
                       onClick={() => setActiveImageIdx(idx)}
                       aria-label={`View image ${idx + 1} of ${product.name}`}
                       className={cn(
-                        "relative aspect-[4/3] overflow-hidden border-2 transition-all",
+                        "relative aspect-[4/3] overflow-hidden rounded-2xl border transition-all",
                         isActive
-                          ? "border-chilli shadow-[4px_4px_0px_#9e1f1b]"
-                          : "border-ink/30 opacity-75 hover:border-ink hover:opacity-100"
+                          ? "border-chilli ring-2 ring-chilli/30"
+                          : "border-parchment opacity-75 hover:border-forest/40 hover:opacity-100"
                       )}
                     >
                       <Image
@@ -559,7 +559,7 @@ export function ProductDetailView({
       </section>
 
       {/* Related Products Carousel */}
-      <section className="relative overflow-hidden bg-chilli py-16 text-ivory sm:py-24">
+      <section className="relative overflow-hidden bg-forest py-16 text-ivory sm:py-24">
         <HimalayanBackdrop variant="dark-botanical" />
         <Container className="relative z-10 space-y-10">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">

@@ -21,13 +21,13 @@ export function PromoBanner() {
   }
 
   return (
-    <section className="bg-halftone-pop relative w-full overflow-hidden border-t-2 border-ink bg-chilli py-16 text-ivory sm:py-20">
+    <section className="relative w-full overflow-hidden border-t border-parchment bg-chilli py-16 text-ivory sm:py-20">
       <Container className="relative z-10">
         <ScrollReveal>
           <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
             <div className="flex items-center gap-6">
               <PopStarburst
-                label="10% OFF"
+                label="10% Off"
                 sublabel="PAHADI10"
                 tone="mustard"
                 className="hidden shrink-0 -rotate-6 sm:inline-flex"

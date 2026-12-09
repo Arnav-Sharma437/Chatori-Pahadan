@@ -141,7 +141,7 @@ export function ShopCatalogView() {
         </Container>
       </section>
 
-      <div className="relative overflow-x-clip bg-chilli">
+      <div className="relative overflow-x-clip bg-forest">
         <FlowingWave fillClass="text-ivory" duration={20} />
         <ScrollGarnish
           variant="nimbu"
