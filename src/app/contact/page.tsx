@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { ContactFoundation } from "@/components/contact/ContactFoundation";
+import { ContactPageView } from "@/components/contact/ContactPageView";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Get in touch with Chatori Pahadan for orders, gifting, and stockist inquiries.",
+  description:
+    "Write to Chatori Pahadan in Palampur, Himachal Pradesh for orders, gifting boxes, and stockist inquiries.",
 };
 
 export default function ContactPage() {
-  return <ContactFoundation />;
+  return <ContactPageView />;
 }
