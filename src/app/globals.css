@@ -1,26 +1,62 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Chatori Pahadan — Brand Palette */
+  --bg-ivory: #faf6ee;
+  --bg-cream: #f2e9da;
+  --border-parchment: #e5d8c3;
+
+  --ink-primary: #1f1a17;
+  --ink-muted: #5c524a;
+
+  --accent-chilli: #9e1f1b;
+  --accent-chilli-dark: #7a1411;
+
+  --accent-mustard: #d49622;
+  --accent-mustard-soft: #f5e3b3;
+
+  --accent-forest: #223f2b;
+  --accent-forest-muted: #3d5a45;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Surface & Ink Tokens */
+  --color-ivory: var(--bg-ivory);
+  --color-cream: var(--bg-cream);
+  --color-parchment: var(--border-parchment);
+  --color-ink: var(--ink-primary);
+  --color-ink-muted: var(--ink-muted);
+
+  /* Brand Accent Tokens */
+  --color-chilli: var(--accent-chilli);
+  --color-chilli-dark: var(--accent-chilli-dark);
+  --color-mustard: var(--accent-mustard);
+  --color-mustard-soft: var(--accent-mustard-soft);
+  --color-forest: var(--accent-forest);
+  --color-forest-muted: var(--accent-forest-muted);
+
+  /* Semantic Aliases */
+  --color-background: var(--bg-ivory);
+  --color-foreground: var(--ink-primary);
+
+  /* Editorial Typography */
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-ivory);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: var(--accent-mustard-soft);
+  color: var(--ink-primary);
 }

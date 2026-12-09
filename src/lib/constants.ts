@@ -1,0 +1,41 @@
+export interface NavItem {
+  label: string;
+  href: string;
+}
+
+export const BRAND = {
+  name: "Chatori Pahadan",
+  tagline: "Heirloom Flavours of Himachal",
+  description:
+    "Small-batch Himachali pickles, mountain chutneys, stone-ground spices, and artisanal pantry staples crafted in the Himalayas.",
+} as const;
+
+export const NAV_ITEMS: readonly NavItem[] = [
+  { label: "Home", href: "/" },
+  { label: "Shop", href: "/shop" },
+  { label: "Categories", href: "/categories" },
+  { label: "Contact", href: "/contact" },
+] as const;
+
+export const FEATURED_CATEGORIES = [
+  {
+    slug: "pahadi-achaar",
+    title: "Pahadi Achaar",
+    subtitle: "Sun-cured mountain pickles in cold-pressed mustard oil",
+  },
+  {
+    slug: "chutneys-relishes",
+    title: "Chutneys & Relishes",
+    subtitle: "Tangy apricot, plum, and wild herb preserves",
+  },
+  {
+    slug: "mountain-spices",
+    title: "Mountain Spices",
+    subtitle: "Single-origin Himalayan chillies, Timur, and roasted blends",
+  },
+  {
+    slug: "sweet-preserves",
+    title: "Sweet Preserves",
+    subtitle: "Wildflower honey, rhododendron, and orchard jams",
+  },
+] as const;
