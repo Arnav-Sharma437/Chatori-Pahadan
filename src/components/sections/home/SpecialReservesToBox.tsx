@@ -3,7 +3,13 @@
 import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowRight, Check, PackagePlus, Sparkles } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+} from "react";
 import { useCart } from "@/components/cart/CartContext";
 import { ScrollGarnish } from "@/components/motion/ScrollGarnish";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
@@ -22,17 +28,32 @@ interface RectMetrics {
   deltaY: number;
 }
 
+interface FlyingJarState {
+  key: number;
+  image: string;
+  name: string;
+  startTop: number;
+  startLeft: number;
+  deltaX: number;
+  deltaY: number;
+  targetSlot: 0 | 1 | 2;
+  productId: string;
+}
+
 /**
  * Reserves section + Interactive Pahadi Farm Combo Box:
- * 1. The 3rd Reserves jar travels down into the center slot of the open kraft box.
- * 2. The box stays open in its signature 3-jar display pose, shifts to the left,
- *    and reveals the interactive 3-Jar Combo Builder on the right.
- * 3. Selecting any product on the right updates the jar images inside the box live!
+ * 1. The 3rd Reserves jar travels down into the open kraft box.
+ * 2. The box stays open, shifts left, and reveals the 3-Jar Combo Builder on the right.
+ * 3. Selecting any product keeps the active slot selected and floats the chosen
+ *    jar smoothly from the clicked button directly into the box slot on the left.
  */
 export function SpecialReservesToBox() {
   const journeyRef = useRef<HTMLDivElement>(null);
   const thirdCardRef = useRef<HTMLDivElement>(null);
   const boxMouthRef = useRef<HTMLDivElement>(null);
+  const comboSectionRef = useRef<HTMLElement>(null);
+  const slotRefs = useRef<Array<HTMLButtonElement | null>>([null, null, null]);
+  const flyCounterRef = useRef(0);
 
   const [metrics, setMetrics] = useState<RectMetrics>({
     top: 220,
@@ -43,13 +64,13 @@ export function SpecialReservesToBox() {
     deltaY: 540,
   });
 
-  // Interactive 3-slot combo state (pre-filled with 3 distinct Himachali jars)
   const [selectedIds, setSelectedIds] = useState<[string, string, string]>([
     PRODUCTS_DATA[1]?.id ?? PRODUCTS_DATA[0].id,
     PRODUCTS_DATA[6]?.id ?? PRODUCTS_DATA[0].id,
     PRODUCTS_DATA[2]?.id ?? PRODUCTS_DATA[0].id,
   ]);
   const [activeSlot, setActiveSlot] = useState<0 | 1 | 2>(1);
+  const [flyingJar, setFlyingJar] = useState<FlyingJarState | null>(null);
   const [comboAdded, setComboAdded] = useState(false);
   const { addItem } = useCart();
 
@@ -121,7 +142,6 @@ export function SpecialReservesToBox() {
     mass: 0.7,
   });
 
-  // Jar flies from 3rd card into the center slot of the open box on the left
   const jarX = useTransform(
     smooth,
     [0.05, 0.35, 0.62],
@@ -140,24 +160,55 @@ export function SpecialReservesToBox() {
     [0, 1, 1, 0]
   );
 
-  // Box stays open in the exact screenshot pose (slightly angled open flaps)
-  // and settles on the left while the Combo Builder reveals on the right
   const boxEntranceX = useTransform(smooth, [0.55, 0.85], [110, 0]);
   const comboOpacity = useTransform(smooth, [0.6, 0.86], [0, 1]);
   const comboX = useTransform(smooth, [0.6, 0.86], [40, 0]);
 
-  function handleSelectProductForSlot(productId: string) {
-    setSelectedIds((prev) => {
-      const next: [string, string, string] = [...prev] as [
-        string,
-        string,
-        string,
-      ];
-      next[activeSlot] = productId;
-      return next;
-    });
-    // Advance active slot automatically for smooth 1-2-3 picking
-    setActiveSlot((prev) => ((prev + 1) % 3) as 0 | 1 | 2);
+  function handleSelectProductForSlot(
+    productId: string,
+    event: MouseEvent<HTMLButtonElement>
+  ) {
+    const product = PRODUCTS_DATA.find((p) => p.id === productId);
+    const sectionEl = comboSectionRef.current;
+    const targetSlotEl = slotRefs.current[activeSlot];
+
+    if (product && sectionEl && targetSlotEl) {
+      const sectionRect = sectionEl.getBoundingClientRect();
+      const btnImgEl =
+        event.currentTarget.querySelector("img") ?? event.currentTarget;
+      const srcRect = btnImgEl.getBoundingClientRect();
+      const dstRect = targetSlotEl.getBoundingClientRect();
+
+      flyCounterRef.current += 1;
+      setFlyingJar({
+        key: flyCounterRef.current,
+        image: product.image,
+        name: product.name,
+        startTop: srcRect.top - sectionRect.top,
+        startLeft: srcRect.left - sectionRect.left,
+        deltaX:
+          dstRect.left +
+          dstRect.width / 2 -
+          (srcRect.left + srcRect.width / 2),
+        deltaY:
+          dstRect.top +
+          dstRect.height / 2 -
+          (srcRect.top + srcRect.height / 2),
+        targetSlot: activeSlot,
+        productId,
+      });
+    } else {
+      // Fallback if refs aren't available
+      setSelectedIds((prev) => {
+        const next: [string, string, string] = [...prev] as [
+          string,
+          string,
+          string,
+        ];
+        next[activeSlot] = productId;
+        return next;
+      });
+    }
   }
 
   function handleAddComboToCart() {
@@ -246,12 +297,66 @@ export function SpecialReservesToBox() {
 
       {/* 2. Richly Styled Open Pahadi Farm Box (Left) + Interactive Combo Builder (Right) */}
       <section
+        ref={comboSectionRef}
         className="relative border-b border-parchment py-24 sm:py-28"
         style={{
           background:
             "radial-gradient(circle at 18% 35%, rgba(212, 150, 34, 0.22), transparent 48%), radial-gradient(circle at 85% 75%, rgba(158, 31, 27, 0.14), transparent 50%), linear-gradient(180deg, #F5ECDC 0%, #FAF6EE 100%)",
         }}
       >
+        {/* Floating Jar flying from clicked product button directly into the box slot */}
+        <AnimatePresence>
+          {flyingJar ? (
+            <motion.div
+              key={flyingJar.key}
+              initial={{
+                x: 0,
+                y: 0,
+                scale: 1,
+                rotate: 0,
+                opacity: 1,
+              }}
+              animate={{
+                x: flyingJar.deltaX,
+                y: [0, -70, flyingJar.deltaY],
+                scale: [1, 1.45, 1.15],
+                rotate: [0, -12, 0],
+                opacity: [1, 1, 0.95],
+              }}
+              exit={{ opacity: 0 }}
+              transition={{
+                duration: 0.58,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              onAnimationComplete={() => {
+                setSelectedIds((prev) => {
+                  const next: [string, string, string] = [...prev] as [
+                    string,
+                    string,
+                    string,
+                  ];
+                  next[flyingJar.targetSlot] = flyingJar.productId;
+                  return next;
+                });
+                setFlyingJar(null);
+              }}
+              style={{
+                top: flyingJar.startTop,
+                left: flyingJar.startLeft,
+              }}
+              className="pointer-events-none absolute z-40 h-12 w-12 overflow-hidden rounded-xl border-2 border-mustard bg-ivory shadow-2xl will-change-transform"
+            >
+              <Image
+                src={flyingJar.image}
+                alt={flyingJar.name}
+                fill
+                sizes="72px"
+                className="object-cover"
+              />
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
+
         <Container>
           <div className="mb-14 text-center">
             <p className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.22em] text-chilli uppercase">
@@ -262,13 +367,13 @@ export function SpecialReservesToBox() {
               Build Your 3-Jar Pahadi Combo
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-base text-ink-muted">
-              Pick any three mountain jars on the right and watch your Pahadi
-              Farm box pack live on the left.
+              Select a slot, pick any mountain flavour on the right, and watch
+              it float straight into your Pahadi Farm box.
             </p>
           </div>
 
           <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
-            {/* LEFT: Open Pahadi Farm Kraft Box (shifts cleanly to left) */}
+            {/* LEFT: Open Pahadi Farm Kraft Box */}
             <motion.div
               style={{ x: boxEntranceX }}
               className="flex flex-col items-center lg:col-span-5"
@@ -290,7 +395,10 @@ export function SpecialReservesToBox() {
                   >
                     {slotProducts.map((prod, slotIdx) => (
                       <button
-                        key={`${slotIdx}-${prod.id}`}
+                        key={slotIdx}
+                        ref={(el) => {
+                          slotRefs.current[slotIdx] = el;
+                        }}
                         type="button"
                         onClick={() => setActiveSlot(slotIdx as 0 | 1 | 2)}
                         title={`Slot ${slotIdx + 1}: ${prod.name}`}
@@ -301,29 +409,26 @@ export function SpecialReservesToBox() {
                             "ring-2 ring-mustard ring-offset-2 ring-offset-[#5E4122]"
                         )}
                       >
-                        <AnimatePresence mode="wait">
-                          <motion.div
-                            key={prod.id}
-                            initial={{ y: -24, opacity: 0, scale: 0.85 }}
-                            animate={{ y: 0, opacity: 1, scale: 1 }}
-                            exit={{ y: 12, opacity: 0 }}
-                            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                            className="relative h-full w-full overflow-hidden rounded-t-xl border border-parchment/50 bg-ivory"
-                          >
-                            <Image
-                              src={prod.image}
-                              alt={prod.name}
-                              fill
-                              sizes="72px"
-                              className="object-cover"
-                            />
-                          </motion.div>
-                        </AnimatePresence>
+                        <motion.div
+                          key={prod.id}
+                          initial={{ scale: 0.9, opacity: 0.7 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          transition={{ duration: 0.25 }}
+                          className="relative h-full w-full overflow-hidden rounded-t-xl border border-parchment/50 bg-ivory"
+                        >
+                          <Image
+                            src={prod.image}
+                            alt={prod.name}
+                            fill
+                            sizes="72px"
+                            className="object-cover"
+                          />
+                        </motion.div>
                       </button>
                     ))}
                   </div>
 
-                  {/* Open Angled Side Flaps (matching screenshot) */}
+                  {/* Open Angled Side Flaps */}
                   <div
                     style={{ transformOrigin: "top right" }}
                     className="pointer-events-none absolute top-0 -left-12 z-30 h-24 w-12 rotate-[-38deg] border-2 border-[#9B7042] bg-[#C89B69] shadow-md sm:-left-14 sm:w-14"
@@ -333,7 +438,7 @@ export function SpecialReservesToBox() {
                     className="pointer-events-none absolute top-0 -right-12 z-30 h-24 w-12 rotate-[38deg] border-2 border-[#9B7042] bg-[#C89B69] shadow-md sm:-right-14 sm:w-14"
                   />
 
-                  {/* Front Kraft Box Wall (z-30) */}
+                  {/* Front Kraft Box Wall */}
                   <div className="relative z-30 flex h-44 flex-col items-center justify-center border-2 border-[#9B7042] bg-[#CFA372] px-6 text-center shadow-[0_26px_44px_-14px_rgba(28,24,21,0.38)] sm:h-48">
                     <p className="font-display text-2xl font-bold tracking-tight text-[#2B1E12] sm:text-3xl">
                       Ready to Ship with Pahadi Farm
@@ -351,10 +456,10 @@ export function SpecialReservesToBox() {
               style={{ opacity: comboOpacity, x: comboX }}
               className="glass-ivory space-y-6 rounded-3xl border border-parchment p-6 shadow-lg sm:p-8 lg:col-span-7"
             >
-              {/* 3 Active Box Slots */}
+              {/* 3 Active Box Slots (Stays on clicked slot — no auto-jump!) */}
               <div className="space-y-2.5">
                 <p className="text-xs font-bold tracking-[0.18em] text-forest uppercase">
-                  1. Click a Slot, Then Pick Any Jar Below
+                  1. Select a Box Slot (Jar 0{activeSlot + 1} Active)
                 </p>
                 <div className="grid grid-cols-3 gap-3">
                   {slotProducts.map((prod, idx) => {
@@ -367,7 +472,7 @@ export function SpecialReservesToBox() {
                         className={cn(
                           "flex flex-col items-start rounded-2xl border p-3 text-left transition-all",
                           isSelectedSlot
-                            ? "border-chilli bg-chilli/8 ring-2 ring-chilli/25"
+                            ? "border-chilli bg-chilli/10 ring-2 ring-chilli/30"
                             : "border-parchment bg-ivory/80 hover:border-forest/40"
                         )}
                       >
@@ -389,7 +494,7 @@ export function SpecialReservesToBox() {
               {/* Selectable Product Options */}
               <div className="space-y-2.5">
                 <p className="text-xs font-bold tracking-[0.18em] text-forest uppercase">
-                  2. Choose Flavours for Jar 0{activeSlot + 1}
+                  2. Pick Flavour for Jar 0{activeSlot + 1}
                 </p>
                 <div className="grid gap-2.5 sm:grid-cols-2">
                   {PRODUCTS_DATA.map((product) => {
@@ -399,7 +504,7 @@ export function SpecialReservesToBox() {
                       <button
                         key={product.id}
                         type="button"
-                        onClick={() => handleSelectProductForSlot(product.id)}
+                        onClick={(e) => handleSelectProductForSlot(product.id, e)}
                         className={cn(
                           "flex items-center gap-3 rounded-2xl border p-2.5 text-left transition-all",
                           isCurrentInActiveSlot
