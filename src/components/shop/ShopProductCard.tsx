@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { Check, Eye, Flame, Heart, Plus } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/components/cart/CartContext";
 import type { ShopProduct } from "@/data/shopCatalog";
@@ -68,11 +69,10 @@ export function ShopProductCard({
           backdropClass
         )}
       >
-        <button
-          type="button"
-          onClick={() => onQuickView(product)}
-          aria-label={`Quick view ${product.name}`}
-          className="relative block h-full w-full cursor-pointer text-left"
+        <Link
+          href={`/shop/${product.slug}`}
+          aria-label={`View ${product.name}`}
+          className="relative block h-full w-full"
         >
           <Image
             src={product.image_url}
@@ -81,7 +81,7 @@ export function ShopProductCard({
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           />
-        </button>
+        </Link>
 
         {/* Wishlist & Heat */}
         <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
@@ -153,15 +153,11 @@ export function ShopProductCard({
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onQuickView(product)}
-            className="text-left"
-          >
+          <Link href={`/shop/${product.slug}`} className="block text-left">
             <h3 className="font-display text-2xl leading-tight font-bold tracking-tight text-ink uppercase transition-colors hover:text-chilli sm:text-[1.65rem]">
               {product.name}
             </h3>
-          </button>
+          </Link>
 
           <p className="line-clamp-2 text-sm leading-relaxed text-ink-muted">
             {product.tagline}

@@ -9,6 +9,16 @@ export type ShopCategory =
 
 export type ShopSortOption = "featured" | "price-asc" | "price-desc";
 
+export interface ProductReview {
+  id: string;
+  author: string;
+  location: string;
+  rating: number;
+  weightPurchased: string;
+  date: string;
+  comment: string;
+}
+
 /**
  * Supabase-ready product record structure.
  * Snake-case / relational fields map cleanly to a future `products` table.
@@ -28,10 +38,13 @@ export interface ShopProduct {
   weight: string;
   variants: ProductVariant[];
   image_url: string;
+  gallery_images: string[];
   badge?: string;
   tasting_notes: string[];
   ingredients: string[];
+  highlights: string[];
   shelf_life: string;
+  reviews: ProductReview[];
   is_featured: boolean;
   in_stock: boolean;
   featured_rank: number;
@@ -44,6 +57,46 @@ export const SHOP_CATEGORIES: readonly ShopCategory[] = [
   "Mushrooms",
   "Pahadi Specials",
 ] as const;
+
+const DEFAULT_HIGHLIGHTS = [
+  "21-day natural Himalayan sun-curing",
+  "100% cold-pressed Kachi Ghani mustard oil",
+  "Zero synthetic vinegar or class-II preservatives",
+  "Hand-packed in reusable, cushioned glass jars",
+];
+
+const DEFAULT_REVIEWS: ProductReview[] = [
+  {
+    id: "rev-1",
+    author: "Meera Thakur",
+    location: "Chandigarh",
+    rating: 5,
+    weightPurchased: "500g",
+    date: "2 weeks ago",
+    comment:
+      "Tastes exactly like my grandmother’s winter martaban in Palampur. The mustard oil aroma and slow-cured heat are unmatched.",
+  },
+  {
+    id: "rev-2",
+    author: "Rohan Malhotra",
+    location: "New Delhi",
+    rating: 5,
+    weightPurchased: "250g",
+    date: "1 month ago",
+    comment:
+      "Ordered one jar to try and immediately came back for the 1kg pack. Zero excess oiliness, just pure mountain spice.",
+  },
+  {
+    id: "rev-3",
+    author: "Ananya Verma",
+    location: "Bengaluru",
+    rating: 5,
+    weightPurchased: "500g",
+    date: "1 month ago",
+    comment:
+      "Packaging was completely leak-proof and plastic-free. Pairs brilliantly with plain dal-chawal and aloo parathas.",
+  },
+];
 
 export const SHOP_PRODUCTS: ShopProduct[] = [
   {
@@ -63,8 +116,14 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     variants: [
       { weight: "250g", price: 349, compareAtPrice: 399 },
       { weight: "500g", price: 649, compareAtPrice: 749 },
+      { weight: "1kg", price: 1199, compareAtPrice: 1399 },
     ],
     image_url: "/images/achaar-jar-hero.jpg",
+    gallery_images: [
+      "/images/achaar-jar-hero.jpg",
+      "/images/hero-himalayan-pantry.jpg",
+      "/images/chutney-preserves.jpg",
+    ],
     badge: "Signature Batch",
     tasting_notes: ["Smoky Red Chilli", "Roasted Garlic", "Kachi Ghani Mustard"],
     ingredients: [
@@ -74,7 +133,9 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
       "Fenugreek",
       "Rock Salt",
     ],
+    highlights: DEFAULT_HIGHLIGHTS,
     shelf_life: "12 Months",
+    reviews: DEFAULT_REVIEWS,
     is_featured: true,
     in_stock: true,
     featured_rank: 1,
@@ -92,16 +153,29 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     heat_level: 0,
     price: 899,
     compare_at_price: 999,
-    weight: "250ml",
+    weight: "250g",
     variants: [
-      { weight: "250ml", price: 899, compareAtPrice: 999 },
-      { weight: "500ml", price: 1699, compareAtPrice: 1849 },
+      { weight: "250g", price: 899, compareAtPrice: 999 },
+      { weight: "500g", price: 1699, compareAtPrice: 1849 },
+      { weight: "1kg", price: 3199, compareAtPrice: 3499 },
     ],
     image_url: "/images/chutney-preserves.jpg",
+    gallery_images: [
+      "/images/chutney-preserves.jpg",
+      "/images/hero-himalayan-pantry.jpg",
+      "/images/achaar-jar-hero.jpg",
+    ],
     badge: "A2 Bilona",
     tasting_notes: ["Nutty Aroma", "Velvety Granular", "Golden Finish"],
     ingredients: ["100% A2 Badri Cow Cultured Butterfat"],
+    highlights: [
+      "Traditional wooden bilona curd-churned method",
+      "Free-grazing Himalayan Badri cows",
+      "Rich granular danedar texture & nutty aroma",
+      "Lab-tested purity with zero additives",
+    ],
     shelf_life: "9 Months",
+    reviews: DEFAULT_REVIEWS,
     is_featured: true,
     in_stock: true,
     featured_rank: 2,
@@ -119,16 +193,29 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     heat_level: 0,
     price: 1299,
     compare_at_price: 1450,
-    weight: "50g",
+    weight: "250g",
     variants: [
-      { weight: "50g", price: 1299, compareAtPrice: 1450 },
-      { weight: "100g", price: 2450, compareAtPrice: 2700 },
+      { weight: "250g", price: 1299, compareAtPrice: 1450 },
+      { weight: "500g", price: 2450, compareAtPrice: 2700 },
+      { weight: "1kg", price: 4699, compareAtPrice: 5199 },
     ],
     image_url: "/images/hero-himalayan-pantry.jpg",
+    gallery_images: [
+      "/images/hero-himalayan-pantry.jpg",
+      "/images/chutney-preserves.jpg",
+      "/images/achaar-jar-hero.jpg",
+    ],
     badge: "Rare Forage",
     tasting_notes: ["Woodland Earth", "Toasted Hazelnut", "Umami Rich"],
     ingredients: ["100% Wild Shade-Dried Morchella Esculenta"],
+    highlights: [
+      "Ethically foraged above 2,400m in Himachal",
+      "Slowly shade-dried to preserve natural umami",
+      "Cleaned and graded by hand in small batches",
+      "Ideal for Guchhi Pulao, risottos & rich gravies",
+    ],
     shelf_life: "18 Months",
+    reviews: DEFAULT_REVIEWS,
     is_featured: true,
     in_stock: true,
     featured_rank: 3,
@@ -145,12 +232,19 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     origin: "Kullu Orchards, 1,280m",
     heat_level: 1,
     price: 329,
+    compare_at_price: 379,
     weight: "250g",
     variants: [
-      { weight: "250g", price: 329 },
-      { weight: "500g", price: 599 },
+      { weight: "250g", price: 329, compareAtPrice: 379 },
+      { weight: "500g", price: 599, compareAtPrice: 679 },
+      { weight: "1kg", price: 1099, compareAtPrice: 1249 },
     ],
     image_url: "/images/hero-himalayan-pantry.jpg",
+    gallery_images: [
+      "/images/hero-himalayan-pantry.jpg",
+      "/images/achaar-jar-hero.jpg",
+      "/images/chutney-preserves.jpg",
+    ],
     badge: "Bestseller",
     tasting_notes: ["Zesty Hill Citrus", "Warm Jaggery", "Ajwain"],
     ingredients: [
@@ -160,7 +254,9 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
       "Black Salt",
       "Red Chilli",
     ],
+    highlights: DEFAULT_HIGHLIGHTS,
     shelf_life: "12 Months",
+    reviews: DEFAULT_REVIEWS,
     is_featured: true,
     in_stock: true,
     featured_rank: 4,
@@ -177,12 +273,19 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     origin: "Kinnaur, 2,300m",
     heat_level: 1,
     price: 379,
-    weight: "220g",
+    compare_at_price: 429,
+    weight: "250g",
     variants: [
-      { weight: "220g", price: 379 },
-      { weight: "440g", price: 699 },
+      { weight: "250g", price: 379, compareAtPrice: 429 },
+      { weight: "500g", price: 699, compareAtPrice: 799 },
+      { weight: "1kg", price: 1299, compareAtPrice: 1449 },
     ],
     image_url: "/images/chutney-preserves.jpg",
+    gallery_images: [
+      "/images/chutney-preserves.jpg",
+      "/images/hero-himalayan-pantry.jpg",
+      "/images/achaar-jar-hero.jpg",
+    ],
     badge: "Bestseller",
     tasting_notes: ["Wild Apricot", "Crushed Ginger", "Toasted Cumin"],
     ingredients: [
@@ -192,7 +295,9 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
       "Black Pepper",
       "Cumin",
     ],
+    highlights: DEFAULT_HIGHLIGHTS,
     shelf_life: "9 Months",
+    reviews: DEFAULT_REVIEWS,
     is_featured: true,
     in_stock: true,
     featured_rank: 5,
@@ -209,12 +314,19 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     origin: "Tirthan Valley, 1,700m",
     heat_level: 2,
     price: 429,
+    compare_at_price: 479,
     weight: "250g",
     variants: [
-      { weight: "250g", price: 429 },
-      { weight: "500g", price: 799 },
+      { weight: "250g", price: 429, compareAtPrice: 479 },
+      { weight: "500g", price: 799, compareAtPrice: 899 },
+      { weight: "1kg", price: 1499, compareAtPrice: 1649 },
     ],
     image_url: "/images/achaar-jar-hero.jpg",
+    gallery_images: [
+      "/images/achaar-jar-hero.jpg",
+      "/images/hero-himalayan-pantry.jpg",
+      "/images/chutney-preserves.jpg",
+    ],
     badge: "Seasonal",
     tasting_notes: ["Earthy Fern", "Toasted Mustard", "Turmeric"],
     ingredients: [
@@ -224,7 +336,9 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
       "Rai",
       "Red Chilli",
     ],
+    highlights: DEFAULT_HIGHLIGHTS,
     shelf_life: "10 Months",
+    reviews: DEFAULT_REVIEWS,
     is_featured: false,
     in_stock: true,
     featured_rank: 6,
@@ -240,17 +354,26 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     category_slug: "desi-ghee",
     origin: "Spiti & Lahaul, 3,200m",
     heat_level: 0,
-    price: 1549,
-    weight: "500ml",
+    price: 849,
+    compare_at_price: 949,
+    weight: "250g",
     variants: [
-      { weight: "500ml", price: 1549 },
-      { weight: "1L", price: 2899 },
+      { weight: "250g", price: 849, compareAtPrice: 949 },
+      { weight: "500g", price: 1549, compareAtPrice: 1699 },
+      { weight: "1kg", price: 2899, compareAtPrice: 3199 },
     ],
     image_url: "/images/chutney-preserves.jpg",
+    gallery_images: [
+      "/images/chutney-preserves.jpg",
+      "/images/hero-himalayan-pantry.jpg",
+      "/images/achaar-jar-hero.jpg",
+    ],
     badge: "Small Batch",
     tasting_notes: ["Caramelised Milk", "Alpine Herbs", "Silky Texture"],
     ingredients: ["100% Cultured Mountain Cow Ghee"],
+    highlights: DEFAULT_HIGHLIGHTS,
     shelf_life: "9 Months",
+    reviews: DEFAULT_REVIEWS,
     is_featured: false,
     in_stock: true,
     featured_rank: 7,
@@ -267,15 +390,24 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     origin: "Naggar, Kullu, 1,800m",
     heat_level: 0,
     price: 449,
-    weight: "100g",
+    compare_at_price: 499,
+    weight: "250g",
     variants: [
-      { weight: "100g", price: 449 },
-      { weight: "200g", price: 849 },
+      { weight: "250g", price: 449, compareAtPrice: 499 },
+      { weight: "500g", price: 849, compareAtPrice: 949 },
+      { weight: "1kg", price: 1599, compareAtPrice: 1749 },
     ],
     image_url: "/images/hero-himalayan-pantry.jpg",
+    gallery_images: [
+      "/images/hero-himalayan-pantry.jpg",
+      "/images/chutney-preserves.jpg",
+      "/images/achaar-jar-hero.jpg",
+    ],
     tasting_notes: ["Oak Smoke", "Velvety Umami", "Forest Floor"],
     ingredients: ["Sun-Dried Kullu Shiitake", "Dehydrated Mountain Oyster"],
+    highlights: DEFAULT_HIGHLIGHTS,
     shelf_life: "12 Months",
+    reviews: DEFAULT_REVIEWS,
     is_featured: false,
     in_stock: true,
     featured_rank: 8,
@@ -292,16 +424,25 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     origin: "Chamba Forests, 2,100m",
     heat_level: 0,
     price: 549,
+    compare_at_price: 629,
     weight: "250g",
     variants: [
-      { weight: "250g", price: 549 },
-      { weight: "500g", price: 999 },
+      { weight: "250g", price: 549, compareAtPrice: 629 },
+      { weight: "500g", price: 999, compareAtPrice: 1149 },
+      { weight: "1kg", price: 1849, compareAtPrice: 2099 },
     ],
     image_url: "/images/chutney-preserves.jpg",
+    gallery_images: [
+      "/images/chutney-preserves.jpg",
+      "/images/achaar-jar-hero.jpg",
+      "/images/hero-himalayan-pantry.jpg",
+    ],
     badge: "Limited Harvest",
     tasting_notes: ["Floral Nectar", "Crimson Buransh", "Crisp Finish"],
     ingredients: ["Raw Multiflora Himalayan Honey", "Dried Buransh Petals"],
+    highlights: DEFAULT_HIGHLIGHTS,
     shelf_life: "24 Months",
+    reviews: DEFAULT_REVIEWS,
     is_featured: true,
     in_stock: true,
     featured_rank: 9,
@@ -318,15 +459,24 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     origin: "Chamba, 1,600m",
     heat_level: 2,
     price: 249,
-    weight: "150g",
+    compare_at_price: 299,
+    weight: "250g",
     variants: [
-      { weight: "150g", price: 249 },
-      { weight: "300g", price: 449 },
+      { weight: "250g", price: 249, compareAtPrice: 299 },
+      { weight: "500g", price: 449, compareAtPrice: 529 },
+      { weight: "1kg", price: 829, compareAtPrice: 949 },
     ],
     image_url: "/images/hero-himalayan-pantry.jpg",
+    gallery_images: [
+      "/images/hero-himalayan-pantry.jpg",
+      "/images/achaar-jar-hero.jpg",
+      "/images/chutney-preserves.jpg",
+    ],
     tasting_notes: ["Tingly Timur", "Wild Coriander", "Rock Salt"],
     ingredients: ["Sendha Namak", "Wild Timur", "Coriander", "Red Chilli"],
+    highlights: DEFAULT_HIGHLIGHTS,
     shelf_life: "12 Months",
+    reviews: DEFAULT_REVIEWS,
     is_featured: false,
     in_stock: true,
     featured_rank: 10,
@@ -343,15 +493,24 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     origin: "Chamba Town, 1,000m",
     heat_level: 2,
     price: 319,
+    compare_at_price: 369,
     weight: "250g",
     variants: [
-      { weight: "250g", price: 319 },
-      { weight: "500g", price: 589 },
+      { weight: "250g", price: 319, compareAtPrice: 369 },
+      { weight: "500g", price: 589, compareAtPrice: 669 },
+      { weight: "1kg", price: 1079, compareAtPrice: 1229 },
     ],
     image_url: "/images/achaar-jar-hero.jpg",
+    gallery_images: [
+      "/images/achaar-jar-hero.jpg",
+      "/images/hero-himalayan-pantry.jpg",
+      "/images/chutney-preserves.jpg",
+    ],
     tasting_notes: ["Tangy Lime", "Sharp Ginger", "Hing"],
     ingredients: ["Hill Lime", "Young Ginger", "Mustard Oil", "Hing", "Rai"],
+    highlights: DEFAULT_HIGHLIGHTS,
     shelf_life: "12 Months",
+    reviews: DEFAULT_REVIEWS,
     is_featured: false,
     in_stock: true,
     featured_rank: 11,
@@ -368,12 +527,19 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     origin: "Kotgarh, Shimla, 1,850m",
     heat_level: 2,
     price: 399,
-    weight: "220g",
+    compare_at_price: 449,
+    weight: "250g",
     variants: [
-      { weight: "220g", price: 399 },
-      { weight: "440g", price: 729 },
+      { weight: "250g", price: 399, compareAtPrice: 449 },
+      { weight: "500g", price: 729, compareAtPrice: 829 },
+      { weight: "1kg", price: 1349, compareAtPrice: 1499 },
     ],
     image_url: "/images/hero-himalayan-pantry.jpg",
+    gallery_images: [
+      "/images/hero-himalayan-pantry.jpg",
+      "/images/chutney-preserves.jpg",
+      "/images/achaar-jar-hero.jpg",
+    ],
     badge: "Chef's Pick",
     tasting_notes: ["Tart Plum", "Wood Smoke", "Spiced Vinegar"],
     ingredients: [
@@ -382,7 +548,9 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
       "Apple Cider Vinegar",
       "Jaggery",
     ],
+    highlights: DEFAULT_HIGHLIGHTS,
     shelf_life: "9 Months",
+    reviews: DEFAULT_REVIEWS,
     is_featured: false,
     in_stock: true,
     featured_rank: 12,

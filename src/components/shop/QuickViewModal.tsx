@@ -1,8 +1,9 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Clock, Flame, Heart, MapPin, Plus, X } from "lucide-react";
+import { ArrowRight, Check, Clock, Flame, Heart, MapPin, Plus, X } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useCart } from "@/components/cart/CartContext";
 import { Badge } from "@/components/ui/Badge";
@@ -233,6 +234,16 @@ export function QuickViewModal({
                       aria-hidden="true"
                     />
                   </button>
+                </div>
+                <div className="flex items-center justify-between pt-1">
+                  <Link
+                    href={`/shop/${product.slug}`}
+                    onClick={onClose}
+                    className="inline-flex items-center gap-1.5 font-display text-xs font-bold tracking-wider text-chilli uppercase underline-offset-4 hover:underline"
+                  >
+                    View Full Product Details
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
                 </div>
               </div>
             </div>
