@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { ShopCatalogView } from "@/components/shop/ShopCatalogView";
 
 export const metadata: Metadata = {
@@ -8,5 +9,15 @@ export const metadata: Metadata = {
 };
 
 export default function ShopPage() {
-  return <ShopCatalogView />;
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-[60vh] bg-ivory py-20 text-center text-sm text-ink-muted">
+          Loading pantry collection...
+        </div>
+      }
+    >
+      <ShopCatalogView />
+    </Suspense>
+  );
 }

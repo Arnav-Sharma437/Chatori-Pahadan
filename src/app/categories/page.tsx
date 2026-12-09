@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { CategoriesFoundation } from "@/components/categories/CategoriesFoundation";
+import { CategoriesPageView } from "@/components/categories/CategoriesPageView";
 
 export const metadata: Metadata = {
   title: "Categories",
-  description: "Browse Chatori Pahadan collections across pickles, chutneys, spices, and preserves.",
+  description:
+    "Explore Chatori Pahadan collections: Pahadi Achar, Desi Ghee, Mustard Mushroom, and Pahadi Specials.",
 };
 
 export default function CategoriesPage() {
-  return <CategoriesFoundation />;
+  return <CategoriesPageView />;
 }

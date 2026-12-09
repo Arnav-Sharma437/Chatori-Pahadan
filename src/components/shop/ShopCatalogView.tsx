@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpDown, Heart, SlidersHorizontal } from "lucide-react";
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { QuickViewModal } from "@/components/shop/QuickViewModal";
 import { ShopProductCard } from "@/components/shop/ShopProductCard";
@@ -19,7 +20,15 @@ import { cn } from "@/lib/cn";
 const WISHLIST_STORAGE_KEY = "chatori-pahadan-wishlist-v1";
 
 export function ShopCatalogView() {
-  const [activeCategory, setActiveCategory] = useState<ShopCategory>("All");
+  const searchParams = useSearchParams();
+  const categoryParam = searchParams.get("category");
+  const initialCategory: ShopCategory =
+    categoryParam && SHOP_CATEGORIES.includes(categoryParam as ShopCategory)
+      ? (categoryParam as ShopCategory)
+      : "All";
+
+  const [activeCategory, setActiveCategory] =
+    useState<ShopCategory>(initialCategory);
   const [sortBy, setSortBy] = useState<ShopSortOption>("featured");
   const [wishlistIds, setWishlistIds] = useState<string[]>([]);
   const [wishlistOnly, setWishlistOnly] = useState(false);
