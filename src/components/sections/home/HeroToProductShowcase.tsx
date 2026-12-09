@@ -7,6 +7,7 @@ import { useRef, useState } from "react";
 import { useCart } from "@/components/cart/CartContext";
 import { LinkButton } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
+import { HimalayanBackdrop } from "@/components/ui/HimalayanBackdrop";
 import { SIGNATURE_JAR } from "@/data/products";
 import { cn } from "@/lib/cn";
 import { formatINR } from "@/utils/format";
@@ -78,7 +79,7 @@ export function HeroToProductShowcase() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="max-w-2xl space-y-6 text-ivory"
+            className="glass-dark max-w-2xl space-y-6 rounded-3xl p-7 text-ivory sm:p-10"
           >
             <p className="text-xs font-semibold tracking-[0.22em] text-mustard-soft uppercase">
               Chatori Pahadan · Himachal Pradesh
@@ -112,11 +113,12 @@ export function HeroToProductShowcase() {
 
       {/* 2. Signature Product Section — Box from above lands here as Product Image */}
       <section className="relative border-b border-parchment bg-ivory py-20 sm:py-28">
-        <Container>
+        <HimalayanBackdrop variant="peaks" />
+        <Container className="relative z-10">
           <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
             {/* Target Product Image Slot */}
             <div className="lg:col-span-5">
-              <div className="relative mx-auto aspect-square w-full max-w-md rounded-2xl border border-parchment bg-cream p-5">
+              <div className="glass-cream relative mx-auto aspect-square w-full max-w-md rounded-2xl border-2 border-ink p-5 shadow-[6px_6px_0px_#1c1815]">
                 <motion.div
                   style={{
                     y: boxY,

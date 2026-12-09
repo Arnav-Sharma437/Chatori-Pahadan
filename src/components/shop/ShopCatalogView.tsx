@@ -10,6 +10,7 @@ import { ScrollGarnish } from "@/components/motion/ScrollGarnish";
 import { QuickViewModal } from "@/components/shop/QuickViewModal";
 import { ShopProductCard } from "@/components/shop/ShopProductCard";
 import { Container } from "@/components/ui/Container";
+import { HimalayanBackdrop } from "@/components/ui/HimalayanBackdrop";
 import {
   SHOP_CATEGORIES,
   SHOP_PRODUCTS,
@@ -123,7 +124,7 @@ export function ShopCatalogView() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="max-w-2xl space-y-4 text-ivory"
+            className="glass-dark max-w-2xl space-y-4 rounded-3xl p-7 text-ivory sm:p-9"
           >
             <p className="text-xs font-semibold tracking-[0.22em] text-mustard-soft uppercase">
               Shop All Products
@@ -149,9 +150,10 @@ export function ShopCatalogView() {
       </div>
 
       {/* Filter Bar & Product Grid */}
-      <section className="bg-ivory py-12 sm:py-16">
-        <Container className="space-y-10">
-          <div className="flex flex-col justify-between gap-5 rounded-3xl border border-parchment bg-cream/45 p-4 sm:p-5 lg:flex-row lg:items-center">
+      <section className="relative overflow-hidden bg-ivory py-12 sm:py-16">
+        <HimalayanBackdrop variant="botanical" />
+        <Container className="relative z-10 space-y-10">
+          <div className="glass-ivory flex flex-col justify-between gap-5 rounded-3xl border-2 border-ink/15 p-4 sm:p-5 lg:flex-row lg:items-center">
             {/* Category Filters */}
             <div className="flex flex-wrap items-center gap-2">
               <span className="mr-1 hidden items-center gap-1.5 font-mono text-xs tracking-wider text-ink-muted uppercase sm:inline-flex">

@@ -5,6 +5,7 @@ import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { LinkButton } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
+import { HimalayanBackdrop } from "@/components/ui/HimalayanBackdrop";
 import { PRODUCTS_DATA } from "@/data/products";
 
 export function BestsellingSection() {
@@ -17,6 +18,7 @@ export function BestsellingSection() {
         <FlowingWave fillClass="text-chilli" flip duration={20} />
 
         <div className="relative py-14 sm:py-20">
+          <HimalayanBackdrop variant="botanical" />
           {/* Scroll-rotating garnishes */}
           <ScrollGarnish
             variant="achaar-bowl"
@@ -42,8 +44,9 @@ export function BestsellingSection() {
       </div>
 
       {/* Bold Chilli-Red Bestselling Product Showcase */}
-      <section className="relative bg-chilli py-16 text-ivory sm:py-24">
-        <Container className="space-y-12">
+      <section className="relative overflow-hidden bg-chilli py-16 text-ivory sm:py-24">
+        <HimalayanBackdrop variant="dark-botanical" />
+        <Container className="relative z-10 space-y-12">
           <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
             <ScrollReveal className="space-y-2">
               <p className="text-xs font-bold tracking-[0.22em] text-mustard-soft uppercase">

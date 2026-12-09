@@ -4,18 +4,20 @@ import Link from "next/link";
 import { ScrollGarnish } from "@/components/motion/ScrollGarnish";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { Container } from "@/components/ui/Container";
+import { HimalayanBackdrop } from "@/components/ui/HimalayanBackdrop";
 import { CATEGORIES_DATA } from "@/data/products";
 
 export function CategoriesSection() {
   return (
     <section className="relative overflow-x-clip border-b border-parchment bg-ivory py-20 sm:py-28">
+      <HimalayanBackdrop variant="botanical" />
       <ScrollGarnish
         variant="nimbu"
         degrees={300}
         className="absolute top-12 left-6 z-10 hidden h-20 w-20 lg:block"
       />
 
-      <Container className="space-y-12">
+      <Container className="relative z-10 space-y-12">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <ScrollReveal className="space-y-3">
             <p className="text-xs font-bold tracking-[0.22em] text-chilli uppercase">

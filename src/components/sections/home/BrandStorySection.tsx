@@ -2,6 +2,7 @@ import Image from "next/image";
 import { ParallaxFrame } from "@/components/motion/ParallaxFrame";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { Container } from "@/components/ui/Container";
+import { HimalayanBackdrop } from "@/components/ui/HimalayanBackdrop";
 
 const PILLARS = [
   {
@@ -22,9 +23,10 @@ export function BrandStorySection() {
   return (
     <section
       id="our-story"
-      className="border-b border-parchment bg-cream/65 py-20 sm:py-28"
+      className="relative overflow-hidden border-b border-parchment bg-cream/65 py-20 sm:py-28"
     >
-      <Container>
+      <HimalayanBackdrop variant="botanical" />
+      <Container className="relative z-10">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
           <ScrollReveal className="lg:col-span-6">
             <ParallaxFrame
@@ -58,9 +60,12 @@ export function BrandStorySection() {
               </p>
             </div>
 
-            <div className="divide-y divide-parchment border-y border-parchment">
+            <div className="space-y-3">
               {PILLARS.map((pillar) => (
-                <div key={pillar.title} className="py-5">
+                <div
+                  key={pillar.title}
+                  className="glass-ivory rounded-2xl border border-parchment p-5"
+                >
                   <h3 className="font-display text-xl font-semibold text-ink">
                     {pillar.title}
                   </h3>

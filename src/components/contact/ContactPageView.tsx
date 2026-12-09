@@ -16,6 +16,7 @@ import { useState, type FormEvent } from "react";
 import { ScrollGarnish } from "@/components/motion/ScrollGarnish";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { Container } from "@/components/ui/Container";
+import { HimalayanBackdrop } from "@/components/ui/HimalayanBackdrop";
 import { cn } from "@/lib/cn";
 
 const SUBJECT_OPTIONS = [
@@ -66,6 +67,7 @@ export function ContactPageView() {
     <>
       {/* Minimal Himalayan Contact Hero */}
       <section className="relative overflow-hidden border-b border-parchment bg-cream/60 py-16 sm:py-24">
+        <HimalayanBackdrop variant="peaks" />
         <ScrollGarnish
           variant="nimbu"
           degrees={260}
@@ -105,8 +107,9 @@ export function ContactPageView() {
       </section>
 
       {/* Main Contact Grid */}
-      <section className="bg-ivory py-16 sm:py-24">
-        <Container>
+      <section className="relative overflow-hidden bg-ivory py-16 sm:py-24">
+        <HimalayanBackdrop variant="botanical" />
+        <Container className="relative z-10">
           <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
             {/* Left Column: Direct Details, WhatsApp & Socials */}
             <ScrollReveal className="space-y-8 lg:col-span-5">
