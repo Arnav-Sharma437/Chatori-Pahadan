@@ -4,8 +4,8 @@ export interface NavItem {
 }
 
 export const BRAND = {
-  name: "Chatori Pahadan",
-  tagline: "Heirloom Flavours of Himachal",
+  name: "Pahadi Farm",
+  tagline: "Good Food. Honest Taste.",
   description:
     "Small-batch Himachali pickles, mountain chutneys, stone-ground spices, and artisanal pantry staples crafted in the Himalayas.",
 } as const;

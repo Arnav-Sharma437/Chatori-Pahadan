@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowUpRight, Mail, MapPin, Mountain } from "lucide-react";
+import { ArrowUpRight, Mail, MapPin } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { Container } from "@/components/ui/Container";
@@ -22,18 +23,14 @@ export function Footer() {
       <Container className="py-16">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-5">
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-mustard text-ink">
-                <Mountain className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <div>
-                <p className="font-display text-3xl leading-none font-semibold">
-                  {BRAND.name}
-                </p>
-                <p className="font-mono text-[10px] tracking-[0.2em] text-mustard-soft uppercase">
-                  {BRAND.tagline}
-                </p>
-              </div>
+            <div className="inline-block rounded-2xl bg-ivory px-4 py-2.5 shadow-sm">
+              <Image
+                src="/images/pahadi-farm-logo.jpg"
+                alt={BRAND.name}
+                width={170}
+                height={58}
+                className="h-12 w-auto object-contain"
+              />
             </div>
 
             <p className="max-w-md text-sm leading-relaxed text-ivory/80">

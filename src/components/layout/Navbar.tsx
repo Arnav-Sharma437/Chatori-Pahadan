@@ -1,6 +1,7 @@
 "use client";
 
-import { Menu, Mountain, ShoppingBag, X } from "lucide-react";
+import { Menu, ShoppingBag, X } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -27,17 +28,14 @@ export function Navbar() {
           className="group flex items-center gap-3 text-ink"
           onClick={() => setMobileOpen(false)}
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-full border border-chilli/20 bg-chilli text-ivory shadow-xs transition-transform duration-300 group-hover:scale-105">
-            <Mountain className="h-4.5 w-4.5" aria-hidden="true" />
-          </span>
-          <div className="flex flex-col">
-            <span className="font-display text-2xl leading-none font-semibold tracking-tight">
-              {BRAND.name}
-            </span>
-            <span className="font-mono text-[10px] tracking-[0.2em] text-forest uppercase">
-              Small-Batch Himachal Pantry
-            </span>
-          </div>
+          <Image
+            src="/images/pahadi-farm-logo.jpg"
+            alt={BRAND.name}
+            width={150}
+            height={52}
+            priority
+            className="h-11 w-auto rounded-lg object-contain mix-blend-multiply sm:h-12"
+          />
         </Link>
 
         <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">

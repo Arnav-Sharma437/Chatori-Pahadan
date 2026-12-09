@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { Leaf, Mountain, PackageCheck, ShieldOff, Sun } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 interface PopStarburstProps {
@@ -75,41 +76,58 @@ export function PopStarburst({
 }
 
 const MARQUEE_ITEMS = [
-  "WILD & PURE",
-  "SUN-CURED 21 DAYS IN HIMACHAL",
-  "COLD-PRESSED KACHI GHANI OIL",
-  "WOMEN-LED PAHADI KITCHENS",
-  "ZERO SYNTHETIC PRESERVATIVES",
-  "SINGLE-ORIGIN MOUNTAIN HARVEST",
+  { icon: PackageCheck, line1: "Small Batch", line2: "Production" },
+  { icon: ShieldOff, line1: "No Added", line2: "Preservatives" },
+  { icon: Leaf, line1: "Clean", line2: "Ingredients" },
+  { icon: Sun, line1: "21-Day", line2: "Sun Cured" },
+  { icon: Mountain, line1: "Himachal", line2: "Origin" },
 ] as const;
 
 /**
- * Earthy Pahadi ticker strip in deep deodar forest green & warm mustard.
+ * Clean icon-driven marquee strip inspired by artisanal D2C trust bars (no emojis).
  */
 export function PopMarquee({ className }: { className?: string }) {
+  const repeated = [
+    ...MARQUEE_ITEMS,
+    ...MARQUEE_ITEMS,
+    ...MARQUEE_ITEMS,
+    ...MARQUEE_ITEMS,
+  ];
+
   return (
     <div
       className={cn(
-        "relative w-full overflow-hidden border-y border-parchment bg-forest py-3.5 text-ivory select-none",
+        "relative w-full overflow-hidden bg-ink py-4 text-ivory select-none",
         className
       )}
     >
       <motion.div
         animate={{ x: ["0%", "-50%"] }}
         transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
-        className="flex w-max items-center gap-8 whitespace-nowrap will-change-transform"
+        className="flex w-max items-center gap-12 whitespace-nowrap will-change-transform sm:gap-16"
       >
-        {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS, ...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map(
-          (text, idx) => (
-            <span
+        {repeated.map((item, idx) => {
+          const Icon = item.icon;
+          return (
+            <div
               key={idx}
-              className="inline-flex items-center gap-6 font-display text-xs font-medium tracking-[0.22em] text-mustard-soft uppercase sm:text-sm"
+              className="inline-flex items-center gap-3.5 text-ivory"
             >
-              <span>{text}</span>
-              <span className="inline-block h-1.5 w-1.5 rotate-45 bg-mustard" />
-            </span>
-          )
-        )}
+              <Icon
+                className="h-7 w-7 shrink-0 stroke-[1.6] text-mustard-soft"
+                aria-hidden="true"
+              />
+              <div className="flex flex-col leading-tight">
+                <span className="font-display text-xs font-semibold tracking-wide sm:text-sm">
+                  {item.line1}
+                </span>
+                <span className="font-display text-xs font-semibold tracking-wide text-ivory/85 sm:text-sm">
+                  {item.line2}
+                </span>
+              </div>
+            </div>
+          );
+        })}
       </motion.div>
     </div>
   );

@@ -1,4 +1,5 @@
 import { BestsellingSection } from "@/components/sections/home/BestsellingSection";
+import { BoxPackingSection } from "@/components/sections/home/BoxPackingSection";
 import { BrandStorySection } from "@/components/sections/home/BrandStorySection";
 import { CategoriesSection } from "@/components/sections/home/CategoriesSection";
 import { HeroToProductShowcase } from "@/components/sections/home/HeroToProductShowcase";
@@ -12,6 +13,7 @@ export default function HomePage() {
       <CategoriesSection />
       <BestsellingSection />
       <SpecialCollectionSection />
+      <BoxPackingSection />
       <BrandStorySection />
       <PromoBanner />
     </>
