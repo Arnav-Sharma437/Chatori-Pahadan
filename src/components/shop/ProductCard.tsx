@@ -43,7 +43,7 @@ export function ProductCard({ product, colorIndex = 0 }: ProductCardProps) {
   }
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-3xl border border-parchment bg-ivory p-4 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-forest/35 hover:shadow-xl sm:p-5">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-parchment bg-ivory p-4 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-forest/35 hover:shadow-xl sm:p-5">
       {/* Earthy Organic Product Frame */}
       <div
         className={cn(
@@ -88,11 +88,11 @@ export function ProductCard({ product, colorIndex = 0 }: ProductCardProps) {
             {product.origin}
           </p>
 
-          <h3 className="font-display text-2xl leading-snug font-semibold tracking-tight text-ink">
+          <h3 className="line-clamp-2 min-h-[3.75rem] font-display text-2xl leading-snug font-semibold tracking-tight text-ink">
             {product.name}
           </h3>
 
-          <p className="line-clamp-2 text-sm leading-relaxed text-ink-muted">
+          <p className="line-clamp-2 min-h-[2.75rem] text-sm leading-relaxed text-ink-muted">
             {product.tagline}
           </p>
         </div>

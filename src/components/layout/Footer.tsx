@@ -18,7 +18,7 @@ export function Footer() {
   }
 
   return (
-    <footer className="mt-auto border-t border-parchment bg-forest text-ivory">
+    <footer className="mt-auto bg-forest text-ivory">
       <Container className="py-16">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-5">

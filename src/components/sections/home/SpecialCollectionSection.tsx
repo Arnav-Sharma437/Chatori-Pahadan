@@ -31,7 +31,7 @@ export function SpecialCollectionSection() {
 
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
           {specialItems.map((product, index) => (
-            <ScrollReveal key={product.id} delay={index * 0.1}>
+            <ScrollReveal key={product.id} delay={index * 0.1} className="h-full">
               <ProductCard product={product} colorIndex={index + 1} />
             </ScrollReveal>
           ))}

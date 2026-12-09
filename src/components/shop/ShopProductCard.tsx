@@ -60,7 +60,7 @@ export function ShopProductCard({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="group relative flex flex-col overflow-hidden rounded-3xl border border-parchment bg-ivory p-4 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-forest/35 hover:shadow-xl sm:p-5"
+      className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-parchment bg-ivory p-4 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-forest/35 hover:shadow-xl sm:p-5"
     >
       {/* Earthy Product Image Frame */}
       <div
@@ -153,12 +153,12 @@ export function ShopProductCard({
           </div>
 
           <Link href={`/shop/${product.slug}`} className="block text-left">
-            <h3 className="font-display text-2xl leading-snug font-semibold tracking-tight text-ink transition-colors hover:text-chilli">
+            <h3 className="line-clamp-2 min-h-[3.75rem] font-display text-2xl leading-snug font-semibold tracking-tight text-ink transition-colors hover:text-chilli">
               {product.name}
             </h3>
           </Link>
 
-          <p className="line-clamp-2 text-sm leading-relaxed text-ink-muted">
+          <p className="line-clamp-2 min-h-[2.75rem] text-sm leading-relaxed text-ink-muted">
             {product.tagline}
           </p>
         </div>
