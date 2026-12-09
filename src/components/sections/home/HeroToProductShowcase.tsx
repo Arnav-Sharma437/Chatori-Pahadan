@@ -1,8 +1,9 @@
 "use client";
 
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
-import { ArrowRight, Check, Plus } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { useCart } from "@/components/cart/CartContext";
 import { LinkButton } from "@/components/ui/Button";
@@ -59,63 +60,19 @@ export function HeroToProductShowcase() {
 
   return (
     <div ref={showcaseRef} className="relative overflow-x-clip">
-      {/* 1. Full-Bleed Premium Editorial Hero Banner (No Glass Box) */}
-      <section className="relative flex min-h-[80vh] w-full items-center sm:min-h-[86vh]">
-        <Image
-          src="/images/hero-himalayan-pantry.jpg"
-          alt="Chatori Pahadan artisanal Himachali food spread"
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-ink/80 via-ink/40 to-transparent"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-ink/45 to-transparent"
-        />
-
-        <Container className="relative z-10 py-20">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="max-w-2xl space-y-6 text-ivory"
-          >
-            <div className="flex items-center gap-3">
-              <span className="h-px w-8 bg-mustard-soft" />
-              <p className="text-xs font-semibold tracking-[0.26em] text-mustard-soft uppercase">
-                Chatori Pahadan · Himachal Pradesh
-              </p>
-            </div>
-
-            <h1 className="font-display text-5xl leading-[1.03] font-semibold tracking-tight drop-shadow-sm sm:text-6xl lg:text-7xl">
-              Sun-Cured Flavours of the Himalayas
-            </h1>
-
-            <p className="max-w-lg text-base leading-relaxed text-ivory/90 sm:text-lg">
-              Small-batch Pahadi achaars, mountain chutneys, and heirloom
-              spices crafted in Kangra and Kullu.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-4 pt-2">
-              <LinkButton href="/shop" variant="primary" size="lg">
-                Shop All Jars
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </LinkButton>
-              <LinkButton
-                href="/categories"
-                variant="mustard"
-                size="lg"
-              >
-                Explore Categories
-              </LinkButton>
-            </div>
-          </motion.div>
-        </Container>
+      {/* 1. Full-Width Clean Hero Banner (Pure Image, Zero Overlapping Text) */}
+      <section className="relative w-full bg-ivory">
+        <Link href="/shop" aria-label="Shop New From The Himalayas" className="block w-full">
+          <Image
+            src="/images/hero-banner.jpg"
+            alt="New from the Himalayas — Chatori Pahadan small-batch mountain provisions"
+            width={1920}
+            height={880}
+            priority
+            sizes="100vw"
+            className="h-auto w-full object-cover"
+          />
+        </Link>
       </section>
 
       {/* 2. Signature Product Section — Box from above lands here as Product Image */}
