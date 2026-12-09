@@ -5,6 +5,8 @@ import { ArrowUpDown, Heart, SlidersHorizontal } from "lucide-react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { FlowingWave } from "@/components/motion/FlowingWave";
+import { ScrollGarnish } from "@/components/motion/ScrollGarnish";
 import { QuickViewModal } from "@/components/shop/QuickViewModal";
 import { ShopProductCard } from "@/components/shop/ShopProductCard";
 import { Container } from "@/components/ui/Container";
@@ -137,6 +139,15 @@ export function ShopCatalogView() {
         </Container>
       </section>
 
+      <div className="relative overflow-x-clip bg-chilli">
+        <FlowingWave fillClass="text-ivory" duration={20} />
+        <ScrollGarnish
+          variant="nimbu"
+          degrees={320}
+          className="absolute -top-6 right-6 z-20 hidden h-20 w-20 sm:block lg:right-14"
+        />
+      </div>
+
       {/* Filter Bar & Product Grid */}
       <section className="bg-ivory py-12 sm:py-16">
         <Container className="space-y-10">
@@ -257,13 +268,14 @@ export function ShopCatalogView() {
           ) : (
             <motion.div
               layout
-              className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+              className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3"
             >
               <AnimatePresence mode="popLayout">
-                {filteredProducts.map((product) => (
+                {filteredProducts.map((product, index) => (
                   <ShopProductCard
                     key={product.id}
                     product={product}
+                    colorIndex={index}
                     isWishlisted={wishlistIds.includes(product.id)}
                     onToggleWishlist={toggleWishlist}
                     onQuickView={setQuickViewProduct}
