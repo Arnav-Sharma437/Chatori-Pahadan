@@ -4,13 +4,11 @@ import Link from "next/link";
 import { ScrollGarnish } from "@/components/motion/ScrollGarnish";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { Container } from "@/components/ui/Container";
-import { HimalayanBackdrop } from "@/components/ui/HimalayanBackdrop";
 import { CATEGORIES_DATA } from "@/data/products";
 
 export function CategoriesSection() {
   return (
     <section className="relative overflow-x-clip border-b border-parchment bg-ivory py-20 sm:py-28">
-      <HimalayanBackdrop variant="botanical" />
       <ScrollGarnish
         variant="nimbu"
         degrees={300}

@@ -5,7 +5,6 @@ import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { LinkButton } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
-import { HimalayanBackdrop } from "@/components/ui/HimalayanBackdrop";
 import { PopStarburst } from "@/components/ui/PopArt";
 import { PRODUCTS_DATA } from "@/data/products";
 
@@ -14,12 +13,11 @@ export function BestsellingSection() {
 
   return (
     <div className="relative overflow-x-clip">
-      {/* Top Flowing Wave Transition + Pahadi Statement Band */}
-      <div className="relative bg-ivory pt-4">
+      {/* Top Statement Band */}
+      <div className="relative bg-ivory">
         <FlowingWave fillClass="text-forest" flip duration={22} />
 
         <div className="relative py-16 sm:py-20">
-          <HimalayanBackdrop variant="botanical" />
           <ScrollGarnish
             variant="achaar-bowl"
             degrees={320}
@@ -43,13 +41,13 @@ export function BestsellingSection() {
           </Container>
         </div>
 
+        {/* Seamless wave into Deep Forest Green */}
         <FlowingWave fillClass="text-forest" duration={20} />
       </div>
 
       {/* Deep Deodar Forest Green Bestselling Showcase */}
-      <section className="relative overflow-hidden bg-forest py-16 text-ivory sm:py-24">
-        <HimalayanBackdrop variant="dark-botanical" />
-        <Container className="relative z-10 space-y-12">
+      <section className="relative bg-forest pt-16 text-ivory sm:pt-24">
+        <Container className="relative z-10 space-y-12 pb-16 sm:pb-24">
           <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
             <ScrollReveal className="space-y-2.5">
               <p className="text-xs font-semibold tracking-[0.22em] text-mustard-soft uppercase">
@@ -86,11 +84,10 @@ export function BestsellingSection() {
             ))}
           </div>
         </Container>
-      </section>
 
-      <div className="relative bg-ivory">
-        <FlowingWave fillClass="text-forest" flip duration={24} />
-      </div>
+        {/* Seamless wave directly from forest into cream below (zero gap) */}
+        <FlowingWave fillClass="text-cream" duration={24} />
+      </section>
     </div>
   );
 }

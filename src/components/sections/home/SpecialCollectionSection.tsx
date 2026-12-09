@@ -2,15 +2,13 @@ import { ScrollGarnish } from "@/components/motion/ScrollGarnish";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { Container } from "@/components/ui/Container";
-import { HimalayanBackdrop } from "@/components/ui/HimalayanBackdrop";
 import { PRODUCTS_DATA } from "@/data/products";
 
 export function SpecialCollectionSection() {
   const specialItems = PRODUCTS_DATA.filter((p) => p.isSpecialCollection);
 
   return (
-    <section className="relative overflow-x-clip border-b border-parchment bg-cream/55 py-20 sm:py-28">
-      <HimalayanBackdrop variant="peaks" />
+    <section className="relative overflow-x-clip border-b border-parchment bg-cream py-20 sm:py-28">
       <ScrollGarnish
         variant="chilli"
         degrees={260}

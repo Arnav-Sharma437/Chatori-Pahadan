@@ -2,7 +2,6 @@ import Image from "next/image";
 import { ParallaxFrame } from "@/components/motion/ParallaxFrame";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { Container } from "@/components/ui/Container";
-import { HimalayanBackdrop } from "@/components/ui/HimalayanBackdrop";
 
 const PILLARS = [
   {
@@ -23,9 +22,8 @@ export function BrandStorySection() {
   return (
     <section
       id="our-story"
-      className="relative overflow-hidden border-b border-parchment bg-cream/65 py-20 sm:py-28"
+      className="relative overflow-hidden border-b border-parchment bg-ivory py-20 sm:py-28"
     >
-      <HimalayanBackdrop variant="botanical" />
       <Container className="relative z-10">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
           <ScrollReveal className="lg:col-span-6">

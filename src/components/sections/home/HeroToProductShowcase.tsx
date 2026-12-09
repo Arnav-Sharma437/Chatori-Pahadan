@@ -7,7 +7,6 @@ import { useRef, useState } from "react";
 import { useCart } from "@/components/cart/CartContext";
 import { LinkButton } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
-import { HimalayanBackdrop } from "@/components/ui/HimalayanBackdrop";
 import { PopMarquee, PopStarburst } from "@/components/ui/PopArt";
 import { SIGNATURE_JAR } from "@/data/products";
 import { cn } from "@/lib/cn";
@@ -27,7 +26,7 @@ export function HeroToProductShowcase() {
 
   const { scrollYProgress } = useScroll({
     target: showcaseRef,
-    offset: ["start start", "center center"],
+    offset: ["start start", "center 52%"],
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
@@ -36,10 +35,10 @@ export function HeroToProductShowcase() {
     mass: 0.65,
   });
 
-  // Travels from the hero banner above down into the product image slot below
-  const boxY = useTransform(smoothProgress, [0, 0.85, 1], [-320, -40, 0]);
-  const boxScale = useTransform(smoothProgress, [0, 0.85, 1], [0.78, 0.96, 1]);
-  const boxRotate = useTransform(smoothProgress, [0, 0.75, 1], [-8, 2, 0]);
+  // Travels smoothly from higher inside the hero banner down into the product image slot
+  const boxY = useTransform(smoothProgress, [0, 0.78, 1], [-480, -100, 0]);
+  const boxScale = useTransform(smoothProgress, [0, 0.82, 1], [0.72, 0.94, 1]);
+  const boxRotate = useTransform(smoothProgress, [0, 0.75, 1], [-10, 3, 0]);
 
   const activeVariant =
     SIGNATURE_JAR.variants[selectedVariantIdx] ?? SIGNATURE_JAR.variants[0];
@@ -114,7 +113,6 @@ export function HeroToProductShowcase() {
 
       {/* 2. Signature Product Section — Box from above lands here as Product Image */}
       <section className="relative border-b border-parchment bg-ivory py-20 sm:py-28">
-        <HimalayanBackdrop variant="peaks" />
         <Container className="relative z-10">
           <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
             {/* Target Product Image Slot */}

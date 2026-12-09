@@ -5,12 +5,10 @@ import { ArrowUpDown, Heart, SlidersHorizontal } from "lucide-react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { FlowingWave } from "@/components/motion/FlowingWave";
 import { ScrollGarnish } from "@/components/motion/ScrollGarnish";
 import { QuickViewModal } from "@/components/shop/QuickViewModal";
 import { ShopProductCard } from "@/components/shop/ShopProductCard";
 import { Container } from "@/components/ui/Container";
-import { HimalayanBackdrop } from "@/components/ui/HimalayanBackdrop";
 import { PopMarquee } from "@/components/ui/PopArt";
 import {
   SHOP_CATEGORIES,
@@ -141,20 +139,15 @@ export function ShopCatalogView() {
         </Container>
       </section>
 
-      <div className="relative overflow-x-clip bg-forest">
-        <FlowingWave fillClass="text-ivory" duration={20} />
-        <ScrollGarnish
-          variant="nimbu"
-          degrees={320}
-          className="absolute -top-6 right-6 z-20 hidden h-20 w-20 sm:block lg:right-14"
-        />
-      </div>
-
       <PopMarquee />
 
       {/* Filter Bar & Product Grid */}
       <section className="relative overflow-hidden bg-ivory py-12 sm:py-16">
-        <HimalayanBackdrop variant="botanical" />
+        <ScrollGarnish
+          variant="nimbu"
+          degrees={320}
+          className="absolute top-6 right-6 z-20 hidden h-20 w-20 sm:block lg:right-14"
+        />
         <Container className="relative z-10 space-y-10">
           <div className="glass-ivory flex flex-col justify-between gap-5 rounded-3xl border-2 border-ink/15 p-4 sm:p-5 lg:flex-row lg:items-center">
             {/* Category Filters */}

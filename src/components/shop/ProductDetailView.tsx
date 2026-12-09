@@ -25,7 +25,6 @@ import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { QuickViewModal } from "@/components/shop/QuickViewModal";
 import { ShopProductCard } from "@/components/shop/ShopProductCard";
 import { Container } from "@/components/ui/Container";
-import { HimalayanBackdrop } from "@/components/ui/HimalayanBackdrop";
 import type { ShopProduct } from "@/data/shopCatalog";
 import { cn } from "@/lib/cn";
 import { formatINR } from "@/utils/format";
@@ -166,7 +165,6 @@ export function ProductDetailView({
 
       {/* Main Product Section */}
       <section className="relative overflow-x-clip border-b border-parchment bg-ivory py-12 sm:py-16 lg:py-20">
-        <HimalayanBackdrop variant="peaks" />
         <ScrollGarnish
           variant="nimbu"
           degrees={280}
@@ -560,7 +558,6 @@ export function ProductDetailView({
 
       {/* Related Products Carousel */}
       <section className="relative overflow-hidden bg-forest py-16 text-ivory sm:py-24">
-        <HimalayanBackdrop variant="dark-botanical" />
         <Container className="relative z-10 space-y-10">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>

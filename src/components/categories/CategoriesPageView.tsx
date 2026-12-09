@@ -6,7 +6,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { Container } from "@/components/ui/Container";
-import { HimalayanBackdrop } from "@/components/ui/HimalayanBackdrop";
 
 interface EditorialCategory {
   id: string;
@@ -61,7 +60,6 @@ export function CategoriesPageView() {
     <>
       {/* Editorial Heading */}
       <section className="relative overflow-hidden border-b border-parchment bg-cream/55 py-16 sm:py-24">
-        <HimalayanBackdrop variant="peaks" />
         <Container className="relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
@@ -85,7 +83,6 @@ export function CategoriesPageView() {
 
       {/* Visual Category Cards */}
       <section className="relative overflow-hidden bg-ivory py-16 sm:py-24">
-        <HimalayanBackdrop variant="botanical" />
         <Container className="relative z-10">
           <div className="grid gap-8 md:grid-cols-2 lg:gap-10">
             {EDITORIAL_CATEGORIES.map((category, index) => (
