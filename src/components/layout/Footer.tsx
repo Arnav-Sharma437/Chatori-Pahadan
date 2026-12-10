@@ -25,11 +25,11 @@ export function Footer() {
           <div className="space-y-5 lg:col-span-5">
             <div className="inline-block rounded-2xl bg-ivory px-4 py-2.5 shadow-sm">
               <Image
-                src="/images/pahadi-farm-logo.jpg"
+                src="/images/himswad-logo.jpg"
                 alt={BRAND.name}
                 width={170}
                 height={58}
-                className="h-12 w-auto object-contain"
+                className="h-11 w-auto object-contain"
               />
             </div>
 
@@ -44,7 +44,7 @@ export function Footer() {
               </p>
               <p className="flex items-center gap-2">
                 <Mail className="h-3.5 w-3.5 text-mustard" aria-hidden="true" />
-                namaste@chatoripahadan.in
+                {BRAND.email}
               </p>
             </div>
           </div>
@@ -127,7 +127,7 @@ export function Footer() {
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 text-xs text-ivory/75 hover:text-mustard-soft"
               >
-                @chatoripahadan
+                @himswad.in
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>

@@ -4,8 +4,9 @@ export interface NavItem {
 }
 
 export const BRAND = {
-  name: "Pahadi Farm",
-  tagline: "Good Food. Honest Taste.",
+  name: "HimSwad",
+  tagline: "Wild & Pure. Honest Taste.",
+  email: "connect@himswad.in",
   description:
     "Small-batch Himachali pickles, mountain chutneys, stone-ground spices, and artisanal pantry staples crafted in the Himalayas.",
 } as const;

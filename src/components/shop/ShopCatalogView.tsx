@@ -24,6 +24,7 @@ const WISHLIST_STORAGE_KEY = "chatori-pahadan-wishlist-v1";
 export function ShopCatalogView() {
   const searchParams = useSearchParams();
   const categoryParam = searchParams.get("category");
+  const queryParam = (searchParams.get("q") ?? "").trim().toLowerCase();
   const initialCategory: ShopCategory =
     categoryParam && SHOP_CATEGORIES.includes(categoryParam as ShopCategory)
       ? (categoryParam as ShopCategory)
@@ -87,7 +88,13 @@ export function ShopCatalogView() {
         activeCategory === "All" || product.category === activeCategory;
       const matchesWishlist =
         !wishlistOnly || wishlistIds.includes(product.id);
-      return matchesCategory && matchesWishlist;
+      const matchesQuery =
+        !queryParam ||
+        product.name.toLowerCase().includes(queryParam) ||
+        product.tagline.toLowerCase().includes(queryParam) ||
+        product.category.toLowerCase().includes(queryParam) ||
+        product.origin.toLowerCase().includes(queryParam);
+      return matchesCategory && matchesWishlist && matchesQuery;
     });
 
     if (sortBy === "price-asc") {
@@ -99,7 +106,7 @@ export function ShopCatalogView() {
     }
 
     return list;
-  }, [activeCategory, sortBy, wishlistOnly, wishlistIds]);
+  }, [activeCategory, sortBy, wishlistOnly, wishlistIds, queryParam]);
 
   return (
     <>

@@ -368,12 +368,12 @@ export function SpecialReservesToBox() {
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-base text-ink-muted">
               Select a slot, pick any mountain flavour on the right, and watch
-              it float straight into your Pahadi Farm box.
+              it float straight into your HimSwad box.
             </p>
           </div>
 
           <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
-            {/* LEFT: Open Pahadi Farm Kraft Box */}
+            {/* LEFT: Open HimSwad Kraft Box */}
             <motion.div
               style={{ x: boxEntranceX }}
               className="flex flex-col items-center lg:col-span-5"
@@ -382,7 +382,7 @@ export function SpecialReservesToBox() {
                 {/* Open Top Lid Flap */}
                 <div className="relative z-10 mx-auto flex h-24 w-[82%] items-center justify-center border-2 border-[#9B7042] bg-[#D6AC7C] shadow-inner">
                   <span className="font-display text-xl font-bold tracking-wider text-[#2B1E12] uppercase sm:text-2xl">
-                    Pahadi Farm
+                    HimSwad
                   </span>
                 </div>
 
@@ -441,10 +441,10 @@ export function SpecialReservesToBox() {
                   {/* Front Kraft Box Wall */}
                   <div className="relative z-30 flex h-44 flex-col items-center justify-center border-2 border-[#9B7042] bg-[#CFA372] px-6 text-center shadow-[0_26px_44px_-14px_rgba(28,24,21,0.38)] sm:h-48">
                     <p className="font-display text-2xl font-bold tracking-tight text-[#2B1E12] sm:text-3xl">
-                      Ready to Ship with Pahadi Farm
+                      Ready to Ship with HimSwad
                     </p>
                     <p className="mt-1.5 text-xs font-semibold tracking-[0.2em] text-[#4B351E] uppercase">
-                      Good Food. Honest Taste.
+                      Wild &amp; Pure. Honest Taste.
                     </p>
                   </div>
                 </div>
