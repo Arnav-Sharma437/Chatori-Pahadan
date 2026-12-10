@@ -29,8 +29,8 @@ export function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ink/10 bg-ivory/75 shadow-[0_4px_24px_rgba(28,24,21,0.06)] backdrop-blur-2xl supports-[backdrop-filter]:bg-ivory/65">
-      {/* Top Buransh-Rose Announcement Bar (matching reference) */}
+    <>
+      {/* Non-sticky Top Announcement Bar (scrolls away on scroll down) */}
       <div className="bg-[#C55B82] text-ivory">
         <Container className="flex h-9 items-center justify-between text-xs font-medium">
           <a
@@ -67,6 +67,9 @@ export function Navbar() {
           </a>
         </Container>
       </div>
+
+      {/* Sticky Glassmorphism Menu Header */}
+      <header className="sticky top-0 z-40 border-b border-ink/10 bg-ivory/75 shadow-[0_4px_24px_rgba(28,24,21,0.06)] backdrop-blur-2xl supports-[backdrop-filter]:bg-ivory/65">
 
       {/* Main Navigation Row */}
       <Container className="flex h-16 items-center justify-between gap-4 sm:h-18">
@@ -223,5 +226,6 @@ export function Navbar() {
         </div>
       ) : null}
     </header>
+    </>
   );
 }

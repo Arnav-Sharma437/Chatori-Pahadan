@@ -373,81 +373,69 @@ export function SpecialReservesToBox() {
           </div>
 
           <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
-            {/* LEFT: Open HimSwad Kraft Box */}
+            {/* LEFT: Real Photographic Open Kraft Box (kraft-box-open + 3 Jars + kraft-box-front) */}
             <motion.div
               style={{ x: boxEntranceX }}
               className="flex flex-col items-center lg:col-span-5"
             >
-              <div className="relative w-full max-w-[400px]">
-                {/* Open Top Lid Flap */}
-                <div className="relative z-10 mx-auto flex h-24 w-[82%] items-center justify-center border-2 border-[#9B7042] bg-[#D6AC7C] shadow-inner">
-                  <span className="font-display text-xl font-bold tracking-wider text-[#2B1E12] uppercase sm:text-2xl">
-                    HimSwad
-                  </span>
-                </div>
+              <div className="relative w-full max-w-[460px]">
+                {/* Layer 1 (z-10): Open Kraft Box Back, Interior & Flaps */}
+                <Image
+                  src="/images/kraft-box-open.png"
+                  alt="HimSwad Open Kraft Box"
+                  width={900}
+                  height={620}
+                  className="relative z-10 h-auto w-full object-contain drop-shadow-xl select-none"
+                />
 
-                {/* Box Body & Open Side Flaps */}
-                <div className="relative mx-auto w-[82%]">
-                  {/* Open Box Mouth showing 3 Live Selected Jars (z-10) */}
-                  <div
-                    ref={boxMouthRef}
-                    className="relative z-10 flex h-24 items-end justify-around overflow-hidden border-x-2 border-[#8D6438] bg-[#5E4122] px-4"
-                  >
-                    {slotProducts.map((prod, slotIdx) => (
-                      <button
-                        key={slotIdx}
-                        ref={(el) => {
-                          slotRefs.current[slotIdx] = el;
-                        }}
-                        type="button"
-                        onClick={() => setActiveSlot(slotIdx as 0 | 1 | 2)}
-                        title={`Slot ${slotIdx + 1}: ${prod.name}`}
-                        className={cn(
-                          "relative transition-all",
-                          slotIdx === 1 ? "h-16 w-16" : "h-20 w-16",
-                          activeSlot === slotIdx &&
-                            "ring-2 ring-mustard ring-offset-2 ring-offset-[#5E4122]"
-                        )}
+                {/* Layer 2 (z-20): 3 Live Selected Jars nestled inside the box mouth */}
+                <div
+                  ref={boxMouthRef}
+                  className="absolute top-[22%] left-[19%] z-20 flex h-[34%] w-[62%] items-end justify-around px-2"
+                >
+                  {slotProducts.map((prod, slotIdx) => (
+                    <button
+                      key={slotIdx}
+                      ref={(el) => {
+                        slotRefs.current[slotIdx] = el;
+                      }}
+                      type="button"
+                      onClick={() => setActiveSlot(slotIdx as 0 | 1 | 2)}
+                      title={`Slot ${slotIdx + 1}: ${prod.name}`}
+                      className={cn(
+                        "relative h-[88%] w-[29%] transition-all",
+                        activeSlot === slotIdx &&
+                          "ring-2 ring-mustard ring-offset-2 ring-offset-[#5E4122]"
+                      )}
+                    >
+                      <motion.div
+                        key={prod.id}
+                        initial={{ y: -18, opacity: 0.7 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        transition={{ duration: 0.25 }}
+                        className="relative h-full w-full overflow-hidden rounded-t-xl border border-parchment/50 bg-ivory shadow-md"
                       >
-                        <motion.div
-                          key={prod.id}
-                          initial={{ scale: 0.9, opacity: 0.7 }}
-                          animate={{ scale: 1, opacity: 1 }}
-                          transition={{ duration: 0.25 }}
-                          className="relative h-full w-full overflow-hidden rounded-t-xl border border-parchment/50 bg-ivory"
-                        >
-                          <Image
-                            src={prod.image}
-                            alt={prod.name}
-                            fill
-                            sizes="72px"
-                            className="object-cover"
-                          />
-                        </motion.div>
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Open Angled Side Flaps */}
-                  <div
-                    style={{ transformOrigin: "top right" }}
-                    className="pointer-events-none absolute top-0 -left-12 z-30 h-24 w-12 rotate-[-38deg] border-2 border-[#9B7042] bg-[#C89B69] shadow-md sm:-left-14 sm:w-14"
-                  />
-                  <div
-                    style={{ transformOrigin: "top left" }}
-                    className="pointer-events-none absolute top-0 -right-12 z-30 h-24 w-12 rotate-[38deg] border-2 border-[#9B7042] bg-[#C89B69] shadow-md sm:-right-14 sm:w-14"
-                  />
-
-                  {/* Front Kraft Box Wall */}
-                  <div className="relative z-30 flex h-44 flex-col items-center justify-center border-2 border-[#9B7042] bg-[#CFA372] px-6 text-center shadow-[0_26px_44px_-14px_rgba(28,24,21,0.38)] sm:h-48">
-                    <p className="font-display text-2xl font-bold tracking-tight text-[#2B1E12] sm:text-3xl">
-                      Ready to Ship with HimSwad
-                    </p>
-                    <p className="mt-1.5 text-xs font-semibold tracking-[0.2em] text-[#4B351E] uppercase">
-                      Wild &amp; Pure. Honest Taste.
-                    </p>
-                  </div>
+                        <Image
+                          src={prod.image}
+                          alt={prod.name}
+                          fill
+                          sizes="96px"
+                          className="object-cover"
+                        />
+                      </motion.div>
+                    </button>
+                  ))}
                 </div>
+
+                {/* Layer 3 (z-30): Front Kraft Box Wall Cutout */}
+                <Image
+                  src="/images/kraft-box-front.png"
+                  alt=""
+                  aria-hidden="true"
+                  width={900}
+                  height={620}
+                  className="pointer-events-none absolute inset-0 z-30 h-full w-full object-contain select-none"
+                />
               </div>
             </motion.div>
 

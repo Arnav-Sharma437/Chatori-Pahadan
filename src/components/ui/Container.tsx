@@ -8,7 +8,7 @@ interface ContainerProps {
 }
 
 /**
- * Responsive page width container with consistent editorial gutters.
+ * Responsive wide page container with consistent editorial gutters.
  */
 export function Container({
   children,
@@ -16,7 +16,12 @@ export function Container({
   as: Component = "div",
 }: ContainerProps) {
   return (
-    <Component className={cn("mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12", className)}>
+    <Component
+      className={cn(
+        "mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12",
+        className
+      )}
+    >
       {children}
     </Component>
   );

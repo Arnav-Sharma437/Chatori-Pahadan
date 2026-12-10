@@ -14,10 +14,8 @@ import { cn } from "@/lib/cn";
 import { formatINR } from "@/utils/format";
 
 /**
- * Combined Hero + Signature Product section.
- * A product box/jar originates in the full-bleed Hero banner above,
- * travels downward with scroll, and settles directly into its product image
- * slot in the section below.
+ * Hero Banner (compact height) -> HimSwad Brand Intro -> Signature Product Section
+ * where the product jar travels smoothly down from above and fixes into its product slot.
  */
 export function HeroToProductShowcase() {
   const showcaseRef = useRef<HTMLDivElement>(null);
@@ -27,7 +25,7 @@ export function HeroToProductShowcase() {
 
   const { scrollYProgress } = useScroll({
     target: showcaseRef,
-    offset: ["start start", "center 52%"],
+    offset: ["start start", "center 55%"],
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
@@ -36,10 +34,10 @@ export function HeroToProductShowcase() {
     mass: 0.65,
   });
 
-  // Travels smoothly from higher inside the hero banner down into the product image slot
-  const boxY = useTransform(smoothProgress, [0, 0.78, 1], [-480, -100, 0]);
-  const boxScale = useTransform(smoothProgress, [0, 0.82, 1], [0.72, 0.94, 1]);
-  const boxRotate = useTransform(smoothProgress, [0, 0.75, 1], [-10, 3, 0]);
+  // Travels smoothly from the intro / upper zone down into the Signature Product slot
+  const boxY = useTransform(smoothProgress, [0, 0.78, 1], [-380, -85, 0]);
+  const boxScale = useTransform(smoothProgress, [0, 0.82, 1], [0.76, 0.94, 1]);
+  const boxRotate = useTransform(smoothProgress, [0, 0.75, 1], [-8, 2, 0]);
 
   const activeVariant =
     SIGNATURE_JAR.variants[selectedVariantIdx] ?? SIGNATURE_JAR.variants[0];
@@ -60,26 +58,79 @@ export function HeroToProductShowcase() {
 
   return (
     <div ref={showcaseRef} className="relative overflow-x-clip">
-      {/* 1. Full-Width Clean Hero Banner (Pure Image, Zero Overlapping Text) */}
+      {/* 1. Compact Full-Width Clean Hero Banner */}
       <section className="relative w-full bg-ivory">
-        <Link href="/shop" aria-label="Shop New From The Himalayas" className="block w-full">
-          <Image
-            src="/images/hero-banner.jpg"
-            alt="New from the Himalayas — Chatori Pahadan small-batch mountain provisions"
-            width={1920}
-            height={880}
-            priority
-            sizes="100vw"
-            className="h-auto w-full object-cover"
-          />
+        <Link
+          href="/shop"
+          aria-label="Shop New From The Himalayas"
+          className="block w-full"
+        >
+          <div className="relative h-[260px] w-full overflow-hidden sm:h-[360px] lg:h-[450px]">
+            <Image
+              src="/images/hero-banner.jpg"
+              alt="New from the Himalayas — HimSwad small-batch mountain provisions"
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover object-center"
+            />
+          </div>
         </Link>
       </section>
 
-      {/* 2. Signature Product Section — Box from above lands here as Product Image */}
+      {/* 2. HimSwad Brand Intro Strip */}
+      <section className="border-b border-parchment bg-cream/65 py-12 sm:py-16">
+        <Container>
+          <div className="grid items-center gap-8 lg:grid-cols-12">
+            <div className="space-y-3 lg:col-span-7">
+              <p className="text-xs font-semibold tracking-[0.22em] text-chilli uppercase">
+                Welcome to HimSwad · Himachal Pradesh
+              </p>
+              <h1 className="font-display text-3xl leading-tight font-semibold tracking-tight text-ink sm:text-5xl">
+                Wild, Pure &amp; Sun-Cured in the High Valleys
+              </h1>
+              <p className="max-w-2xl text-base leading-relaxed text-ink-muted sm:text-lg">
+                At HimSwad, every jar is crafted in small batches by women-led
+                mountain kitchens in Kangra, Kullu, and Kinnaur — using
+                cold-pressed Kachi Ghani mustard oil and zero synthetic
+                preservatives.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-3 gap-4 border-t border-parchment pt-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+              <div>
+                <p className="font-display text-2xl font-semibold text-forest sm:text-3xl">
+                  21 Days
+                </p>
+                <p className="mt-0.5 text-xs font-medium text-ink-muted">
+                  Terrace Sun Cure
+                </p>
+              </div>
+              <div>
+                <p className="font-display text-2xl font-semibold text-forest sm:text-3xl">
+                  100%
+                </p>
+                <p className="mt-0.5 text-xs font-medium text-ink-muted">
+                  Kachi Ghani Oil
+                </p>
+              </div>
+              <div>
+                <p className="font-display text-2xl font-semibold text-chilli sm:text-3xl">
+                  Zero
+                </p>
+                <p className="mt-0.5 text-xs font-medium text-ink-muted">
+                  Artificial Vinegar
+                </p>
+              </div>
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* 3. Signature Product Section — Jar from above settles into its product slot */}
       <section className="relative border-b border-parchment bg-ivory py-20 sm:py-28">
         <Container className="relative z-10">
           <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            {/* Target Product Image Slot */}
             <div className="lg:col-span-5">
               <div className="glass-cream relative mx-auto aspect-square w-full max-w-md rounded-3xl border border-parchment p-5 shadow-lg">
                 <PopStarburst
@@ -107,7 +158,6 @@ export function HeroToProductShowcase() {
               </div>
             </div>
 
-            {/* Clean Product Details */}
             <div className="space-y-6 lg:col-span-7">
               <div className="space-y-3">
                 <p className="text-xs font-semibold tracking-[0.2em] text-chilli uppercase">
