@@ -295,8 +295,9 @@ export function SpecialReservesToBox() {
         </Container>
       </section>
 
-      {/* 2. Richly Styled Open Pahadi Farm Box (Left) + Interactive Combo Builder (Right) */}
+      {/* 2. Richly Styled Open HimSwad Box (Left) + Interactive Combo Builder (Right) */}
       <section
+        id="combo-box"
         ref={comboSectionRef}
         className="relative border-b border-parchment py-24 sm:py-28"
         style={{

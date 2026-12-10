@@ -13,8 +13,11 @@ export const BRAND = {
 
 export const NAV_ITEMS: readonly NavItem[] = [
   { label: "Home", href: "/" },
+  { label: "About", href: "/#our-story" },
   { label: "Shop", href: "/shop" },
-  { label: "Categories", href: "/categories" },
+  { label: "Super Save Offers", href: "/shop" },
+  { label: "Best Seller Combo", href: "/#combo-box" },
+  { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
 ] as const;
 
