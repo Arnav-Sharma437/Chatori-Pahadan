@@ -67,7 +67,7 @@ export function HeroToProductShowcase() {
         >
           <div className="relative h-[360px] w-full overflow-hidden sm:h-[480px] lg:h-[600px] xl:h-[640px]">
             <Image
-              src="/images/hero-banner.png"
+              src="/images/hero-banner-lemon.png"
               alt="New from the Himalayas — HimSwad small-batch mountain provisions"
               fill
               priority
