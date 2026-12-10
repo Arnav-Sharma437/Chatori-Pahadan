@@ -7,7 +7,6 @@ import {
   Heart,
   Mail,
   Menu,
-  Phone,
   Search,
   ShoppingBag,
   User,
@@ -27,7 +26,6 @@ export function Navbar() {
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [offersOpen, setOffersOpen] = useState(false);
-  const [contactOpen, setContactOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const { totalItems, openCart } = useCart();
 
@@ -252,78 +250,17 @@ export function Navbar() {
               Blog
             </Link>
 
-            {/* Contact Us Pill + Popover (matching reference) */}
-            <div
-              className="relative"
-              onMouseEnter={() => setContactOpen(true)}
-              onMouseLeave={() => setContactOpen(false)}
+            <Link
+              href="/contact"
+              className={cn(
+                "text-sm font-medium transition-colors",
+                pathname.startsWith("/contact")
+                  ? "text-chilli"
+                  : "text-ink hover:text-chilli"
+              )}
             >
-              <Link
-                href="/contact"
-                onClick={() => setContactOpen(false)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-mustard px-4 py-1.5 text-sm font-semibold text-ink shadow-xs transition-colors hover:bg-chilli hover:text-ivory"
-              >
-                <span>Contact Us</span>
-                <ChevronDown
-                  className={cn(
-                    "h-3.5 w-3.5 transition-transform duration-200",
-                    contactOpen && "rotate-180"
-                  )}
-                  aria-hidden="true"
-                />
-              </Link>
-
-              <AnimatePresence>
-                {contactOpen ? (
-                  <motion.div
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 6 }}
-                    transition={{ duration: 0.18 }}
-                    className="absolute top-full right-0 z-50 mt-1.5 w-72 rounded-2xl border border-parchment bg-white p-5 shadow-2xl"
-                  >
-                    <div className="space-y-3 text-sm">
-                      <p className="text-ink-muted">
-                        Email:{" "}
-                        <a
-                          href={`mailto:${BRAND.email}`}
-                          className="font-medium text-ink hover:text-chilli"
-                        >
-                          {BRAND.email}
-                        </a>
-                      </p>
-
-                      <div className="border-t border-parchment pt-3">
-                        <p className="font-semibold text-ink">
-                          WhatsApp Support
-                        </p>
-                        <p className="text-xs text-ink-muted">
-                          (10:00 AM to 6:00 PM)
-                        </p>
-                        <a
-                          href="tel:+919800000000"
-                          className="mt-2 inline-flex items-center gap-2 font-semibold text-[#9E6B16] hover:underline"
-                        >
-                          <Phone className="h-3.5 w-3.5 text-[#C55B82]" aria-hidden="true" />
-                          +91 98000 00000
-                        </a>
-                      </div>
-
-                      <div className="border-t border-parchment pt-2.5">
-                        <Link
-                          href="/contact"
-                          onClick={() => setContactOpen(false)}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-chilli hover:underline"
-                        >
-                          Open Contact Page
-                          <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                        </Link>
-                      </div>
-                    </div>
-                  </motion.div>
-                ) : null}
-              </AnimatePresence>
-            </div>
+              Contact
+            </Link>
           </nav>
 
           {/* Right: Search Pill + Account / Wishlist / Cart Icons */}
