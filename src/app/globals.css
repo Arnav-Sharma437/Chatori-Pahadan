@@ -1,21 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  --bg-ivory: #faf6ee;
-  --bg-cream: #f2e9da;
-  --border-parchment: #e4d7c2;
+  --bg-ivory: #faf8f4;
+  --bg-cream: #f4eee1;
+  --border-parchment: #e5dcc9;
 
-  --ink-primary: #1c1815;
-  --ink-muted: #5a5048;
+  --ink-primary: #1f1712;
+  --ink-muted: #5c4b3f;
 
-  --accent-chilli: #9e1f1b;
-  --accent-chilli-dark: #7a1411;
+  /* HimSwad Logo Palette: Vibrant Chilli Red, Golden Sun, Pine Leaf Green */
+  --accent-chilli: #b81414;
+  --accent-chilli-dark: #8e0e0e;
 
-  --accent-mustard: #d49622;
-  --accent-mustard-soft: #f5e3b3;
+  --accent-mustard: #f2a900;
+  --accent-mustard-soft: #fde6a6;
 
-  --accent-forest: #223f2b;
-  --accent-forest-muted: #3d5a45;
+  --accent-forest: #2b611a;
+  --accent-forest-muted: #3e7a2b;
 }
 
 @theme inline {

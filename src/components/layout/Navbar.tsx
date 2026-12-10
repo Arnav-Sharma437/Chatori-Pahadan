@@ -44,8 +44,8 @@ export function Navbar() {
 
   return (
     <>
-      {/* Non-sticky Top Announcement Bar (scrolls away on scroll down) */}
-      <div className="bg-[#C55B82] text-ivory">
+      {/* Non-sticky Top Announcement Bar (HimSwad Pine Green matching logo leaves) */}
+      <div className="bg-forest text-ivory">
         <Container className="flex h-9 items-center justify-between text-xs font-medium">
           <a
             href={`mailto:${BRAND.email}`}
@@ -261,7 +261,7 @@ export function Navbar() {
               <Link
                 href="/contact"
                 onClick={() => setContactOpen(false)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#9E6B16] px-4 py-1.5 text-sm font-medium text-ivory shadow-xs transition-colors hover:bg-[#82560E]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-mustard px-4 py-1.5 text-sm font-semibold text-ink shadow-xs transition-colors hover:bg-chilli hover:text-ivory"
               >
                 <span>Contact Us</span>
                 <ChevronDown

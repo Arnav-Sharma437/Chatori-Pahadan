@@ -58,14 +58,14 @@ export function HeroToProductShowcase() {
 
   return (
     <div ref={showcaseRef} className="relative overflow-x-clip">
-      {/* 1. Compact Full-Width Clean Hero Banner */}
+      {/* 1. Taller Full-Width Clean Hero Banner */}
       <section className="relative w-full bg-ivory">
         <Link
           href="/shop"
           aria-label="Shop New From The Himalayas"
           className="block w-full"
         >
-          <div className="relative h-[260px] w-full overflow-hidden sm:h-[360px] lg:h-[450px]">
+          <div className="relative h-[360px] w-full overflow-hidden sm:h-[480px] lg:h-[600px] xl:h-[640px]">
             <Image
               src="/images/hero-banner.jpg"
               alt="New from the Himalayas — HimSwad small-batch mountain provisions"
@@ -77,6 +77,9 @@ export function HeroToProductShowcase() {
           </div>
         </Link>
       </section>
+
+      {/* Continuous Scroll Icon Marquee right below Hero Banner */}
+      <PopMarquee />
 
       {/* 2. HimSwad Brand Intro Strip */}
       <section className="border-b border-parchment bg-cream/65 py-12 sm:py-16">
@@ -239,8 +242,6 @@ export function HeroToProductShowcase() {
           </div>
         </Container>
       </section>
-
-      <PopMarquee />
     </div>
   );
 }
