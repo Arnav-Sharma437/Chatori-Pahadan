@@ -82,15 +82,14 @@ jobs:
           SERVER_USER: ${{ secrets.SERVER_USER }}
         run: |
           PORT="${SERVER_PORT:-65002}"
+          echo "Connecting to verify target path safety..."
           if [ -z "${SERVER_HOST}" ] || [ -z "${SERVER_USER}" ]; then
-            echo "SERVER_HOST and SERVER_USER are required."
+            echo "SERVER_HOST or SERVER_USER is empty, so SSH would be invoked as user@ with no host and would print its usage text."
+            echo "These secrets are set for Aaradhna, but this workflow did not receive them. Add SERVER_HOST, SERVER_PORT, SERVER_USER, and SSH_PRIVATE_KEY_B64 to Arnav-Sharma437/Chatori-Pahadan."
             exit 1
           fi
-          case "${PORT}" in
-            ''|*[!0-9]*) echo "SERVER_PORT must be a numeric port."; exit 1 ;;
-          esac
-          SSH_DESTINATION="${SERVER_USER}@${SERVER_HOST}"
-          PATH_OUTPUT="$(ssh -i "${HOME}/.ssh/id_ed25519" -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -p "${PORT}" -- "${SSH_DESTINATION}" bash -s << 'EOF'
+
+          PATH_OUTPUT=$(ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -p "$PORT" "${SERVER_USER}@${SERVER_HOST}" 'bash -s' << 'EOF'
             set -euo pipefail
 
             resolve_dir() {
@@ -190,7 +189,8 @@ jobs:
             printf 'LARAVEL_ROOT=%s\n' "$LARAVEL_ROOT"
             printf 'API_LINK=%s\n' "$API_LINK"
           EOF
-          )"
+          )
+
           printf '%s\n' "${PATH_OUTPUT}" | tee "$RUNNER_TEMP/deploy-paths.txt"
           for key in HIMSWAD_PUBLIC LARAVEL_ROOT API_LINK; do
             grep -q "^${key}=/" "$RUNNER_TEMP/deploy-paths.txt"
@@ -204,13 +204,6 @@ jobs:
           SERVER_USER: ${{ secrets.SERVER_USER }}
         run: |
           PORT="${SERVER_PORT:-65002}"
-          if [ -z "${SERVER_HOST}" ] || [ -z "${SERVER_USER}" ]; then
-            echo "SERVER_HOST and SERVER_USER are required."
-            exit 1
-          fi
-          case "${PORT}" in
-            ''|*[!0-9]*) echo "SERVER_PORT must be a numeric port."; exit 1 ;;
-          esac
           case "$LARAVEL_ROOT" in
             */chatori-pahadan) ;;
             *) echo "Refusing to sync Laravel to ${LARAVEL_ROOT:-<empty>}"; exit 1 ;;
@@ -219,7 +212,7 @@ jobs:
             *public_html*) echo "Refusing to sync Laravel into public_html: $LARAVEL_ROOT"; exit 1 ;;
           esac
           rsync -avz \
-            -e "ssh -i ${HOME}/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -p ${PORT} --" \
+            -e "ssh -i $HOME/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -p $PORT" \
             --exclude='.env' \
             --exclude='.env.*' \
             --exclude='.git/' \
@@ -248,19 +241,12 @@ jobs:
           SERVER_USER: ${{ secrets.SERVER_USER }}
         run: |
           PORT="${SERVER_PORT:-65002}"
-          if [ -z "${SERVER_HOST}" ] || [ -z "${SERVER_USER}" ]; then
-            echo "SERVER_HOST and SERVER_USER are required."
-            exit 1
-          fi
-          case "${PORT}" in
-            ''|*[!0-9]*) echo "SERVER_PORT must be a numeric port."; exit 1 ;;
-          esac
           case "$HIMSWAD_PUBLIC" in
             */public_html/dev/himswad) ;;
             *) echo "Refusing to sync the storefront to ${HIMSWAD_PUBLIC:-<empty>}"; exit 1 ;;
           esac
           rsync -avz \
-            -e "ssh -i ${HOME}/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -p ${PORT} --" \
+            -e "ssh -i $HOME/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -p $PORT" \
             --exclude='.env' \
             --exclude='.env.*' \
             ./dist/ "${SERVER_USER}@${SERVER_HOST}:${HIMSWAD_PUBLIC}/"
@@ -272,13 +258,6 @@ jobs:
           SERVER_USER: ${{ secrets.SERVER_USER }}
         run: |
           PORT="${SERVER_PORT:-65002}"
-          if [ -z "${SERVER_HOST}" ] || [ -z "${SERVER_USER}" ]; then
-            echo "SERVER_HOST and SERVER_USER are required."
-            exit 1
-          fi
-          case "${PORT}" in
-            ''|*[!0-9]*) echo "SERVER_PORT must be a numeric port."; exit 1 ;;
-          esac
           case "${LARAVEL_ROOT}" in
             */chatori-pahadan) ;;
             *) echo "Refusing Laravel root ${LARAVEL_ROOT:-<empty>}"; exit 1 ;;
@@ -287,8 +266,7 @@ jobs:
             */public_html/dev/himswad-api) ;;
             *) echo "Refusing API entry ${API_LINK:-<empty>}"; exit 1 ;;
           esac
-          SSH_DESTINATION="${SERVER_USER}@${SERVER_HOST}"
-          ssh -i "${HOME}/.ssh/id_ed25519" -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -p "${PORT}" -- "${SSH_DESTINATION}" bash -s -- "${LARAVEL_ROOT}" "${API_LINK}" << 'EOF'
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -p "$PORT" "${SERVER_USER}@${SERVER_HOST}" "bash -s" "$LARAVEL_ROOT" "$API_LINK" << 'EOF'
             set -euo pipefail
             LARAVEL_ROOT="$1"
             API_LINK="$2"
