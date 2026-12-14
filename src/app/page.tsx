@@ -1,17 +1,17 @@
 import { BestsellingSection } from "@/components/sections/home/BestsellingSection";
 import { BrandStorySection } from "@/components/sections/home/BrandStorySection";
 import { CategoriesSection } from "@/components/sections/home/CategoriesSection";
+import { HandpickedProductsSection } from "@/components/sections/home/HandpickedProductsSection";
 import { HeroToProductShowcase } from "@/components/sections/home/HeroToProductShowcase";
 import { PromoBanner } from "@/components/sections/home/PromoBanner";
-import { SpecialReservesToBox } from "@/components/sections/home/SpecialReservesToBox";
 
 export default function HomePage() {
   return (
     <>
       <HeroToProductShowcase />
+      <HandpickedProductsSection />
       <CategoriesSection />
       <BestsellingSection />
-      <SpecialReservesToBox />
       <BrandStorySection />
       <PromoBanner />
     </>
