@@ -273,18 +273,19 @@ export function ShopCatalogView() {
           ) : (
             <motion.div
               layout
-              className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3"
+              className="flex flex-wrap justify-center gap-6"
             >
               <AnimatePresence mode="popLayout">
                 {filteredProducts.map((product, index) => (
-                  <ShopProductCard
-                    key={product.id}
-                    product={product}
-                    colorIndex={index}
-                    isWishlisted={wishlistIds.includes(product.id)}
-                    onToggleWishlist={toggleWishlist}
-                    onQuickView={setQuickViewProduct}
-                  />
+                  <div key={product.id} className="w-[19.5rem] max-w-full shrink-0">
+                    <ShopProductCard
+                      product={product}
+                      colorIndex={index}
+                      isWishlisted={wishlistIds.includes(product.id)}
+                      onToggleWishlist={toggleWishlist}
+                      onQuickView={setQuickViewProduct}
+                    />
+                  </div>
                 ))}
               </AnimatePresence>
             </motion.div>

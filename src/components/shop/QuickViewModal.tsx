@@ -50,6 +50,7 @@ export function QuickViewModal({
       image: product.image_url,
       weight: activeVariant.weight,
       price: activeVariant.price,
+      compareAtPrice: activeVariant.compareAtPrice,
       quantity: 1,
     });
     setAdded(true);

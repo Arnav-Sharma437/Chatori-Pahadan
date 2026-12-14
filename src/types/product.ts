@@ -38,5 +38,6 @@ export interface CartItem {
   image: string;
   weight: string;
   price: number;
+  compareAtPrice?: number;
   quantity: number;
 }

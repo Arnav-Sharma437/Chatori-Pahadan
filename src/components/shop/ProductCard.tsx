@@ -2,6 +2,7 @@
 
 import { Check, Flame, Plus } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/components/cart/CartContext";
 import type { Product } from "@/types/product";
@@ -36,6 +37,7 @@ export function ProductCard({ product, colorIndex = 0 }: ProductCardProps) {
       image: product.image,
       weight: activeVariant.weight,
       price: activeVariant.price,
+      compareAtPrice: activeVariant.compareAtPrice,
       quantity: 1,
     });
     setJustAdded(true);
@@ -51,15 +53,21 @@ export function ProductCard({ product, colorIndex = 0 }: ProductCardProps) {
           backdropClass
         )}
       >
-        <Image
-          src={product.image}
-          alt={product.name}
-          fill
-          sizes="(max-width: 768px) 80vw, (max-width: 1200px) 40vw, 280px"
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-        />
+        <Link
+          href={`/shop/${product.slug}`}
+          aria-label={`View ${product.name}`}
+          className="absolute inset-0 z-0"
+        >
+          <Image
+            src={product.image}
+            alt={product.name}
+            fill
+            sizes="(max-width: 768px) 80vw, (max-width: 1200px) 40vw, 280px"
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          />
+        </Link>
 
-        <div className="absolute inset-x-2.5 top-2.5 flex items-start justify-between gap-2">
+        <div className="pointer-events-none absolute inset-x-2.5 top-2.5 z-10 flex items-start justify-between gap-2">
           {product.badge ? (
             <span className="rounded-full bg-ivory/90 px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-forest uppercase shadow-xs backdrop-blur-xs">
               {product.badge}
@@ -88,9 +96,11 @@ export function ProductCard({ product, colorIndex = 0 }: ProductCardProps) {
             {product.origin}
           </p>
 
-          <h3 className="line-clamp-2 min-h-[2.5rem] font-display text-base leading-snug font-semibold tracking-tight text-ink">
-            {product.name}
-          </h3>
+          <Link href={`/shop/${product.slug}`} className="block">
+            <h3 className="line-clamp-2 min-h-[2.5rem] font-display text-base leading-snug font-semibold tracking-tight text-ink transition-colors hover:text-forest">
+              {product.name}
+            </h3>
+          </Link>
 
           <p className="line-clamp-2 min-h-[2rem] text-xs leading-relaxed text-ink-muted">
             {product.tagline}

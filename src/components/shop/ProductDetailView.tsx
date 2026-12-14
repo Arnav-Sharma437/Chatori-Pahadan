@@ -105,6 +105,7 @@ export function ProductDetailView({
       image: product.image_url,
       weight: activeVariant.weight,
       price: activeVariant.price,
+      compareAtPrice: activeVariant.compareAtPrice,
       quantity,
     });
     setAdded(true);
@@ -119,6 +120,7 @@ export function ProductDetailView({
       image: product.image_url,
       weight: activeVariant.weight,
       price: activeVariant.price,
+      compareAtPrice: activeVariant.compareAtPrice,
       quantity,
     });
     openCart();
@@ -596,7 +598,7 @@ export function ProductDetailView({
             {relatedProducts.map((related, idx) => (
               <div
                 key={related.id}
-                className="w-[85%] shrink-0 snap-start sm:w-[48%] lg:w-[31.5%]"
+                className="w-[19.5rem] max-w-full shrink-0 snap-start"
               >
                 <ShopProductCard
                   product={related}

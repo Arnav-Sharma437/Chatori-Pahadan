@@ -18,6 +18,7 @@ interface AddToCartPayload {
   image: string;
   weight: string;
   price: number;
+  compareAtPrice?: number;
   quantity?: number;
 }
 
@@ -95,6 +96,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           image: payload.image,
           weight: payload.weight,
           price: payload.price,
+          compareAtPrice: payload.compareAtPrice,
           quantity: qty,
         },
       ];

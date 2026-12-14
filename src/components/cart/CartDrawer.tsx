@@ -1,15 +1,132 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import { BadgePercent, Gift, Minus, Plus, Tag, Trash2, Truck, X } from "lucide-react";
 import Image from "next/image";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useCart } from "@/components/cart/CartContext";
-import { Button, LinkButton } from "@/components/ui/Button";
+import { LinkButton } from "@/components/ui/Button";
+import { cn } from "@/lib/cn";
 import { formatINR } from "@/utils/format";
 
+const MILESTONES = [
+  {
+    amount: 999,
+    label: "Free Gift",
+    icon: Gift,
+    title: "Woohoo!",
+    body: "You just got a free gift with your purchase!",
+    action: "Awesome",
+  },
+  {
+    amount: 1200,
+    label: "Free Shipping",
+    icon: Truck,
+    title: "Awesome!",
+    body: "Free shipping just unlocked on this order!",
+    action: "Woohoo",
+  },
+  {
+    amount: 1499,
+    label: "5% OFF",
+    icon: BadgePercent,
+    title: "Woohoo!",
+    body: "You just unlocked 5% off!",
+    action: "Awesome",
+  },
+  {
+    amount: 2499,
+    label: "8% OFF",
+    icon: BadgePercent,
+    title: "Awesome!",
+    body: "You just unlocked 8% off!",
+    action: "Woohoo",
+  },
+] as const;
+
+function milestoneProgress(subtotal: number) {
+  const marks = MILESTONES.map((milestone) => milestone.amount);
+  if (subtotal < marks[0]) return 0;
+  if (subtotal >= marks[marks.length - 1]) return 100;
+  for (let index = 0; index < marks.length - 1; index += 1) {
+    const next = marks[index + 1];
+    if (subtotal <= next) {
+      const span = (subtotal - marks[index]) / (next - marks[index]);
+      const start = (index / (marks.length - 1)) * 100;
+      const end = ((index + 1) / (marks.length - 1)) * 100;
+      return start + span * (end - start);
+    }
+  }
+  return 100;
+}
+
+const CONFETTI = Array.from({ length: 32 }, (_, index) => ({
+  id: index,
+  left: (index * 17) % 100,
+  delay: (index % 8) * 0.08,
+  duration: 2.4 + (index % 5) * 0.25,
+  rotate: (index * 47) % 360,
+  color: ["#2b611a", "#f2a900", "#b81414", "#fde6a6", "#3e7a2b"][index % 5],
+  size: 7 + (index % 4) * 2,
+  rounded: index % 3 === 0,
+}));
+
 export function CartDrawer() {
-  const { items, isOpen, closeCart, subtotal, totalItems, updateQuantity, removeItem, clearCart } =
+  const { items, isOpen, closeCart, subtotal, totalItems, updateQuantity, removeItem } =
     useCart();
+  const [couponInput, setCouponInput] = useState("");
+  const [coupon, setCoupon] = useState<string | null>(null);
+  const [couponError, setCouponError] = useState("");
+  const [celebration, setCelebration] = useState<(typeof MILESTONES)[number] | null>(null);
+  const [showConfetti, setShowConfetti] = useState(false);
+  const previousSubtotal = useRef<number | null>(null);
+
+  const compareTotal = useMemo(
+    () =>
+      items.reduce(
+        (sum, item) => sum + (item.compareAtPrice ?? item.price) * item.quantity,
+        0
+      ),
+    [items]
+  );
+
+  const tierRate = subtotal >= 2499 ? 0.08 : subtotal >= 1499 ? 0.05 : 0;
+  const tierOff = Math.round(subtotal * tierRate);
+  const afterTier = subtotal - tierOff;
+  const couponOff = coupon === "PAHADI10" ? Math.round(afterTier * 0.1) : 0;
+  const total = Math.max(0, afterTier - couponOff);
+  const saved = Math.max(0, compareTotal - total);
+  const nextMilestone = MILESTONES.find((milestone) => subtotal < milestone.amount);
+  const progress = milestoneProgress(subtotal);
+
+  useEffect(() => {
+    if (previousSubtotal.current === null) {
+      previousSubtotal.current = subtotal;
+      return;
+    }
+    const previous = previousSubtotal.current;
+    previousSubtotal.current = subtotal;
+    if (!isOpen || subtotal <= previous) return;
+    const crossed = [...MILESTONES].reverse().find(
+      (milestone) => previous < milestone.amount && subtotal >= milestone.amount
+    );
+    if (!crossed) return;
+    setCelebration(crossed);
+    setShowConfetti(true);
+    const timer = window.setTimeout(() => setShowConfetti(false), 4200);
+    return () => window.clearTimeout(timer);
+  }, [subtotal, isOpen]);
+
+  function applyCoupon() {
+    const code = couponInput.trim().toUpperCase();
+    if (code === "PAHADI10") {
+      setCoupon(code);
+      setCouponError("");
+      return;
+    }
+    setCoupon(null);
+    setCouponError("That code is not active.");
+  }
 
   return (
     <AnimatePresence>
@@ -30,84 +147,156 @@ export function CartDrawer() {
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 30, stiffness: 280 }}
             aria-label="Shopping cart"
-            className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-parchment bg-ivory shadow-2xl"
+            className="relative z-10 flex h-full w-full max-w-md flex-col overflow-hidden bg-ivory shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-parchment px-6 py-5">
-              <div className="flex items-center gap-2.5">
-                <ShoppingBag className="h-5 w-5 text-chilli" aria-hidden="true" />
-                <h2 className="font-display text-2xl font-semibold text-ink">
-                  Your Pantry Bag
-                </h2>
-                <span className="rounded-full bg-mustard-soft px-2.5 py-0.5 font-mono text-xs font-medium text-ink">
-                  {totalItems}
-                </span>
+            {showConfetti ? (
+              <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden" aria-hidden="true">
+                {CONFETTI.map((piece) => (
+                  <motion.span
+                    key={piece.id}
+                    initial={{ y: -24, rotate: 0, opacity: 1 }}
+                    animate={{ y: 760, rotate: piece.rotate, opacity: [1, 1, 0] }}
+                    transition={{
+                      duration: piece.duration,
+                      delay: piece.delay,
+                      ease: "easeIn",
+                    }}
+                    className="absolute top-0 block"
+                    style={{
+                      left: `${piece.left}%`,
+                      width: piece.size,
+                      height: piece.rounded ? piece.size : piece.size * 1.6,
+                      backgroundColor: piece.color,
+                      borderRadius: piece.rounded ? 999 : 2,
+                    }}
+                  />
+                ))}
               </div>
+            ) : null}
+
+            <div className="flex items-center justify-between border-b border-parchment px-5 py-4">
+              <h2 className="font-display text-sm font-semibold tracking-[0.16em] text-ink uppercase">
+                Your Cart ({totalItems})
+              </h2>
               <button
                 type="button"
                 onClick={closeCart}
                 aria-label="Close cart"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-parchment text-ink-muted transition-colors hover:bg-cream hover:text-ink"
+                className="text-ink-muted transition-colors hover:text-ink"
               >
-                <X className="h-4 w-4" />
+                <X className="h-5 w-5" />
               </button>
+            </div>
+
+            <div className="bg-forest px-5 py-2 text-center text-xs font-medium text-ivory">
+              Avail 5% discount on prepaid transactions.
             </div>
 
             {items.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center">
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-cream text-chilli">
-                  <ShoppingBag className="h-7 w-7" aria-hidden="true" />
-                </div>
-                <div className="space-y-1.5">
-                  <p className="font-display text-2xl font-semibold text-ink">
-                    Your pantry bag is empty
-                  </p>
-                  <p className="text-sm text-ink-muted">
-                    Add a sun-cured Pahadi achaar or orchard chutney to start your Himalayan tasting box.
-                  </p>
-                </div>
-                <LinkButton href="/shop" variant="primary" size="md" className="mt-2">
-                  Explore Bestsellers
+                <p className="font-display text-2xl font-semibold text-ink">
+                  Your cart is empty
+                </p>
+                <p className="text-sm text-ink-muted">
+                  Add a jar to unlock a free gift above {formatINR(999)}.
+                </p>
+                <LinkButton href="/shop" variant="secondary" size="md">
+                  Shop the Pantry
                 </LinkButton>
               </div>
             ) : (
               <>
-                <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
+                <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+                  <div className="space-y-4">
+                    <p className="text-center text-sm font-medium text-forest">
+                      {nextMilestone
+                        ? nextMilestone.amount === 999
+                          ? `Get a Free Gift by adding items worth ${formatINR(nextMilestone.amount - subtotal)}`
+                          : nextMilestone.amount === 1200
+                            ? `Get free shipping by adding items worth ${formatINR(nextMilestone.amount - subtotal)}`
+                            : nextMilestone.amount === 1499
+                              ? `Get 5% off by adding items worth ${formatINR(nextMilestone.amount - subtotal)}`
+                              : `Get 8% off by adding items worth ${formatINR(nextMilestone.amount - subtotal)}`
+                        : "You've unlocked every cart reward"}
+                    </p>
+                    <div className="relative">
+                      <div className="absolute top-3.5 right-8 left-8 h-1 -translate-y-1/2 rounded-full bg-forest/15">
+                        <div
+                          className="h-full rounded-full bg-forest transition-all duration-500"
+                          style={{ width: `${progress}%` }}
+                        />
+                      </div>
+                      <div className="relative flex justify-between">
+                        {MILESTONES.map((milestone) => {
+                          const reached = subtotal >= milestone.amount;
+                          const Icon = milestone.icon;
+                          return (
+                            <div key={milestone.amount} className="flex w-16 flex-col items-center">
+                              <span
+                                className={cn(
+                                  "relative z-10 flex h-7 w-7 items-center justify-center rounded-full border",
+                                  reached
+                                    ? "border-forest bg-forest text-ivory"
+                                    : "border-forest/30 bg-ivory text-forest"
+                                )}
+                              >
+                                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                              </span>
+                              <span className="mt-1 text-[11px] font-semibold text-ink">
+                                {formatINR(milestone.amount)}
+                              </span>
+                              <span className="text-center text-[10px] leading-tight text-forest">
+                                {milestone.label}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+
                   {items.map((item) => (
                     <div
                       key={`${item.productId}-${item.weight}`}
-                      className="flex gap-4 rounded-2xl border border-parchment bg-cream/45 p-3.5"
+                      className="flex gap-3 rounded-2xl border border-parchment bg-cream/40 p-3"
                     >
-                      <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-parchment bg-ivory">
+                      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-ivory">
                         <Image
                           src={item.image}
                           alt={item.name}
                           fill
-                          sizes="80px"
+                          sizes="64px"
                           className="object-cover"
                         />
                       </div>
-
-                      <div className="flex flex-1 flex-col justify-between">
+                      <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <h3 className="font-display text-lg leading-snug font-semibold text-ink">
+                            <h3 className="font-display text-sm leading-snug font-semibold text-ink">
                               {item.name}
                             </h3>
-                            <p className="font-mono text-xs text-ink-muted">
-                              Jar · {item.weight}
-                            </p>
+                            <p className="text-xs text-ink-muted">Pack of 1 · {item.weight}</p>
                           </div>
+                          <div className="text-right">
+                            <p className="text-sm font-semibold text-ink">
+                              {formatINR(item.price * item.quantity)}
+                            </p>
+                            {item.compareAtPrice ? (
+                              <p className="text-xs text-ink-muted line-through">
+                                {formatINR(item.compareAtPrice * item.quantity)}
+                              </p>
+                            ) : null}
+                          </div>
+                        </div>
+                        <div className="mt-2 flex items-center justify-between">
                           <button
                             type="button"
                             onClick={() => removeItem(item.productId, item.weight)}
                             aria-label={`Remove ${item.name}`}
-                            className="text-ink-muted transition-colors hover:text-chilli"
+                            className="text-ink-muted hover:text-chilli"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
-                        </div>
-
-                        <div className="mt-3 flex items-center justify-between">
                           <div className="inline-flex items-center rounded-full border border-parchment bg-ivory">
                             <button
                               type="button"
@@ -115,11 +304,11 @@ export function CartDrawer() {
                                 updateQuantity(item.productId, item.weight, item.quantity - 1)
                               }
                               aria-label="Decrease quantity"
-                              className="flex h-7 w-7 items-center justify-center text-ink-muted hover:text-ink"
+                              className="flex h-7 w-7 items-center justify-center"
                             >
                               <Minus className="h-3.5 w-3.5" />
                             </button>
-                            <span className="min-w-6 text-center font-mono text-xs font-medium text-ink">
+                            <span className="min-w-5 text-center text-xs font-semibold">
                               {item.quantity}
                             </span>
                             <button
@@ -128,46 +317,104 @@ export function CartDrawer() {
                                 updateQuantity(item.productId, item.weight, item.quantity + 1)
                               }
                               aria-label="Increase quantity"
-                              className="flex h-7 w-7 items-center justify-center text-ink-muted hover:text-ink"
+                              className="flex h-7 w-7 items-center justify-center"
                             >
                               <Plus className="h-3.5 w-3.5" />
                             </button>
                           </div>
-
-                          <p className="font-mono text-sm font-semibold text-ink">
-                            {formatINR(item.price * item.quantity)}
-                          </p>
                         </div>
                       </div>
                     </div>
                   ))}
+
+                  {subtotal >= 999 ? (
+                    <div className="flex items-center gap-3 rounded-2xl border border-forest/20 bg-forest/5 p-3">
+                      <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-forest text-ivory">
+                        <Gift className="h-6 w-6" aria-hidden="true" />
+                      </span>
+                      <div className="flex flex-1 items-center justify-between gap-3">
+                        <div>
+                          <p className="font-display text-sm font-semibold text-ink">Mystery Gift</p>
+                          <p className="text-xs text-ink-muted">Pack of 1</p>
+                        </div>
+                        <p className="text-sm font-semibold text-forest">Free</p>
+                      </div>
+                    </div>
+                  ) : null}
+
+                  <form
+                    className="flex items-center gap-2 rounded-xl border border-parchment px-3 py-2.5"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      applyCoupon();
+                    }}
+                  >
+                    <Tag className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+                    <input
+                      value={couponInput}
+                      onChange={(event) => setCouponInput(event.target.value)}
+                      placeholder="Enter coupon code"
+                      aria-label="Coupon code"
+                      className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-ink-muted"
+                    />
+                    <button type="submit" className="text-xs font-semibold text-forest">
+                      Apply
+                    </button>
+                  </form>
+                  {coupon ? (
+                    <p className="text-xs font-medium text-forest">PAHADI10 applied · 10% off</p>
+                  ) : null}
+                  {couponError ? <p className="text-xs text-chilli">{couponError}</p> : null}
                 </div>
 
-                <div className="border-t border-parchment bg-cream/60 px-6 py-5">
-                  <div className="mb-1 flex items-center justify-between text-sm">
-                    <span className="text-ink-muted">Subtotal</span>
-                    <span className="font-mono text-lg font-semibold text-ink">
-                      {formatINR(subtotal)}
-                    </span>
-                  </div>
-                  <p className="mb-4 text-xs text-ink-muted">
-                    Complimentary pan-India shipping on orders above ₹999.
-                  </p>
-                  <div className="flex flex-col gap-2.5">
-                    <Button
-                      variant="primary"
-                      size="lg"
-                      className="w-full"
-                      onClick={closeCart}
-                    >
-                      Continue Browsing (Frontend Preview)
-                    </Button>
+                {celebration ? (
+                  <div className="border-t border-parchment bg-ivory px-5 py-6 text-center">
+                    <p className="font-display text-3xl font-semibold text-ink">
+                      {celebration.title}
+                    </p>
+                    <p className="mx-auto mt-2 max-w-xs text-sm font-medium text-forest">
+                      {celebration.body}
+                    </p>
                     <button
                       type="button"
-                      onClick={clearCart}
-                      className="text-center font-mono text-xs text-ink-muted underline-offset-4 hover:text-chilli hover:underline"
+                      onClick={() => setCelebration(null)}
+                      className="mt-4 w-full rounded-lg bg-forest py-3 text-sm font-semibold text-ivory transition-colors hover:bg-forest-muted"
                     >
-                      Clear Bag
+                      {celebration.action}
+                    </button>
+                  </div>
+                ) : null}
+
+                <div className="border-t border-parchment">
+                  <p className="bg-forest px-5 py-2 text-center text-xs font-medium text-ivory">
+                    {subtotal >= 1200
+                      ? "Free shipping unlocked"
+                      : "Free Shipping For Orders above INR 1200"}
+                  </p>
+                  <div className="flex items-end justify-between px-5 py-3">
+                    <p className="text-sm font-medium text-ink">Estimated total</p>
+                    <div className="text-right">
+                      <p className="text-sm font-semibold text-ink">
+                        {saved > 0 ? (
+                          <span className="mr-2 font-normal text-ink-muted line-through">
+                            {formatINR(compareTotal)}
+                          </span>
+                        ) : null}
+                        {formatINR(total)}
+                      </p>
+                      {saved > 0 ? (
+                        <p className="text-xs font-medium text-forest">
+                          You saved {formatINR(saved)}!
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+                  <div className="px-5 pb-5">
+                    <button
+                      type="button"
+                      className="w-full rounded-lg bg-forest py-3.5 text-sm font-semibold text-ivory transition-colors hover:bg-forest-muted"
+                    >
+                      Checkout
                     </button>
                   </div>
                 </div>
