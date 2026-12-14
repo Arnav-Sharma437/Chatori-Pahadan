@@ -628,10 +628,29 @@ jobs:
             db_code=$?
             set -e
             if [ "$db_code" -ne 0 ] || [ "$db_state" != "DB_OK" ]; then
-              echo "MySQL connection failed (${db_state:-DB_FAIL}). Migrations were not run."
-              exit 1
+              host_line=$(grep -E '^DB_HOST=' .env | head -n 1 || true)
+              host_line=${host_line%$'\r'}
+              if [ "$db_state" = "DB_FAIL HY000 1045" ] && [ "$host_line" = "DB_HOST=srv1128.hstgr.io" ]; then
+                sed -i 's/^DB_HOST=srv1128\.hstgr\.io[[:space:]]*$/DB_HOST=localhost/' .env
+                "$PHP" artisan config:clear --no-interaction
+                set +e
+                db_state=$("$PHP" "$CHECK" db)
+                db_code=$?
+                set -e
+                if [ "$db_code" -eq 0 ] && [ "$db_state" = "DB_OK" ]; then
+                  echo "MySQL refused the remote hostname from this server. DB_HOST is now localhost, and the connection succeeded."
+                else
+                  sed -i 's/^DB_HOST=localhost[[:space:]]*$/DB_HOST=srv1128.hstgr.io/' .env
+                  echo "MySQL connection failed (${db_state:-DB_FAIL}) for the remote hostname and for localhost. Migrations were not run."
+                  exit 1
+                fi
+              else
+                echo "MySQL connection failed (${db_state:-DB_FAIL}). Migrations were not run."
+                exit 1
+              fi
+            else
+              echo "MySQL connection succeeded."
             fi
-            echo "MySQL connection succeeded."
 
             "$PHP" artisan migrate --force --no-interaction
             echo "Pending migrations finished. Seeders were not run."
