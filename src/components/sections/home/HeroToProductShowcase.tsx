@@ -1,11 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
+import { HomeCampaignBanners } from "@/components/sections/home/HomeCampaignBanners";
 import { MountainStorySection } from "@/components/sections/home/MountainStorySection";
 import { PahadiFavouritesSection } from "@/components/sections/home/PahadiFavouritesSection";
 import { PopMarquee } from "@/components/ui/PopArt";
 
 /**
- * Hero banner, benefits marquee, mountain story, and pahadi favourites.
+ * Hero banner, benefits marquee, mountain story, favourites, and campaign banners.
  */
 export function HeroToProductShowcase() {
   return (
@@ -33,6 +34,7 @@ export function HeroToProductShowcase() {
       <PopMarquee />
       <MountainStorySection />
       <PahadiFavouritesSection />
+      <HomeCampaignBanners />
     </div>
   );
 }
