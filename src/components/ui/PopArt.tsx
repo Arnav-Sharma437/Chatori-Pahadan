@@ -2,13 +2,13 @@
 
 import { motion } from "framer-motion";
 import {
+  BadgeCheck,
+  Banknote,
   CookingPot,
   FlaskConicalOff,
-  Leaf,
-  MountainSnow,
-  PackageCheck,
   Sprout,
-  Sun,
+  Truck,
+  Users,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -84,13 +84,13 @@ export function PopStarburst({
 }
 
 const MARQUEE_ITEMS = [
-  { icon: FlaskConicalOff, line1: "No Chemical", line2: "Preservatives" },
+  { icon: Users, line1: "4L+", line2: "Customers" },
+  { icon: BadgeCheck, line1: "FDA & FSSAI", line2: "Approved" },
+  { icon: Truck, line1: "Free", line2: "Shipping" },
+  { icon: Banknote, line1: "Cash on", line2: "Delivery" },
+  { icon: FlaskConicalOff, line1: "NO Chemical", line2: "Preservatives" },
   { icon: CookingPot, line1: "Homemade", line2: "Pickles" },
   { icon: Sprout, line1: "Himachal", line2: "Organic" },
-  { icon: Leaf, line1: "Clean", line2: "Ingredients" },
-  { icon: Sun, line1: "21-Day", line2: "Sun Cured" },
-  { icon: MountainSnow, line1: "Himachal", line2: "Origin" },
-  { icon: PackageCheck, line1: "Small Batch", line2: "Production" },
 ] as const;
 
 const MARQUEE_TRACK_REPEATS = [0, 1] as const;
@@ -101,19 +101,19 @@ const MARQUEE_TRACK_REPEATS = [0, 1] as const;
 export function PopMarquee({ className }: { className?: string }) {
   return (
     <div
-      aria-label="Product benefits"
+      aria-label="Store highlights and benefits"
       className={cn(
-        "relative w-full overflow-hidden border-y border-mustard-soft/15 bg-ink py-3.5 text-ivory select-none sm:py-4",
+        "relative w-full overflow-hidden border-y border-white/15 bg-[#E8611A] py-3.5 text-white select-none sm:py-4",
         className
       )}
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-ink to-transparent sm:w-16"
+        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-[#E8611A] to-transparent sm:w-16"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-ink to-transparent sm:w-16"
+        className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-[#E8611A] to-transparent sm:w-16"
       />
 
       <motion.div
@@ -135,17 +135,17 @@ export function PopMarquee({ className }: { className?: string }) {
                   <div
                     key={`${halfIdx}-${repeatIdx}-${item.line1}-${item.line2}`}
                     aria-hidden={isDuplicate || undefined}
-                    className="inline-flex shrink-0 items-center gap-3 text-ivory sm:gap-3.5"
+                    className="inline-flex shrink-0 items-center gap-3 text-white sm:gap-3.5"
                   >
                     <Icon
-                      className="h-6 w-6 shrink-0 stroke-[1.6] text-mustard-soft sm:h-7 sm:w-7"
+                      className="h-6 w-6 shrink-0 stroke-[1.7] text-white sm:h-7 sm:w-7"
                       aria-hidden="true"
                     />
                     <div className="flex flex-col leading-tight">
-                      <span className="font-display text-xs font-semibold tracking-wide text-ivory sm:text-sm">
+                      <span className="font-display text-xs font-semibold tracking-wide text-white sm:text-sm">
                         {item.line1}{" "}
                       </span>
-                      <span className="font-display text-xs font-semibold tracking-wide text-cream/85 sm:text-sm">
+                      <span className="font-display text-xs font-semibold tracking-wide text-white/95 sm:text-sm">
                         {item.line2}
                       </span>
                     </div>
