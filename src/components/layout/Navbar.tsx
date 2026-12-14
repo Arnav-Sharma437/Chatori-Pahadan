@@ -89,7 +89,7 @@ export function Navbar() {
             onClick={() => setMobileOpen(false)}
           >
             <Image
-              src="/images/himswad-logo.jpg"
+              src="/images/himswad-logo.svg"
               alt={BRAND.name}
               width={165}
               height={52}
