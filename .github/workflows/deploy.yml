@@ -285,9 +285,8 @@ jobs:
 
             cd "$LARAVEL_ROOT"
 
-            if [ ! -f .env ]; then
-              echo "No .env at $LARAVEL_ROOT/.env."
-              echo "Create that file on the server with the production MySQL settings. This deploy does not write or replace .env."
+            if [ ! -f vendor/autoload.php ]; then
+              echo "Composer dependencies are missing at $LARAVEL_ROOT/vendor."
               exit 1
             fi
 
@@ -367,8 +366,49 @@ jobs:
               PHP=php
             fi
 
+            if [ ! -f .env ]; then
+              echo "No .env at $LARAVEL_ROOT/.env."
+              echo "Storage directories and the public API entry are ready."
+              echo "Create the MySQL database in Hostinger hPanel, then create this .env file. This deploy does not write or replace .env, and migrations were not run."
+              exit 1
+            fi
+
+            env_value() {
+              local line
+              line=$(grep -E "^${1}=" .env | head -n 1 || true)
+              line="${line#*=}"
+              line="${line%$'\r'}"
+              case "$line" in
+                \"*\") line="${line#\"}"; line="${line%\"}" ;;
+                \'*\') line="${line#\'}"; line="${line%\'}" ;;
+              esac
+              printf '%s' "$line"
+            }
+
+            missing_keys=""
+            for key in DB_CONNECTION DB_HOST DB_PORT DB_DATABASE DB_USERNAME DB_PASSWORD; do
+              if [ -z "$(env_value "$key")" ]; then
+                missing_keys="${missing_keys} ${key}"
+              fi
+            done
+            if [ -n "$missing_keys" ]; then
+              echo "Production .env is present, but these database settings are empty:${missing_keys}"
+              echo "Migrations were not run."
+              exit 1
+            fi
+
+            if [ -z "$(env_value APP_KEY)" ]; then
+              "$PHP" artisan key:generate --force --no-interaction
+            fi
+
             "$PHP" artisan package:discover --ansi
             "$PHP" artisan config:clear
+
+            if ! "$PHP" -r 'require getcwd()."/vendor/autoload.php"; $app=require getcwd()."/bootstrap/app.php"; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); try { $app->make("db")->connection()->getPdo(); fwrite(STDOUT,"DB_OK\n"); } catch (Throwable $e) { fwrite(STDOUT,"DB_FAIL\n"); exit(1); }'; then
+              echo "MySQL connection failed. Migrations were not run."
+              exit 1
+            fi
+
             "$PHP" artisan migrate --force
             "$PHP" artisan config:cache
             "$PHP" artisan storage:link || true
