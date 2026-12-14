@@ -658,7 +658,8 @@ jobs:
             if [ -L public/storage ] || [ -e public/storage ]; then
               echo "Storage link already present."
             else
-              "$PHP" artisan storage:link --no-interaction
+              ln -s ../storage/app/public public/storage
+              echo "Storage link created."
             fi
 
             "$PHP" artisan config:cache --no-interaction
