@@ -88,7 +88,7 @@ export function ProductCard({ product, colorIndex = 0 }: ProductCardProps) {
             {product.origin}
           </p>
 
-          <h3 className="line-clamp-2 min-h-[2.6rem] font-display text-lg leading-snug font-semibold tracking-tight text-ink">
+          <h3 className="line-clamp-2 min-h-[2.5rem] font-display text-base leading-snug font-semibold tracking-tight text-ink">
             {product.name}
           </h3>
 

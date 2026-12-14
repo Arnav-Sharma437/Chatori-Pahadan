@@ -76,9 +76,13 @@ export function BestsellingSection() {
             </ScrollReveal>
           </div>
 
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+          <div className="flex flex-wrap justify-center gap-6">
             {bestsellers.map((product, index) => (
-              <ScrollReveal key={product.id} delay={index * 0.08} className="h-full">
+              <ScrollReveal
+                key={product.id}
+                delay={index * 0.08}
+                className="w-[19.5rem] max-w-full shrink-0"
+              >
                 <ProductCard product={product} colorIndex={index} />
               </ScrollReveal>
             ))}

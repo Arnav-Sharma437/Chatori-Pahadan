@@ -43,9 +43,11 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
+  overflow-x: clip;
   background-color: var(--bg-ivory);
   background-image:
     radial-gradient(circle at 12% 10%, rgba(212, 150, 34, 0.12), transparent 36%),

@@ -1,72 +1,95 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { Container } from "@/components/ui/Container";
 import { CATEGORIES_DATA } from "@/data/products";
-import { cn } from "@/lib/cn";
 
-const FRAME_BACKDROPS = [
-  "bg-[#E8CDB8]",
-  "bg-[#C45A4A]",
-  "bg-[#7E8F62]",
-  "bg-[#9E3B3B]",
-] as const;
-
+/**
+ * Small category circles directly under the marquee.
+ * Once they scroll away, the names stick beneath the menu as plain text.
+ */
 export function CategoriesSection() {
+  const circlesRef = useRef<HTMLDivElement>(null);
+  const [stuck, setStuck] = useState(false);
+  const [headerHeight, setHeaderHeight] = useState(73);
+
+  useEffect(() => {
+    const header = document.querySelector("header");
+    if (!header) return;
+    const measure = () => setHeaderHeight(header.getBoundingClientRect().height);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const node = circlesRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const scrolledPast =
+          !entry.isIntersecting && entry.boundingClientRect.top < headerHeight;
+        setStuck(scrolledPast);
+      },
+      { threshold: 0 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [headerHeight]);
+
   return (
-    <section className="bg-ivory py-16 sm:py-20">
-      <Container className="space-y-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-1">
-            <h2 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-[2.5rem]">
-              Shop by Categories
-            </h2>
-            <p className="text-sm text-ink-muted sm:text-base">
-              From Orchard, Forest &amp; Hearth
-            </p>
-          </div>
-
-          <Link
-            href="/categories"
-            className="text-sm font-medium text-forest underline-offset-4 transition-colors hover:text-forest-muted hover:underline"
-          >
-            View All Collections
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-          {CATEGORIES_DATA.map((category, index) => (
-            <Link
-              key={category.slug}
-              href={`/categories#${category.slug}`}
-              className="group"
-            >
-              <div
-                className={cn(
-                  "relative aspect-square overflow-hidden rounded-2xl transition-transform duration-300 group-hover:-translate-y-1 group-hover:shadow-lg",
-                  FRAME_BACKDROPS[index % FRAME_BACKDROPS.length]
-                )}
+    <>
+      <section ref={circlesRef} className="border-b border-parchment bg-ivory py-7 sm:py-8">
+        <Container>
+          <p className="text-center text-[11px] font-semibold tracking-[0.2em] text-ink-muted uppercase">
+            Shop by Categories
+          </p>
+          <div className="mt-5 flex items-start justify-center gap-6 sm:gap-10">
+            {CATEGORIES_DATA.map((category) => (
+              <Link
+                key={category.slug}
+                href={`/categories#${category.slug}`}
+                className="group flex w-[4.75rem] flex-col items-center gap-2.5 sm:w-24"
               >
-                <Image
-                  src={category.image}
-                  alt={category.title}
-                  fill
-                  sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 24vw"
-                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                />
-              </div>
-
-              <div className="px-1 pt-4 text-center">
-                <h3 className="font-display text-base leading-snug font-medium text-ink transition-colors group-hover:text-forest sm:text-lg">
+                <span className="relative h-[4.25rem] w-[4.25rem] overflow-hidden rounded-full border border-parchment bg-cream transition-transform duration-300 group-hover:scale-105 sm:h-[4.75rem] sm:w-[4.75rem]">
+                  <Image
+                    src={category.image}
+                    alt=""
+                    fill
+                    sizes="76px"
+                    className="object-cover"
+                  />
+                </span>
+                <span className="text-center text-xs leading-snug font-medium text-ink transition-colors group-hover:text-forest sm:text-[13px]">
                   {category.title}
-                </h3>
-                <p className="mt-1.5 line-clamp-2 text-sm text-ink-muted">
-                  {category.subtitle}
-                </p>
-              </div>
-            </Link>
-          ))}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      {stuck ? (
+        <div
+          className="fixed inset-x-0 z-30 border-b border-parchment bg-ivory"
+          style={{ top: headerHeight }}
+        >
+          <Container className="flex h-11 items-center justify-center gap-8 overflow-x-auto sm:gap-12">
+            {CATEGORIES_DATA.map((category) => (
+              <Link
+                key={category.slug}
+                href={`/categories#${category.slug}`}
+                className="shrink-0 text-sm font-medium whitespace-nowrap text-ink transition-colors hover:text-forest"
+              >
+                {category.title}
+              </Link>
+            ))}
+          </Container>
         </div>
-      </Container>
-    </section>
+      ) : null}
+    </>
   );
 }

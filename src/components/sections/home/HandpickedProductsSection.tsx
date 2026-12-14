@@ -149,7 +149,7 @@ export function HandpickedProductsSection() {
                 key={product.id}
                 href={`/shop/${product.slug}`}
                 data-handpicked-card
-                className="group w-[78%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-3.75rem)/4)]"
+                className="group w-[19.5rem] max-w-full shrink-0 snap-start"
               >
                 <article>
                   <div
@@ -183,7 +183,7 @@ export function HandpickedProductsSection() {
                       ))}
                       <span className="sr-only">{stars} out of 5 stars</span>
                     </div>
-                    <h3 className="mt-2.5 line-clamp-2 font-display text-base leading-snug font-medium text-ink sm:text-lg">
+                    <h3 className="mt-2.5 line-clamp-2 font-display text-sm leading-snug font-medium text-ink sm:text-base">
                       {product.name}
                     </h3>
                     <p className="mt-1.5 text-sm text-ink-muted">

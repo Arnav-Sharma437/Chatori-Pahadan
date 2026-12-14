@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { CategoriesSection } from "@/components/sections/home/CategoriesSection";
 import { HomeCampaignBanners } from "@/components/sections/home/HomeCampaignBanners";
 import { MountainStorySection } from "@/components/sections/home/MountainStorySection";
 import { PahadiFavouritesSection } from "@/components/sections/home/PahadiFavouritesSection";
@@ -32,6 +33,7 @@ export function HeroToProductShowcase() {
       </section>
 
       <PopMarquee />
+      <CategoriesSection />
       <MountainStorySection />
       <PahadiFavouritesSection />
       <HomeCampaignBanners />

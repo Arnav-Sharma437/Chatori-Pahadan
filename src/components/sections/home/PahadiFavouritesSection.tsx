@@ -113,15 +113,12 @@ export function PahadiFavouritesSection() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className={cn(
-              "grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8",
-              products.length >= 4 && "xl:grid-cols-4",
-              products.length === 3 && "xl:grid-cols-3",
-              products.length <= 2 && "xl:mx-auto xl:max-w-4xl xl:grid-cols-2"
-            )}
+            className="flex flex-wrap justify-center gap-6"
           >
             {products.map((product, index) => (
-              <ProductCard key={product.id} product={product} colorIndex={index} />
+              <div key={product.id} className="w-[19.5rem] max-w-full shrink-0">
+                <ProductCard product={product} colorIndex={index} />
+              </div>
             ))}
           </motion.div>
         </AnimatePresence>
