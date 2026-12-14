@@ -1,0 +1,364 @@
+# Hostinger deploy for Chatori Pahadan.
+#
+# Paths are discovered from the same public_html/dev layout Aaradhna already uses.
+# They are not hardcoded to a username or a domain folder.
+#
+#   $HOME/public_html/dev/himswad/       React build. Public.
+#   $HOME/public_html/dev/himswad-api    Laravel public entry only (symlink to the app's public/).
+#   $HOME/chatori-pahadan/               Laravel application, vendor, .env, and storage.
+#                                        This directory is the parent of public_html, so it is not
+#                                        on the web. If public_html itself is nested, the app is
+#                                        placed beside that public_html, still outside it.
+#
+# React routes and refreshes stay inside /dev/himswad/.
+# Laravel routes stay on /dev/himswad-api/api/... because routes/api.php is mounted at /api.
+#
+# Nothing is removed on the server: rsync never uses --delete.
+# The server .env, database, and storage uploads are not overwritten.
+
+name: Deploy Chatori Pahadan to Hostinger
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-hostinger-chatori-pahadan
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and deploy HimSwad
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql, bcmath, zip
+          coverage: none
+
+      - name: Install Composer dependencies
+        working-directory: backend
+        run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress --no-scripts
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Build the React storefront
+        run: |
+          npm ci
+          npm run build
+
+      - name: Setup SSH authentication
+        env:
+          SSH_PRIVATE_KEY_B64: ${{ secrets.SSH_PRIVATE_KEY_B64 }}
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_PORT: ${{ secrets.SERVER_PORT }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          echo "$SSH_PRIVATE_KEY_B64" | tr -d '\r\n ' | base64 -d > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          sed -i -e '$a\' ~/.ssh/id_ed25519
+
+          PORT="${SERVER_PORT:-65002}"
+          ssh-keyscan -p "$PORT" -H "${SERVER_HOST}" >> ~/.ssh/known_hosts 2>/dev/null || true
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Resolve deployment directories
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_PORT: ${{ secrets.SERVER_PORT }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+        run: |
+          PORT="${SERVER_PORT:-65002}"
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -p "$PORT" "${SERVER_USER}@${SERVER_HOST}" 'bash -s' << 'EOF' > "$RUNNER_TEMP/deploy-paths.txt"
+            set -euo pipefail
+
+            resolve_dir() {
+              if [ -d "$1" ]; then
+                (cd "$1" && pwd -P)
+                return 0
+              fi
+              return 1
+            }
+
+            AARADHNA=""
+            for candidate in \
+              "$(pwd)/public_html/dev/aaradhna" \
+              "$HOME/public_html/dev/aaradhna" \
+              "/home/$(whoami)/public_html/dev/aaradhna"
+            do
+              if resolved="$(resolve_dir "$candidate")"; then
+                AARADHNA="$resolved"
+                break
+              fi
+            done
+
+            if [ -z "$AARADHNA" ]; then
+              found=$(find "$HOME" -maxdepth 5 -type d -name aaradhna 2>/dev/null | grep -E 'public_html/dev/aaradhna$' | head -n 1 || true)
+              if [ -n "$found" ]; then
+                AARADHNA="$(resolve_dir "$found")"
+              fi
+            fi
+
+            if [ -n "$AARADHNA" ]; then
+              DEV_DIR="$(dirname "$AARADHNA")"
+            else
+              PUBLIC_HTML=""
+              for candidate in "$(pwd)/public_html" "$HOME/public_html" "/home/$(whoami)/public_html"; do
+                if resolved="$(resolve_dir "$candidate")"; then
+                  PUBLIC_HTML="$resolved"
+                  break
+                fi
+              done
+              if [ -z "$PUBLIC_HTML" ]; then
+                echo "Could not find public_html from the Hostinger home directory." >&2
+                exit 1
+              fi
+              DEV_DIR="$PUBLIC_HTML/dev"
+              mkdir -p "$DEV_DIR"
+              DEV_DIR="$(resolve_dir "$DEV_DIR")"
+            fi
+
+            case "$DEV_DIR" in
+              */public_html/dev) ;;
+              *)
+                echo "Refusing to deploy. dev directory is not public_html/dev: $DEV_DIR" >&2
+                exit 1
+                ;;
+            esac
+
+            PUBLIC_HTML="$(dirname "$DEV_DIR")"
+            HOST_ROOT="$(dirname "$PUBLIC_HTML")"
+            HIMSWAD_PUBLIC="$DEV_DIR/himswad"
+            LARAVEL_ROOT="$HOST_ROOT/chatori-pahadan"
+            API_LINK="$DEV_DIR/himswad-api"
+
+            case "$HIMSWAD_PUBLIC" in
+              */public_html/dev/himswad) ;;
+              *)
+                echo "Refusing to deploy. React path is not public_html/dev/himswad: $HIMSWAD_PUBLIC" >&2
+                exit 1
+                ;;
+            esac
+
+            case "$API_LINK" in
+              */public_html/dev/himswad-api) ;;
+              *)
+                echo "Refusing to deploy. API entry is not public_html/dev/himswad-api: $API_LINK" >&2
+                exit 1
+                ;;
+            esac
+
+            case "$LARAVEL_ROOT" in
+              *public_html*)
+                echo "Refusing to deploy. Laravel root would be inside public_html: $LARAVEL_ROOT" >&2
+                exit 1
+                ;;
+            esac
+
+            case "$LARAVEL_ROOT" in
+              */chatori-pahadan) ;;
+              *)
+                echo "Refusing to deploy. Laravel root is unexpected: $LARAVEL_ROOT" >&2
+                exit 1
+                ;;
+            esac
+
+            mkdir -p "$HIMSWAD_PUBLIC" "$LARAVEL_ROOT"
+
+            printf 'HIMSWAD_PUBLIC=%s\n' "$HIMSWAD_PUBLIC"
+            printf 'LARAVEL_ROOT=%s\n' "$LARAVEL_ROOT"
+            printf 'API_LINK=%s\n' "$API_LINK"
+          EOF
+
+          cat "$RUNNER_TEMP/deploy-paths.txt"
+          for key in HIMSWAD_PUBLIC LARAVEL_ROOT API_LINK; do
+            grep -q "^${key}=/" "$RUNNER_TEMP/deploy-paths.txt"
+          done
+          grep -E '^(HIMSWAD_PUBLIC|LARAVEL_ROOT|API_LINK)=' "$RUNNER_TEMP/deploy-paths.txt" >> "$GITHUB_ENV"
+
+      - name: Deploy Laravel outside the web root
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_PORT: ${{ secrets.SERVER_PORT }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+        run: |
+          PORT="${SERVER_PORT:-65002}"
+          case "$LARAVEL_ROOT" in
+            */chatori-pahadan) ;;
+            *) echo "Refusing to sync Laravel to ${LARAVEL_ROOT:-<empty>}"; exit 1 ;;
+          esac
+          case "$LARAVEL_ROOT" in
+            *public_html*) echo "Refusing to sync Laravel into public_html: $LARAVEL_ROOT"; exit 1 ;;
+          esac
+          rsync -avz \
+            -e "ssh -i $HOME/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -p $PORT" \
+            --exclude='.env' \
+            --exclude='.env.*' \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='node_modules/' \
+            --exclude='tests/' \
+            --exclude='storage/app/public/' \
+            --exclude='storage/app/private/' \
+            --exclude='storage/logs/' \
+            --exclude='storage/framework/cache/' \
+            --exclude='storage/framework/sessions/' \
+            --exclude='storage/framework/views/' \
+            --exclude='storage/framework/testing/' \
+            --exclude='storage/*.key' \
+            --exclude='bootstrap/cache/*.php' \
+            --exclude='public/hot' \
+            --exclude='public/storage' \
+            --exclude='database/*.sqlite' \
+            --exclude='database/*.sqlite-journal' \
+            ./backend/ "${SERVER_USER}@${SERVER_HOST}:${LARAVEL_ROOT}/"
+
+      - name: Deploy the React build
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_PORT: ${{ secrets.SERVER_PORT }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+        run: |
+          PORT="${SERVER_PORT:-65002}"
+          case "$HIMSWAD_PUBLIC" in
+            */public_html/dev/himswad) ;;
+            *) echo "Refusing to sync the storefront to ${HIMSWAD_PUBLIC:-<empty>}"; exit 1 ;;
+          esac
+          rsync -avz \
+            -e "ssh -i $HOME/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -p $PORT" \
+            --exclude='.env' \
+            --exclude='.env.*' \
+            ./dist/ "${SERVER_USER}@${SERVER_HOST}:${HIMSWAD_PUBLIC}/"
+
+      - name: Link the Laravel public entry and migrate
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_PORT: ${{ secrets.SERVER_PORT }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+        run: |
+          PORT="${SERVER_PORT:-65002}"
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -p "$PORT" "${SERVER_USER}@${SERVER_HOST}" "bash -s" -- "$LARAVEL_ROOT" "$API_LINK" << 'EOF'
+            set -euo pipefail
+            LARAVEL_ROOT="$1"
+            API_LINK="$2"
+
+            case "$LARAVEL_ROOT" in
+              */chatori-pahadan) ;;
+              *) echo "Refusing Laravel root ${LARAVEL_ROOT:-<empty>}"; exit 1 ;;
+            esac
+            case "$LARAVEL_ROOT" in
+              *public_html*) echo "Refusing Laravel root inside public_html: $LARAVEL_ROOT"; exit 1 ;;
+            esac
+            case "$API_LINK" in
+              */public_html/dev/himswad-api) ;;
+              *) echo "Refusing API entry ${API_LINK:-<empty>}"; exit 1 ;;
+            esac
+
+            cd "$LARAVEL_ROOT"
+
+            if [ ! -f .env ]; then
+              echo "No .env at $LARAVEL_ROOT/.env."
+              echo "Create that file on the server with the production MySQL settings. This deploy does not write or replace .env."
+              exit 1
+            fi
+
+            mkdir -p \
+              storage/app/public \
+              storage/app/private \
+              storage/framework/cache/data \
+              storage/framework/sessions \
+              storage/framework/views \
+              storage/framework/testing \
+              storage/logs \
+              bootstrap/cache
+            chmod -R ug+rwx storage bootstrap/cache
+
+            write_front_controller() {
+              local root="$1"
+              local dest="$2/index.php"
+              local quoted="${root//\'/\\\'}"
+              {
+                printf '%s\n' '<?php'
+                printf '%s\n' ''
+                printf '%s\n' 'use Illuminate\Foundation\Application;'
+                printf '%s\n' 'use Illuminate\Http\Request;'
+                printf '%s\n' ''
+                printf '%s\n' "define('LARAVEL_START', microtime(true));"
+                printf '%s\n' ''
+                printf '%s\n' "\$laravelRoot = '${quoted}';"
+                printf '%s\n' ''
+                printf '%s\n' 'if (file_exists($maintenance = $laravelRoot.'"'"'/storage/framework/maintenance.php'"'"')) {'
+                printf '%s\n' '    require $maintenance;'
+                printf '%s\n' '}'
+                printf '%s\n' ''
+                printf '%s\n' 'require $laravelRoot.'"'"'/vendor/autoload.php'"'"';'
+                printf '%s\n' ''
+                printf '%s\n' '/** @var Application $app */'
+                printf '%s\n' '$app = require_once $laravelRoot.'"'"'/bootstrap/app.php'"'"';'
+                printf '%s\n' '$app->usePublicPath(__DIR__);'
+                printf '%s\n' '$app->handleRequest(Request::capture());'
+              } > "$dest"
+            }
+
+            install_public_entry() {
+              mkdir -p "$API_LINK"
+              cp "$LARAVEL_ROOT/public/.htaccess" "$API_LINK/.htaccess"
+              if ! grep -q 'RewriteBase /dev/himswad-api/' "$API_LINK/.htaccess"; then
+                sed -i 's|RewriteEngine On|RewriteEngine On\n    RewriteBase /dev/himswad-api/|' "$API_LINK/.htaccess"
+              fi
+              write_front_controller "$LARAVEL_ROOT" "$API_LINK"
+              if [ ! -e "$API_LINK/storage" ]; then
+                ln -s "$LARAVEL_ROOT/storage/app/public" "$API_LINK/storage" || true
+              fi
+            }
+
+            if [ -L "$API_LINK" ]; then
+              current="$(readlink -f "$API_LINK")"
+              expected="$(readlink -f "$LARAVEL_ROOT/public")"
+              if [ "$current" != "$expected" ]; then
+                echo "public_html/dev/himswad-api already points at $current"
+                exit 1
+              fi
+            elif [ ! -e "$API_LINK" ]; then
+              if ln -s "$LARAVEL_ROOT/public" "$API_LINK"; then
+                echo "Linked $API_LINK -> $LARAVEL_ROOT/public"
+              else
+                install_public_entry
+              fi
+            elif [ -d "$API_LINK" ]; then
+              install_public_entry
+            else
+              echo "public_html/dev/himswad-api exists and is not a directory or link."
+              exit 1
+            fi
+
+            if [ -x /opt/alt/php83/usr/bin/php ]; then
+              PHP=/opt/alt/php83/usr/bin/php
+            else
+              PHP=php
+            fi
+
+            "$PHP" artisan package:discover --ansi
+            "$PHP" artisan config:clear
+            "$PHP" artisan migrate --force
+            "$PHP" artisan config:cache
+            "$PHP" artisan storage:link || true
+            "$PHP" artisan view:clear
+
+            echo "HimSwad deployment finished."
+            echo "Storefront: /dev/himswad/"
+            echo "API: /dev/himswad-api/api/"
+          EOF
