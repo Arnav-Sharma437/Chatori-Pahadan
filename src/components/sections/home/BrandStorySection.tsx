@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import { ParallaxFrame } from "@/components/motion/ParallaxFrame";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { Container } from "@/components/ui/Container";

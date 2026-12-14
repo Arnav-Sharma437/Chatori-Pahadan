@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { BadgePercent, Gift, Minus, Plus, Tag, Trash2, Truck, X } from "lucide-react";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useCart } from "@/components/cart/CartContext";
 import { LinkButton } from "@/components/ui/Button";

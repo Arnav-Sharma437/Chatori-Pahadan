@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { ArrowDown, ArrowRight, Sparkles, Sun } from "lucide-react";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import { ParallaxFrame } from "@/components/motion/ParallaxFrame";
 import { Badge } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";

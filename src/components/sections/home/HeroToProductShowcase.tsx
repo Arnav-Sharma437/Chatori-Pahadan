@@ -1,5 +1,5 @@
-import Image from "next/image";
-import Link from "next/link";
+import Image from "@/components/ui/AppImage";
+import Link from "@/components/ui/AppLink";
 import { CategoriesSection } from "@/components/sections/home/CategoriesSection";
 import { HomeCampaignBanners } from "@/components/sections/home/HomeCampaignBanners";
 import { MountainStorySection } from "@/components/sections/home/MountainStorySection";

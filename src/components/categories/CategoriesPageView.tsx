@@ -2,8 +2,8 @@
 
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
+import Image from "@/components/ui/AppImage";
+import Link from "@/components/ui/AppLink";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { Container } from "@/components/ui/Container";
 

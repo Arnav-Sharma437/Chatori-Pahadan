@@ -2,7 +2,7 @@
 
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { Check, Flame, MapPin, Plus } from "lucide-react";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import { useRef, useState } from "react";
 import { useCart } from "@/components/cart/CartContext";
 import { Badge } from "@/components/ui/Badge";

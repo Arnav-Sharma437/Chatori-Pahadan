@@ -1,14 +1,8 @@
-import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
+import { DocumentTitle } from "@/components/DocumentTitle";
+import Image from "@/components/ui/AppImage";
+import Link from "@/components/ui/AppLink";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { Container } from "@/components/ui/Container";
-
-export const metadata: Metadata = {
-  title: "Blog",
-  description:
-    "Stories from Himachal Pradesh — sun-curing traditions, mountain foraging, and Pahadi recipes from HimSwad.",
-};
 
 const ARTICLES = [
   {
@@ -40,9 +34,13 @@ const ARTICLES = [
   },
 ];
 
-export default function BlogPage() {
+export function BlogPage() {
   return (
     <>
+      <DocumentTitle
+        title="Blog"
+        description="Stories from Himachal Pradesh — sun-curing traditions, mountain foraging, and Pahadi recipes from HimSwad."
+      />
       <section className="border-b border-parchment bg-cream/55 py-16 sm:py-24">
         <Container>
           <div className="max-w-3xl space-y-4">

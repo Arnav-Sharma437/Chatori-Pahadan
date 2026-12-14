@@ -1,8 +1,8 @@
 "use client";
 
 import { ArrowUpRight, Mail, MapPin } from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
+import Image from "@/components/ui/AppImage";
+import Link from "@/components/ui/AppLink";
 import { useState, type FormEvent } from "react";
 import { Container } from "@/components/ui/Container";
 import { BRAND, FEATURED_CATEGORIES, NAV_ITEMS } from "@/lib/constants";

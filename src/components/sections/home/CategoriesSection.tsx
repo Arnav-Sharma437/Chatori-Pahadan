@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
+import Image from "@/components/ui/AppImage";
+import Link from "@/components/ui/AppLink";
 import { useEffect, useRef, useState } from "react";
 import { Container } from "@/components/ui/Container";
 import { CATEGORIES_DATA } from "@/data/products";

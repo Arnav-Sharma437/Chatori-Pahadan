@@ -1,8 +1,8 @@
 "use client";
 
 import { Check, Flame, Plus } from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
+import Image from "@/components/ui/AppImage";
+import Link from "@/components/ui/AppLink";
 import { useState } from "react";
 import { useCart } from "@/components/cart/CartContext";
 import type { Product } from "@/types/product";

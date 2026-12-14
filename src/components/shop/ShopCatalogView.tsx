@@ -2,8 +2,8 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpDown, Heart, SlidersHorizontal } from "lucide-react";
-import Image from "next/image";
-import { useSearchParams } from "next/navigation";
+import Image from "@/components/ui/AppImage";
+import { useSearchParams } from "@/lib/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ScrollGarnish } from "@/components/motion/ScrollGarnish";
 import { QuickViewModal } from "@/components/shop/QuickViewModal";

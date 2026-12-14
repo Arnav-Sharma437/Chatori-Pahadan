@@ -16,8 +16,8 @@ import {
   Star,
   Truck,
 } from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
+import Image from "@/components/ui/AppImage";
+import Link from "@/components/ui/AppLink";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/cart/CartContext";
 import { ScrollGarnish } from "@/components/motion/ScrollGarnish";

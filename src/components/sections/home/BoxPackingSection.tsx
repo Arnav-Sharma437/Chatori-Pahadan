@@ -2,7 +2,7 @@
 
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import { useRef } from "react";
 import { LinkButton } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";

@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowRight, Check, PackagePlus, Sparkles } from "lucide-react";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import {
   useEffect,
   useMemo,

@@ -2,8 +2,8 @@
 
 import { motion } from "framer-motion";
 import { Check, Eye, Flame, Heart, Plus } from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
+import Image from "@/components/ui/AppImage";
+import Link from "@/components/ui/AppLink";
 import { useState } from "react";
 import { useCart } from "@/components/cart/CartContext";
 import type { ShopProduct } from "@/data/shopCatalog";

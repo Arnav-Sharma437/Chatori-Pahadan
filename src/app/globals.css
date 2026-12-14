@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
 :root {
+  --font-prompt: "Prompt";
+  --font-inter: "Inter";
+
   --bg-ivory: #faf8f4;
   --bg-cream: #f4eee1;
   --border-parchment: #e5dcc9;

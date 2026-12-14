@@ -12,9 +12,9 @@ import {
   User,
   X,
 } from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import Image from "@/components/ui/AppImage";
+import Link from "@/components/ui/AppLink";
+import { usePathname, useRouter } from "@/lib/navigation";
 import { useState, type FormEvent } from "react";
 import { useCart } from "@/components/cart/CartContext";
 import { Container } from "@/components/ui/Container";

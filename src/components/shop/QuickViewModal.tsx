@@ -2,8 +2,8 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Check, Clock, Flame, Heart, MapPin, Plus, X } from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
+import Image from "@/components/ui/AppImage";
+import Link from "@/components/ui/AppLink";
 import { useEffect, useState } from "react";
 import { useCart } from "@/components/cart/CartContext";
 import { Badge } from "@/components/ui/Badge";
