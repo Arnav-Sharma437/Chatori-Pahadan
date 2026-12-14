@@ -103,17 +103,17 @@ export function PopMarquee({ className }: { className?: string }) {
     <div
       aria-label="Store highlights and benefits"
       className={cn(
-        "relative w-full overflow-hidden border-y border-white/15 bg-[#E8611A] py-3.5 text-white select-none sm:py-4",
+        "relative w-full overflow-hidden border-y border-white/10 bg-ink py-3.5 text-white select-none sm:py-4",
         className
       )}
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-[#E8611A] to-transparent sm:w-16"
+        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-ink to-transparent sm:w-16"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-[#E8611A] to-transparent sm:w-16"
+        className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-ink to-transparent sm:w-16"
       />
 
       <motion.div
