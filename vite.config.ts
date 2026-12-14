@@ -5,7 +5,6 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   base: "/dev/himswad/",
-  plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),
@@ -15,4 +14,21 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
   },
+  plugins: [
+    react(),
+    tailwindcss(),
+    {
+      name: "redirect-dev-root",
+      configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          if (req.url === "/" || req.url === "") {
+            res.writeHead(302, { Location: "/dev/himswad/" });
+            res.end();
+            return;
+          }
+          next();
+        });
+      },
+    },
+  ],
 });
