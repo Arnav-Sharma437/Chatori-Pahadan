@@ -14,7 +14,8 @@
 # Laravel routes stay on /dev/himswad-api/api/... because routes/api.php is mounted at /api.
 #
 # Nothing is removed on the server: rsync never uses --delete.
-# The server .env, database, and storage uploads are not overwritten.
+# An existing server .env is never overwritten. A missing .env is created once
+# from the DB_PASSWORD Actions secret. Migrations are not run by this workflow.
 
 name: Deploy Chatori Pahadan to Hostinger
 
@@ -251,22 +252,31 @@ jobs:
             --exclude='.env.*' \
             ./dist/ "${SERVER_USER}@${SERVER_HOST}:${HIMSWAD_PUBLIC}/"
 
-      - name: Link the Laravel public entry and migrate
+      - name: Link the Laravel public entry and create .env
         env:
           SERVER_HOST: ${{ secrets.SERVER_HOST }}
           SERVER_PORT: ${{ secrets.SERVER_PORT }}
           SERVER_USER: ${{ secrets.SERVER_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
         run: |
+          set -u
+          set +x
           PORT="${SERVER_PORT:-65002}"
           case "${LARAVEL_ROOT}" in
             */chatori-pahadan) ;;
             *) echo "Refusing Laravel root ${LARAVEL_ROOT:-<empty>}"; exit 1 ;;
           esac
+          case "${LARAVEL_ROOT}" in
+            *public_html*) echo "Refusing Laravel root inside public_html: $LARAVEL_ROOT"; exit 1 ;;
+          esac
+          case "${LARAVEL_ROOT}" in
+            *[[:space:]:]*) echo "Refusing Laravel root with unexpected characters."; exit 1 ;;
+          esac
           case "${API_LINK}" in
             */public_html/dev/himswad-api) ;;
             *) echo "Refusing API entry ${API_LINK:-<empty>}"; exit 1 ;;
           esac
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -p "$PORT" "${SERVER_USER}@${SERVER_HOST}" "bash -s" "$LARAVEL_ROOT" "$API_LINK" << 'EOF'
+          LINK_OUTPUT=$(ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -p "$PORT" "${SERVER_USER}@${SERVER_HOST}" "bash -s" "$LARAVEL_ROOT" "$API_LINK" << 'EOF'
             set -euo pipefail
             LARAVEL_ROOT="$1"
             API_LINK="$2"
@@ -360,61 +370,108 @@ jobs:
               exit 1
             fi
 
-            if [ -x /opt/alt/php83/usr/bin/php ]; then
-              PHP=/opt/alt/php83/usr/bin/php
+            if [ -e .env ] || [ -L .env ]; then
+              echo "HIMSWAD_ENV_STATUS=present"
             else
-              PHP=php
+              echo "HIMSWAD_ENV_STATUS=absent"
             fi
+          EOF
+          )
+          printf '%s\n' "$LINK_OUTPUT" | grep -v '^HIMSWAD_ENV_STATUS=' || true
+          ENV_STATUS=$(printf '%s\n' "$LINK_OUTPUT" | sed -n 's/^HIMSWAD_ENV_STATUS=//p' | tail -n 1)
+          case "$ENV_STATUS" in
+            present)
+              echo "Production .env already exists. It was not overwritten. Migrations, seeders, and key:generate were not run."
+              exit 0
+              ;;
+            absent) ;;
+            *)
+              echo "Could not confirm whether the production .env exists. Nothing was written."
+              exit 1
+              ;;
+          esac
 
-            if [ ! -f .env ]; then
-              echo "No .env at $LARAVEL_ROOT/.env."
-              echo "Storage directories and the public API entry are ready."
-              echo "Create the MySQL database in Hostinger hPanel, then create this .env file. This deploy does not write or replace .env, and migrations were not run."
+          if [ -z "${DB_PASSWORD}" ]; then
+            echo "The DB_PASSWORD Actions secret is missing or empty. .env was not written."
+            exit 1
+          fi
+          case "$DB_PASSWORD" in
+            *$'\n'*|*$'\r'*)
+              echo "DB_PASSWORD contains a line break, so it cannot be stored as one .env value. .env was not written."
+              exit 1
+              ;;
+          esac
+
+          ENV_FILE="${RUNNER_TEMP}/himswad.env"
+          rm -f "$ENV_FILE"
+          umask 077
+          trap 'rm -f "$ENV_FILE"' EXIT
+          sed 's/^[[:space:]]*//' > "$ENV_FILE" << 'ENVEOF'
+            APP_NAME="Chatori Pahadan"
+            APP_ENV=production
+            APP_KEY=
+            APP_DEBUG=false
+            APP_URL=https://pixxelu.com/dev/himswad-api
+
+            APP_LOCALE=en
+            APP_FALLBACK_LOCALE=en
+            APP_FAKER_LOCALE=en_US
+            APP_MAINTENANCE_DRIVER=file
+
+            BCRYPT_ROUNDS=12
+            LOG_CHANNEL=stack
+            LOG_STACK=single
+            LOG_DEPRECATIONS_CHANNEL=null
+            LOG_LEVEL=error
+
+            DB_CONNECTION=mysql
+            DB_HOST=srv1128.hstgr.io
+            DB_PORT=3306
+            DB_DATABASE=u282127618_himswad
+            DB_USERNAME=u282127618_rakesh
+
+            FRONTEND_URLS=https://pixxelu.com
+          ENVEOF
+          escaped=$DB_PASSWORD
+          escaped=${escaped//\\/\\\\}
+          escaped=${escaped//\"/\\\"}
+          escaped=${escaped//\$/\\\$}
+          printf 'DB_PASSWORD="%s"\n' "$escaped" >> "$ENV_FILE"
+          unset escaped
+          chmod 600 "$ENV_FILE"
+
+          scp -q -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -P "$PORT" "$ENV_FILE" "${SERVER_USER}@${SERVER_HOST}:${LARAVEL_ROOT}/.env.pending"
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -p "$PORT" "${SERVER_USER}@${SERVER_HOST}" "bash -s" "$LARAVEL_ROOT" << 'EOF'
+            set -euo pipefail
+            LARAVEL_ROOT="$1"
+            case "$LARAVEL_ROOT" in
+              */chatori-pahadan) ;;
+              *) echo "Refusing Laravel root ${LARAVEL_ROOT:-<empty>}"; exit 1 ;;
+            esac
+            case "$LARAVEL_ROOT" in
+              *public_html*) echo "Refusing Laravel root inside public_html: $LARAVEL_ROOT"; exit 1 ;;
+            esac
+            cd "$LARAVEL_ROOT"
+            if [ -e .env ] || [ -L .env ]; then
+              rm -f .env.pending
+              echo "Production .env already exists. The uploaded copy was removed and .env was not overwritten."
+              exit 0
+            fi
+            if [ ! -f .env.pending ]; then
+              echo "The uploaded env file is missing. .env was not written."
               exit 1
             fi
-
-            env_value() {
-              local line
-              line=$(grep -E "^${1}=" .env | head -n 1 || true)
-              line="${line#*=}"
-              line="${line%$'\r'}"
-              case "$line" in
-                \"*\") line="${line#\"}"; line="${line%\"}" ;;
-                \'*\') line="${line#\'}"; line="${line%\'}" ;;
-              esac
-              printf '%s' "$line"
-            }
-
-            missing_keys=""
-            for key in DB_CONNECTION DB_HOST DB_PORT DB_DATABASE DB_USERNAME DB_PASSWORD; do
-              if [ -z "$(env_value "$key")" ]; then
-                missing_keys="${missing_keys} ${key}"
-              fi
-            done
-            if [ -n "$missing_keys" ]; then
-              echo "Production .env is present, but these database settings are empty:${missing_keys}"
-              echo "Migrations were not run."
+            mv -n .env.pending .env
+            if [ -e .env.pending ]; then
+              rm -f .env.pending
+              echo "Production .env appeared before the new file could be installed. The new file was removed."
+              exit 0
+            fi
+            chmod 600 .env
+            mode=$(stat -c '%a' .env)
+            if [ "$mode" != "600" ]; then
+              echo "Production .env was created, but its mode is ${mode} instead of 600."
               exit 1
             fi
-
-            if [ -z "$(env_value APP_KEY)" ]; then
-              "$PHP" artisan key:generate --force --no-interaction
-            fi
-
-            "$PHP" artisan package:discover --ansi
-            "$PHP" artisan config:clear
-
-            if ! "$PHP" -r 'require getcwd()."/vendor/autoload.php"; $app=require getcwd()."/bootstrap/app.php"; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); try { $app->make("db")->connection()->getPdo(); fwrite(STDOUT,"DB_OK\n"); } catch (Throwable $e) { fwrite(STDOUT,"DB_FAIL\n"); exit(1); }'; then
-              echo "MySQL connection failed. Migrations were not run."
-              exit 1
-            fi
-
-            "$PHP" artisan migrate --force
-            "$PHP" artisan config:cache
-            "$PHP" artisan storage:link || true
-            "$PHP" artisan view:clear
-
-            echo "HimSwad deployment finished."
-            echo "Storefront: /dev/himswad/"
-            echo "API: /dev/himswad-api/api/"
+            echo "Created production .env with mode 600. Migrations, seeders, and key:generate were not run."
           EOF
