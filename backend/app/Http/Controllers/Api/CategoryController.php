@@ -12,7 +12,8 @@ class CategoryController extends Controller
     public function index(): AnonymousResourceCollection
     {
         $categories = Category::query()
-            ->withCount('products')
+            ->where('is_active', true)
+            ->withCount(['products' => fn ($query) => $query->visible()])
             ->orderBy('sort_order')
             ->get();
 
@@ -21,9 +22,11 @@ class CategoryController extends Controller
 
     public function show(Category $category): CategoryResource
     {
+        abort_unless($category->is_active, 404);
+
         $category->load([
-            'products' => fn ($query) => $query->with(['category', 'variants', 'images'])->orderBy('featured_rank'),
-        ])->loadCount('products');
+            'products' => fn ($query) => $query->visible()->with(['category', 'variants', 'images'])->orderBy('featured_rank'),
+        ])->loadCount(['products' => fn ($query) => $query->visible()]);
 
         return new CategoryResource($category);
     }

@@ -3,6 +3,8 @@
 use App\Http\Controllers\Api\AddressController;
 use App\Http\Controllers\Api\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Api\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Api\Admin\UploadController as AdminUploadController;
 use App\Http\Controllers\Api\Admin\CouponController as AdminCouponController;
 use App\Http\Controllers\Api\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Api\Admin\OrderController as AdminOrderController;
@@ -53,6 +55,10 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::post('/admin/login', [AdminAuthController::class, 'login']);
 
 Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
+    Route::get('me', [AdminAuthController::class, 'me']);
+    Route::post('logout', [AdminAuthController::class, 'logout']);
+    Route::get('dashboard', AdminDashboardController::class);
+    Route::post('uploads', AdminUploadController::class);
     Route::apiResource('categories', AdminCategoryController::class)->except(['show']);
     Route::apiResource('products', AdminProductController::class);
     Route::get('orders', [AdminOrderController::class, 'index']);

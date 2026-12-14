@@ -59,6 +59,8 @@ class StoreApiTest extends TestCase
             'ingredients' => ['Mango'],
             'highlights' => ['Small batch'],
             'in_stock' => true,
+            'stock_quantity' => 10,
+            'status' => 'active',
             'featured_rank' => 1,
         ]);
         $product->variants()->create([
@@ -95,6 +97,7 @@ class StoreApiTest extends TestCase
             ->assertJsonPath('data.status', 'pending');
 
         $this->assertNotEmpty($order->json('data.order_number'));
+        $this->assertSame(8, $product->fresh()->stock_quantity);
         $this->getJson("/api/carts/{$token}")
             ->assertOk()
             ->assertJsonCount(0, 'data.items');
@@ -113,5 +116,48 @@ class StoreApiTest extends TestCase
 
         Sanctum::actingAs($admin);
         $this->getJson('/api/admin/orders')->assertOk();
+    }
+
+    public function test_admin_login_is_rejected_for_customers_and_dashboard_uses_orders(): void
+    {
+        $customer = User::factory()->create([
+            'role' => 'customer',
+            'email' => 'buyer@example.com',
+            'password' => 'secret-pass',
+        ]);
+
+        $this->postJson('/api/admin/login', [
+            'email' => $customer->email,
+            'password' => 'secret-pass',
+        ])->assertForbidden();
+
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'email' => 'owner@himswad.test',
+            'password' => 'secret-pass',
+        ]);
+
+        $token = $this->postJson('/api/admin/login', [
+            'email' => $admin->email,
+            'password' => 'secret-pass',
+        ])->assertOk()->json('token');
+
+        $this->withToken($token)
+            ->getJson('/api/admin/dashboard')
+            ->assertOk()
+            ->assertJsonPath('total_orders', 0)
+            ->assertJsonPath('total_customers', 1);
+
+        $this->withToken($token)
+            ->postJson('/api/admin/logout')
+            ->assertOk();
+
+        $this->assertSame(0, \Laravel\Sanctum\PersonalAccessToken::count());
+
+        $this->app['auth']->forgetGuards();
+
+        $this->withToken($token)
+            ->getJson('/api/admin/me')
+            ->assertUnauthorized();
     }
 }

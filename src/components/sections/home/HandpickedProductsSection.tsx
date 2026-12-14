@@ -5,7 +5,8 @@ import Image from "@/components/ui/AppImage";
 import Link from "@/components/ui/AppLink";
 import { useEffect, useRef, useState } from "react";
 import { Container } from "@/components/ui/Container";
-import { SHOP_PRODUCTS } from "@/data/shopCatalog";
+import { SHOP_PRODUCTS, type ShopProduct } from "@/data/shopCatalog";
+import { fetchStoreProducts } from "@/lib/storeApi";
 import { cn } from "@/lib/cn";
 import { formatINR } from "@/utils/format";
 
@@ -30,6 +31,13 @@ function ratingFor(reviews: { rating: number }[]) {
  */
 export function HandpickedProductsSection() {
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const [products, setProducts] = useState<ShopProduct[]>(SHOP_PRODUCTS);
+
+  useEffect(() => {
+    fetchStoreProducts().then((live) => {
+      if (live) setProducts(live);
+    });
+  }, []);
   const [page, setPage] = useState(0);
   const [pageCount, setPageCount] = useState(1);
   const [atStart, setAtStart] = useState(true);
@@ -59,7 +67,7 @@ export function HandpickedProductsSection() {
       el.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, []);
+  }, [products]);
 
   function slide(direction: number) {
     const el = scrollerRef.current;
@@ -142,7 +150,7 @@ export function HandpickedProductsSection() {
           ref={scrollerRef}
           className="flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {SHOP_PRODUCTS.map((product, index) => {
+          {products.map((product, index) => {
             const stars = ratingFor(product.reviews);
             return (
               <Link

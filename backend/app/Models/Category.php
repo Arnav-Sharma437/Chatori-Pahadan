@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'slug', 'subtitle', 'image', 'accent', 'sort_order'])]
+#[Fillable(['name', 'slug', 'subtitle', 'description', 'image', 'accent', 'sort_order', 'is_active'])]
 class Category extends Model
 {
     public function products(): HasMany
@@ -18,6 +18,7 @@ class Category extends Model
     {
         return [
             'sort_order' => 'integer',
+            'is_active' => 'boolean',
         ];
     }
 }

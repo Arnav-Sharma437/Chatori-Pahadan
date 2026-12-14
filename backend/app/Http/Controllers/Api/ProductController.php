@@ -13,6 +13,7 @@ class ProductController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $products = Product::query()
+            ->visible()
             ->with(['category', 'variants', 'images'])
             ->filtered($request)
             ->paginate($request->integer('per_page', 12))
@@ -23,6 +24,11 @@ class ProductController extends Controller
 
     public function show(Product $product): ProductResource
     {
+        abort_unless(
+            $product->status === 'active' && $product->category?->is_active,
+            404
+        );
+
         $product->load(['category', 'variants', 'images', 'reviews']);
 
         return new ProductResource($product);

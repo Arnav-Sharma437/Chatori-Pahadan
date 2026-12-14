@@ -14,9 +14,11 @@ class CategoryResource extends JsonResource
             'name' => $this->name,
             'slug' => $this->slug,
             'subtitle' => $this->subtitle,
+            'description' => $this->description,
             'image' => $this->image,
             'accent' => $this->accent,
             'sort_order' => $this->sort_order,
+            'is_active' => $this->is_active,
             'products_count' => $this->whenCounted('products'),
             'products' => ProductResource::collection($this->whenLoaded('products')),
         ];

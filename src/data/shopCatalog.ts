@@ -25,7 +25,7 @@ export interface ShopProduct {
   name: string;
   tagline: string;
   description: string;
-  category: Exclude<ShopCategory, "All">;
+  category: string;
   category_slug: string;
   origin: string;
   heat_level: 0 | 1 | 2 | 3;

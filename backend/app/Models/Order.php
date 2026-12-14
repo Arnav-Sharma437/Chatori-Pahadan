@@ -20,6 +20,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'shipping_state',
     'shipping_postal_code',
     'payment_method',
+    'payment_status',
+    'tracking_number',
+    'courier',
     'coupon_code',
     'subtotal',
     'discount',
@@ -31,11 +34,16 @@ class Order extends Model
 {
     public const STATUSES = [
         'pending',
-        'confirmed',
-        'packed',
+        'processing',
         'shipped',
         'delivered',
         'cancelled',
+    ];
+
+    public const PAYMENT_STATUSES = [
+        'unpaid',
+        'paid',
+        'refunded',
     ];
 
     public function user(): BelongsTo
@@ -46,6 +54,11 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function events(): HasMany
+    {
+        return $this->hasMany(OrderEvent::class)->latest();
     }
 
     protected function casts(): array

@@ -24,6 +24,9 @@ class OrderResource extends JsonResource
                 'postal_code' => $this->shipping_postal_code,
             ],
             'payment_method' => $this->payment_method,
+            'payment_status' => $this->payment_status,
+            'tracking_number' => $this->tracking_number,
+            'courier' => $this->courier,
             'coupon_code' => $this->coupon_code,
             'subtotal' => $this->subtotal,
             'discount' => $this->discount,
@@ -41,6 +44,12 @@ class OrderResource extends JsonResource
                 'compare_at_price' => $item->compare_at_price,
                 'quantity' => $item->quantity,
                 'line_total' => $item->line_total,
+            ])->values()),
+            'history' => $this->whenLoaded('events', fn () => $this->events->map(fn ($event) => [
+                'id' => $event->id,
+                'status' => $event->status,
+                'note' => $event->note,
+                'created_at' => $event->created_at?->toISOString(),
             ])->values()),
             'created_at' => $this->created_at?->toISOString(),
         ];

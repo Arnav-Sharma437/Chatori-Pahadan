@@ -26,6 +26,9 @@ use Illuminate\Http\Request;
     'is_featured',
     'is_bestseller',
     'in_stock',
+    'stock_quantity',
+    'status',
+    'sku',
     'featured_rank',
 ])]
 class Product extends Model
@@ -48,6 +51,12 @@ class Product extends Model
     public function reviews(): HasMany
     {
         return $this->hasMany(ProductReview::class);
+    }
+
+    public function scopeVisible(Builder $query): Builder
+    {
+        return $query->where('status', 'active')
+            ->whereHas('category', fn (Builder $categoryQuery) => $categoryQuery->where('is_active', true));
     }
 
     public function scopeFiltered(Builder $query, Request $request): Builder
@@ -88,6 +97,7 @@ class Product extends Model
             'is_featured' => 'boolean',
             'is_bestseller' => 'boolean',
             'in_stock' => 'boolean',
+            'stock_quantity' => 'integer',
             'featured_rank' => 'integer',
         ];
     }

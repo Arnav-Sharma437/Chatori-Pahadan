@@ -32,4 +32,16 @@ class AuthController extends Controller
             'user' => new UserResource($user),
         ];
     }
+
+    public function me(Request $request): UserResource
+    {
+        return new UserResource($request->user());
+    }
+
+    public function logout(Request $request): array
+    {
+        $request->user()?->currentAccessToken()?->delete();
+
+        return ['message' => 'Logged out.'];
+    }
 }

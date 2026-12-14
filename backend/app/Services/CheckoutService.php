@@ -11,6 +11,8 @@ use Illuminate\Support\Str;
 
 class CheckoutService
 {
+    public function __construct(private readonly InventoryService $inventory) {}
+
     public function place(Cart $cart, array $input, ?User $user): Order
     {
         return DB::transaction(function () use ($cart, $input, $user) {
@@ -76,10 +78,17 @@ class CheckoutService
                 ]);
             }
 
+            $order->load('items');
+            $this->inventory->reserve($order);
+            $order->events()->create([
+                'status' => 'pending',
+                'note' => 'Order placed.',
+            ]);
+
             $cart->items()->delete();
             $cart->update(['coupon_code' => null]);
 
-            return $order->load('items');
+            return $order->load(['items', 'events']);
         });
     }
 

@@ -16,6 +16,12 @@ class UserResource extends JsonResource
             'phone' => $this->phone,
             'role' => $this->role,
             'orders_count' => $this->whenCounted('orders'),
+            'orders_total' => $this->when(
+                $this->orders_total !== null || $this->orders_sum_total !== null,
+                (int) ($this->orders_total ?? $this->orders_sum_total)
+            ),
+            'addresses' => AddressResource::collection($this->whenLoaded('addresses')),
+            'orders' => OrderResource::collection($this->whenLoaded('orders')),
         ];
     }
 }

@@ -16,7 +16,8 @@
 # Nothing is removed on the server: rsync never uses --delete.
 # An existing server .env and APP_KEY are never overwritten. A missing .env is
 # created once from the DB_PASSWORD Actions secret. Pending migrations run with
-# migrate --force. Seeders are not run.
+# migrate --force. Seeders are not run. Optional ADMIN_EMAIL and
+# ADMIN_PASSWORD secrets create the first admin once and never reset a password.
 
 name: Deploy Chatori Pahadan to Hostinger
 
@@ -259,6 +260,8 @@ jobs:
           SERVER_PORT: ${{ secrets.SERVER_PORT }}
           SERVER_USER: ${{ secrets.SERVER_USER }}
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
         run: |
           set -u
           set +x
@@ -478,6 +481,27 @@ jobs:
           EOF
           fi
 
+          rm -f "${RUNNER_TEMP}/himswad-admin-once"
+          if [ -n "${ADMIN_EMAIL:-}" ] && [ -n "${ADMIN_PASSWORD:-}" ]; then
+            case "$ADMIN_EMAIL" in
+              *$'\n'*|*$'\r'*|*" "*)
+                echo "ADMIN_EMAIL is not a single token. The admin account was not created."
+                exit 1
+                ;;
+            esac
+            case "$ADMIN_PASSWORD" in
+              *$'\n'*|*$'\r'*)
+                echo "ADMIN_PASSWORD contains a line break. The admin account was not created."
+                exit 1
+                ;;
+            esac
+            printf '%s\n%s\n' "$ADMIN_EMAIL" "$ADMIN_PASSWORD" > "${RUNNER_TEMP}/himswad-admin-once"
+            chmod 600 "${RUNNER_TEMP}/himswad-admin-once"
+            scp -q -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -P "$PORT" "${RUNNER_TEMP}/himswad-admin-once" "${SERVER_USER}@${SERVER_HOST}:${LARAVEL_ROOT}/storage/framework/admin-once"
+            rm -f "${RUNNER_TEMP}/himswad-admin-once"
+            unset ADMIN_PASSWORD
+          fi
+
           ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -p "$PORT" "${SERVER_USER}@${SERVER_HOST}" "bash -s" "$LARAVEL_ROOT" << 'EOF'
             set -euo pipefail
             LARAVEL_ROOT="$1"
@@ -654,6 +678,24 @@ jobs:
 
             "$PHP" artisan migrate --force --no-interaction
             echo "Pending migrations finished. Seeders were not run."
+
+            ADMIN_ONCE="storage/framework/admin-once"
+            if [ -f "$ADMIN_ONCE" ]; then
+              chmod 600 "$ADMIN_ONCE"
+              admin_email=$(sed -n '1p' "$ADMIN_ONCE")
+              admin_pass=$(sed -n '2p' "$ADMIN_ONCE")
+              rm -f "$ADMIN_ONCE"
+              if HIMSWAD_ADMIN_PASSWORD="$admin_pass" "$PHP" artisan himswad:admin "$admin_email" --no-interaction; then
+                echo "Admin account check finished. The password was not printed."
+              else
+                echo "Admin account was not created."
+                unset admin_pass
+                exit 1
+              fi
+              unset admin_pass
+            else
+              echo "ADMIN_EMAIL and ADMIN_PASSWORD were not both provided. No admin account was created or changed."
+            fi
 
             if [ -L public/storage ] || [ -e public/storage ]; then
               echo "Storage link already present."

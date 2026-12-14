@@ -13,11 +13,11 @@ import { PopMarquee } from "@/components/ui/PopArt";
 import {
   SHOP_CATEGORIES,
   SHOP_PRODUCTS,
-  type ShopCategory,
   type ShopProduct,
   type ShopSortOption,
 } from "@/data/shopCatalog";
 import { cn } from "@/lib/cn";
+import { fetchStoreProducts } from "@/lib/storeApi";
 
 const WISHLIST_STORAGE_KEY = "chatori-pahadan-wishlist-v1";
 
@@ -25,19 +25,35 @@ export function ShopCatalogView() {
   const searchParams = useSearchParams();
   const categoryParam = searchParams.get("category");
   const queryParam = (searchParams.get("q") ?? "").trim().toLowerCase();
-  const initialCategory: ShopCategory =
-    categoryParam && SHOP_CATEGORIES.includes(categoryParam as ShopCategory)
-      ? (categoryParam as ShopCategory)
-      : "All";
 
-  const [activeCategory, setActiveCategory] =
-    useState<ShopCategory>(initialCategory);
+  const [catalog, setCatalog] = useState<ShopProduct[]>(SHOP_PRODUCTS);
+  const [categories, setCategories] = useState<string[]>([...SHOP_CATEGORIES]);
+  const [activeCategory, setActiveCategory] = useState(categoryParam ?? "All");
   const [sortBy, setSortBy] = useState<ShopSortOption>("featured");
   const [wishlistIds, setWishlistIds] = useState<string[]>([]);
   const [wishlistOnly, setWishlistOnly] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<ShopProduct | null>(
     null
   );
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchStoreProducts().then((products) => {
+      if (cancelled || !products) return;
+      setCatalog(products);
+      const names = ["All", ...Array.from(new Set(products.map((product) => product.category)))];
+      setCategories(names);
+      if (categoryParam) {
+        const match = products.find(
+          (product) => product.category === categoryParam || product.category_slug === categoryParam,
+        );
+        setActiveCategory(match?.category ?? categoryParam);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [categoryParam]);
 
   useEffect(() => {
     try {
@@ -69,23 +85,19 @@ export function ShopCatalogView() {
   }
 
   const categoryCounts = useMemo(() => {
-    const counts: Record<ShopCategory, number> = {
-      All: SHOP_PRODUCTS.length,
-      Pickles: 0,
-      "Desi Ghee": 0,
-      Mushrooms: 0,
-      "Pahadi Specials": 0,
-    };
-    for (const product of SHOP_PRODUCTS) {
-      counts[product.category] += 1;
+    const counts: Record<string, number> = { All: catalog.length };
+    for (const product of catalog) {
+      counts[product.category] = (counts[product.category] ?? 0) + 1;
     }
     return counts;
-  }, []);
+  }, [catalog]);
 
   const filteredProducts = useMemo(() => {
-    let list = SHOP_PRODUCTS.filter((product) => {
+    let list = catalog.filter((product) => {
       const matchesCategory =
-        activeCategory === "All" || product.category === activeCategory;
+        activeCategory === "All" ||
+        product.category === activeCategory ||
+        product.category_slug === activeCategory;
       const matchesWishlist =
         !wishlistOnly || wishlistIds.includes(product.id);
       const matchesQuery =
@@ -106,7 +118,7 @@ export function ShopCatalogView() {
     }
 
     return list;
-  }, [activeCategory, sortBy, wishlistOnly, wishlistIds, queryParam]);
+  }, [catalog, activeCategory, sortBy, wishlistOnly, wishlistIds, queryParam]);
 
   return (
     <>
@@ -164,7 +176,7 @@ export function ShopCatalogView() {
                 Filter:
               </span>
 
-              {SHOP_CATEGORIES.map((category) => {
+              {categories.map((category) => {
                 const isActive = activeCategory === category;
                 return (
                   <button

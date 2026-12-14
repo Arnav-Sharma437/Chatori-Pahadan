@@ -14,6 +14,7 @@ class ProductResource extends JsonResource
         return [
             'id' => $this->id,
             'slug' => $this->slug,
+            'sku' => $this->sku,
             'name' => $this->name,
             'tagline' => $this->tagline,
             'description' => $this->description,
@@ -28,6 +29,8 @@ class ProductResource extends JsonResource
             'is_featured' => $this->is_featured,
             'is_bestseller' => $this->is_bestseller,
             'in_stock' => $this->in_stock,
+            'stock_quantity' => $this->stock_quantity,
+            'status' => $this->status,
             'featured_rank' => $this->featured_rank,
             'price' => $default?->price,
             'compare_at_price' => $default?->compare_at_price,

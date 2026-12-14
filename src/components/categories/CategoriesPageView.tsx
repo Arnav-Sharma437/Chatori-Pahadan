@@ -6,6 +6,8 @@ import Image from "@/components/ui/AppImage";
 import Link from "@/components/ui/AppLink";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { Container } from "@/components/ui/Container";
+import { fetchStoreCategories, type StoreCategory } from "@/lib/storeApi";
+import { useEffect, useState } from "react";
 
 interface EditorialCategory {
   id: string;
@@ -56,6 +58,23 @@ const EDITORIAL_CATEGORIES: EditorialCategory[] = [
 ];
 
 export function CategoriesPageView() {
+  const [liveCategories, setLiveCategories] = useState<StoreCategory[] | null>(null);
+
+  useEffect(() => {
+    fetchStoreCategories().then(setLiveCategories);
+  }, []);
+
+  const categories: EditorialCategory[] = liveCategories
+    ? liveCategories.map((category) => ({
+        id: String(category.id),
+        name: category.name,
+        shopCategory: category.slug,
+        origin: category.subtitle || "Himachal Pradesh",
+        description: category.description || "Browse this collection in the shop.",
+        image: category.image || "/images/hero-himalayan-pantry.jpg",
+      }))
+    : EDITORIAL_CATEGORIES;
+
   return (
     <>
       {/* Editorial Heading */}
@@ -85,7 +104,7 @@ export function CategoriesPageView() {
       <section className="relative overflow-hidden bg-ivory py-16 sm:py-24">
         <Container className="relative z-10">
           <div className="grid gap-8 md:grid-cols-2 lg:gap-10">
-            {EDITORIAL_CATEGORIES.map((category, index) => (
+            {categories.map((category, index) => (
               <ScrollReveal
                 key={category.id}
                 delay={index * 0.08}
