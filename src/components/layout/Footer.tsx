@@ -25,7 +25,7 @@ export function Footer() {
           <div className="space-y-5 lg:col-span-5">
             <div className="inline-block rounded-2xl bg-ivory px-4 py-2.5 shadow-sm">
               <Image
-                src="/images/himswad-logo.jpg"
+                src="/images/himswad-logo.svg"
                 alt={BRAND.name}
                 width={170}
                 height={58}
