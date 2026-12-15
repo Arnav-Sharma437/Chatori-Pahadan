@@ -88,7 +88,8 @@ export function CouponsPage() {
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
       <div className="space-y-4">
-        <h1 className="font-display text-4xl font-semibold">Coupons</h1>
+        <p className="text-[11px] font-semibold tracking-[0.18em] text-chilli uppercase">Sales</p>
+        <h1 className="mt-1 font-display font-semibold">Discounts & Coupons</h1>
         {notice ? <p className="text-sm text-forest">{notice}</p> : null}
         {error ? <p className="text-sm text-chilli">{error}</p> : null}
         <ul className="divide-y divide-parchment rounded-2xl border border-parchment bg-white">

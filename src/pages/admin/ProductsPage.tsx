@@ -69,10 +69,11 @@ export function ProductsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-4xl font-semibold">Products</h1>
+          <p className="text-[11px] font-semibold tracking-[0.18em] text-chilli uppercase">Catalog</p>
+          <h1 className="mt-1 font-display font-semibold">Products</h1>
           <p className="mt-1 text-sm text-ink-muted">{meta.total} in the database. Active products with an active category appear on the storefront.</p>
         </div>
-        <Link to="/admin/products/new" className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-ivory">
+        <Link to="/admin/products/new" className="rounded-lg bg-ink px-4 py-2.5 text-sm font-semibold text-ivory">
           Add product
         </Link>
       </div>

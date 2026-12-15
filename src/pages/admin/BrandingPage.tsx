@@ -83,7 +83,8 @@ export function BrandingPage() {
   return (
     <form onSubmit={onSubmit} className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h1 className="font-display text-4xl font-semibold">Store Branding</h1>
+        <p className="text-[11px] font-semibold tracking-[0.18em] text-chilli uppercase">Storefront</p>
+        <h1 className="mt-1 font-display font-semibold">Store Branding</h1>
         <p className="mt-2 text-sm text-ink-muted">Upload a main logo, an optional footer logo, and a favicon. Leave a field empty to keep the current HimSwad mark.</p>
       </div>
       {notice ? <p className="text-sm text-forest">{notice}</p> : null}

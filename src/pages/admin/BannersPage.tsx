@@ -126,27 +126,38 @@ export function BannersPage() {
   const visibleCount = banners.filter((banner) => banner.is_visible && banner.placement === form.placement).length;
 
   return (
-    <div className="grid gap-8 xl:grid-cols-[1fr_380px]">
-      <div className="space-y-4">
-        <h1 className="font-display text-4xl font-semibold">Banners</h1>
-        <p className="text-sm text-ink-muted">One visible banner stays as a still image. Two or more in the same place become a slider. Hidden banners do not replace the current homepage art.</p>
-        {notice ? <p className="text-sm text-forest">{notice}</p> : null}
-        {error ? <p className="text-sm text-chilli">{error}</p> : null}
-        <ul className="divide-y divide-parchment rounded-2xl border border-parchment bg-white">
-          {banners.length === 0 ? <li className="px-4 py-6 text-sm text-ink-muted">No banners yet. The homepage keeps its current images.</li> : null}
+    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="space-y-5">
+        <div>
+          <p className="text-[11px] font-semibold tracking-[0.18em] text-chilli uppercase">Storefront</p>
+          <h1 className="mt-1 font-display font-semibold">Banners</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted">One visible banner stays as a still image. Two or more in the same place become a slider. Hidden banners do not replace the current homepage art.</p>
+        </div>
+        {notice ? <p className="rounded-xl bg-[#eef6ea] px-4 py-3 text-sm text-forest">{notice}</p> : null}
+        {error ? <p className="rounded-xl bg-[#fdeeee] px-4 py-3 text-sm text-chilli">{error}</p> : null}
+        <div className="space-y-3">
+          {banners.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-[#d9d0c3] bg-white px-6 py-14 text-center">
+              <p className="font-display text-xl font-semibold">No banners yet</p>
+              <p className="mt-1 text-sm text-ink-muted">The homepage keeps its current images until you publish one.</p>
+            </div>
+          ) : null}
           {banners.map((banner) => (
-            <li key={banner.id} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
-              <div className="flex items-center gap-3">
-                <img src={banner.desktop_image} alt="" className="h-14 w-24 rounded-lg object-cover" />
-                <div>
+            <article key={banner.id} className="flex flex-col gap-4 rounded-2xl border border-[#e7e0d4] bg-white p-3 shadow-[0_1px_2px_rgba(28,22,18,0.04)] sm:flex-row sm:items-center">
+              <img src={banner.desktop_image} alt="" className="h-28 w-full rounded-xl object-cover sm:h-20 sm:w-36" />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
                   <p className="font-semibold">{banner.heading || "Untitled banner"}</p>
-                  <p className="text-ink-muted">{banner.placement} · order {banner.sort_order} · {banner.is_visible ? "Visible" : "Hidden"}</p>
+                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${banner.is_visible ? "bg-[#e7f3df] text-[#246016]" : "bg-[#f3eee6] text-ink-muted"}`}>
+                    {banner.is_visible ? "Visible" : "Hidden"}
+                  </span>
                 </div>
+                <p className="mt-1 text-sm text-ink-muted capitalize">{banner.placement} · order {banner.sort_order}</p>
               </div>
-              <div>
-                <button type="button" className="font-semibold" onClick={() => move(banner, -1)}>Up</button>
-                <button type="button" className="ml-3 font-semibold" onClick={() => move(banner, 1)}>Down</button>
-                <button type="button" className="ml-3 font-semibold" onClick={() => {
+              <div className="flex flex-wrap gap-1">
+                <button type="button" className="rounded-lg px-2.5 py-1.5 text-sm font-medium hover:bg-[#f6f1ea]" onClick={() => move(banner, -1)}>Up</button>
+                <button type="button" className="rounded-lg px-2.5 py-1.5 text-sm font-medium hover:bg-[#f6f1ea]" onClick={() => move(banner, 1)}>Down</button>
+                <button type="button" className="rounded-lg px-2.5 py-1.5 text-sm font-semibold hover:bg-[#f6f1ea]" onClick={() => {
                   setEditing(banner.id);
                   setForm({
                     placement: banner.placement,
@@ -161,14 +172,17 @@ export function BannersPage() {
                     is_visible: banner.is_visible,
                   });
                 }}>Edit</button>
-                <button type="button" className="ml-3 text-chilli" onClick={() => remove(banner)}>Delete</button>
+                <button type="button" className="rounded-lg px-2.5 py-1.5 text-sm font-medium text-chilli hover:bg-[#fdeeee]" onClick={() => remove(banner)}>Delete</button>
               </div>
-            </li>
+            </article>
           ))}
-        </ul>
+        </div>
       </div>
-      <form onSubmit={onSubmit} className="space-y-3 rounded-2xl border border-parchment bg-white p-4">
-        <h2 className="font-display text-2xl font-semibold">{editing ? "Edit banner" : "New banner"}</h2>
+      <form onSubmit={onSubmit} className="space-y-3 rounded-2xl border border-[#e7e0d4] bg-white p-5 shadow-[0_1px_2px_rgba(28,22,18,0.04)] xl:sticky xl:top-20">
+        <div>
+          <p className="text-[11px] font-semibold tracking-[0.16em] text-ink-muted uppercase">{editing ? "Editing" : "Create"}</p>
+          <h2 className="mt-1 font-display text-2xl font-semibold">{editing ? "Edit banner" : "New banner"}</h2>
+        </div>
         <label className="block text-sm font-medium">Placement
           <select value={form.placement} onChange={(event) => setForm({ ...form, placement: event.target.value as "hero" | "campaign" })} className="mt-1 w-full rounded-xl border border-parchment px-3 py-2">
             <option value="hero">Homepage hero</option>

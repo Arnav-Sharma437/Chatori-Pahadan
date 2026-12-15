@@ -84,7 +84,8 @@ export function CategoriesAdminPage() {
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
       <div className="space-y-4">
-        <h1 className="font-display text-4xl font-semibold">Categories</h1>
+        <p className="text-[11px] font-semibold tracking-[0.18em] text-chilli uppercase">Catalog</p>
+        <h1 className="mt-1 font-display font-semibold">Categories</h1>
         {error ? <p className="text-sm text-chilli">{error}</p> : null}
         <ul className="divide-y divide-parchment rounded-2xl border border-parchment bg-white">
           {categories.map((category) => (

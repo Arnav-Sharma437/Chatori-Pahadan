@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { IndianRupee, Package, ShoppingBag, Users, Clock3 } from "lucide-react";
 import { adminFetch } from "@/lib/adminApi";
 import { formatINR } from "@/utils/format";
 
@@ -34,21 +35,30 @@ export function DashboardPage() {
   if (!data) return <p className="text-ink-muted">Loading dashboard…</p>;
 
   const cards = [
-    ["Total sales", formatINR(data.total_sales)],
-    ["Total orders", String(data.total_orders)],
-    ["Total products", String(data.total_products)],
-    ["Total customers", String(data.total_customers)],
-    ["Pending orders", String(data.pending_orders)],
-  ];
+    ["Total sales", formatINR(data.total_sales), IndianRupee],
+    ["Total orders", String(data.total_orders), ShoppingBag],
+    ["Total products", String(data.total_products), Package],
+    ["Total customers", String(data.total_customers), Users],
+    ["Pending orders", String(data.pending_orders), Clock3],
+  ] as const;
 
   return (
     <div className="space-y-8">
-      <h1 className="font-display text-4xl font-semibold">Dashboard</h1>
+      <div>
+        <p className="text-[11px] font-semibold tracking-[0.18em] text-chilli uppercase">Overview</p>
+        <h1 className="mt-1 font-display font-semibold">Dashboard</h1>
+        <p className="mt-2 text-sm text-ink-muted">Sales, orders, and catalog totals from the live store.</p>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        {cards.map(([label, value]) => (
-          <section key={label} className="rounded-2xl border border-parchment bg-white p-4">
-            <p className="text-xs font-semibold tracking-wide text-ink-muted uppercase">{label}</p>
-            <p className="mt-2 font-display text-2xl font-semibold">{value}</p>
+        {cards.map(([label, value, Icon]) => (
+          <section key={label} className="rounded-2xl border border-[#e7e0d4] bg-white p-4 shadow-[0_1px_2px_rgba(28,22,18,0.04)]">
+            <div className="flex items-center justify-between">
+              <p className="text-[11px] font-semibold tracking-[0.14em] text-ink-muted uppercase">{label}</p>
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#f6f1ea] text-ink">
+                <Icon className="h-4 w-4" />
+              </span>
+            </div>
+            <p className="mt-3 font-display text-2xl font-semibold tracking-tight">{value}</p>
           </section>
         ))}
       </div>

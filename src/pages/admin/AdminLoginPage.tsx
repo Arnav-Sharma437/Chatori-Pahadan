@@ -28,11 +28,23 @@ export function AdminLoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-ivory px-4">
+    <main className="admin-app grid min-h-screen bg-[#1c1714] lg:grid-cols-[1.1fr_0.9fr]">
+      <section className="hidden flex-col justify-between p-12 text-[#f6f1ea] lg:flex">
+        <div className="flex items-center gap-3">
+          <span className="grid h-11 w-11 place-items-center rounded-xl bg-[#b81414] font-display text-xl font-semibold">H</span>
+          <p className="font-display text-2xl font-semibold">HimSwad</p>
+        </div>
+        <div>
+          <p className="text-xs font-semibold tracking-[0.2em] text-[#e7b15a] uppercase">Store admin</p>
+          <h1 className="mt-3 max-w-md font-display text-5xl leading-[1.05] font-semibold">Run the shop without opening the code.</h1>
+        </div>
+        <p className="text-sm text-[#cbbfb2]">Products, orders, banners, and branding for the live store.</p>
+      </section>
       <form
         onSubmit={onSubmit}
-        className="w-full max-w-md space-y-5 rounded-3xl border border-parchment bg-white p-8 shadow-sm"
+        className="flex flex-col justify-center bg-[#f3f0ea] px-6 py-16 sm:px-16"
       >
+        <div className="mx-auto w-full max-w-md space-y-5">
         <div>
           <p className="text-xs font-semibold tracking-[0.18em] text-chilli uppercase">HimSwad</p>
           <h1 className="mt-2 font-display text-3xl font-semibold text-ink">Admin sign in</h1>
@@ -64,10 +76,11 @@ export function AdminLoginPage() {
         <button
           type="submit"
           disabled={pending}
-          className="w-full rounded-full bg-ink px-4 py-3 text-sm font-semibold text-ivory disabled:opacity-60"
+          className="w-full rounded-lg bg-ink px-4 py-3 text-sm font-semibold text-ivory disabled:opacity-60"
         >
           {pending ? "Signing in…" : "Sign in"}
         </button>
+        </div>
       </form>
     </main>
   );

@@ -127,7 +127,10 @@ export function SettingsPage() {
 
   return (
     <form onSubmit={onSubmit} className="mx-auto max-w-3xl space-y-8">
-      <h1 className="font-display text-4xl font-semibold">Store Settings</h1>
+      <div>
+        <p className="text-[11px] font-semibold tracking-[0.18em] text-chilli uppercase">Preferences</p>
+        <h1 className="mt-1 font-display font-semibold">Store Settings</h1>
+      </div>
       <p className="text-sm text-ink-muted">Logos and the favicon are saved in Store Branding. This page keeps the store, shipping, tax, and payment settings.</p>
       {notice ? <p className="text-sm text-forest">{notice}</p> : null}
       {error ? <p className="text-sm text-chilli">{error}</p> : null}

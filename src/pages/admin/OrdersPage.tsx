@@ -44,7 +44,10 @@ export function OrdersPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-4xl font-semibold">Orders</h1>
+      <div>
+        <p className="text-[11px] font-semibold tracking-[0.18em] text-chilli uppercase">Sales</p>
+        <h1 className="mt-1 font-display font-semibold">Orders</h1>
+      </div>
       <form onSubmit={onSearch} className="flex flex-wrap gap-3">
         <input
           value={query}

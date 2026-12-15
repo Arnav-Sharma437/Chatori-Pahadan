@@ -109,7 +109,8 @@ export function HomepagePage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-display text-4xl font-semibold">Homepage Sections</h1>
+        <p className="text-[11px] font-semibold tracking-[0.18em] text-chilli uppercase">Storefront</p>
+        <h1 className="mt-1 font-display font-semibold">Homepage Sections</h1>
         <p className="mt-2 max-w-2xl text-sm text-ink-muted">
           Show, hide, retitle, and reorder the homepage. Featured products and best sellers are chosen on each product. Featured categories are chosen on each category.
         </p>

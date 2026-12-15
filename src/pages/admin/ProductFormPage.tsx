@@ -125,7 +125,10 @@ export function ProductFormPage() {
 
   return (
     <form onSubmit={onSubmit} className="mx-auto max-w-3xl space-y-5">
-      <h1 className="font-display text-4xl font-semibold">{id ? "Edit product" : "Add product"}</h1>
+      <div>
+        <p className="text-[11px] font-semibold tracking-[0.18em] text-chilli uppercase">Catalog</p>
+        <h1 className="mt-1 font-display font-semibold">{id ? "Edit product" : "Add product"}</h1>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="text-sm font-medium">Name
           <input required value={name} onChange={(event) => {
