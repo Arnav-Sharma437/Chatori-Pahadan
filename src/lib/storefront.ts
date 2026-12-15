@@ -17,6 +17,7 @@ export interface PublicSettings {
   delivery_note: string | null;
   delivery_days: string | null;
   logo_url: string | null;
+  footer_logo_url: string | null;
   favicon_url: string | null;
 }
 
@@ -24,6 +25,7 @@ export interface StoreBanner {
   id: number;
   placement: "hero" | "campaign";
   heading: string | null;
+  subtitle: string | null;
   description: string | null;
   cta_text: string | null;
   cta_link: string | null;
@@ -35,8 +37,20 @@ export interface StoreBanner {
 export interface StoreSection {
   key: string;
   label: string;
+  title: string | null;
+  description: string | null;
   sort_order: number;
   is_visible: boolean;
+}
+
+export interface StoreBlock {
+  id: number;
+  title: string;
+  description: string | null;
+  image: string | null;
+  cta_text: string | null;
+  cta_link: string | null;
+  sort_order: number;
 }
 
 export interface StoreOffer {
@@ -57,6 +71,7 @@ export interface StorefrontContent {
   settings: PublicSettings;
   banners: StoreBanner[];
   sections: StoreSection[];
+  blocks: StoreBlock[];
   featured_categories: FeaturedCategory[];
   offer: StoreOffer | null;
 }
@@ -105,7 +120,7 @@ export async function placeStoreOrder(input: {
   state: string;
   postal_code: string;
   payment_method: "cod" | "prepaid";
-}): Promise<{ order_number: string; payment_status: string; total: number }> {
+}): Promise<{ order_number: string; payment_status: string; total: number; razorpay: { key: string; order_id: string; amount: number; currency: string } | null }> {
   async function send<T>(path: string, options: RequestInit): Promise<T> {
     const response = await fetch(`${catalogApi}${path}`, {
       ...options,
@@ -134,7 +149,7 @@ export async function placeStoreOrder(input: {
       body: JSON.stringify({ code: input.coupon }),
     });
   }
-  const order = await send<{ data: { order_number: string; payment_status: string; total: number } }>("/orders", {
+  const order = await send<{ data: { order_number: string; payment_status: string; total: number; razorpay: { key: string; order_id: string; amount: number; currency: string } | null } }>("/orders", {
     method: "POST",
     body: JSON.stringify({
       cart_token: cart.data.token,
@@ -149,4 +164,71 @@ export async function placeStoreOrder(input: {
     }),
   });
   return order.data;
+}
+
+export async function openRazorpayCheckout(input: {
+  key: string;
+  order_id: string;
+  amount: number;
+  currency: string;
+  order_number: string;
+}): Promise<string> {
+  await loadRazorpay();
+  const Razorpay = (window as Window & {
+    Razorpay?: new (options: Record<string, unknown>) => { open: () => void };
+  }).Razorpay;
+
+  if (!Razorpay) {
+    throw new Error("Razorpay checkout did not load. The order is still unpaid.");
+  }
+
+  return new Promise((resolve, reject) => {
+    const checkout = new Razorpay({
+      key: input.key,
+      amount: input.amount,
+      currency: input.currency,
+      order_id: input.order_id,
+      name: "HimSwad",
+      handler: async (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
+        try {
+          const result = await fetch(`${catalogApi}/payments/razorpay/verify`, {
+            method: "POST",
+            headers: { Accept: "application/json", "Content-Type": "application/json" },
+            body: JSON.stringify({
+              order_number: input.order_number,
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+            }),
+          });
+          const body = await result.json().catch(() => ({}));
+          if (!result.ok) {
+            reject(new Error(body.message || "Payment could not be verified."));
+            return;
+          }
+          resolve(body.data?.payment_status || "paid");
+        } catch (error) {
+          reject(error instanceof Error ? error : new Error("Payment could not be verified."));
+        }
+      },
+      modal: {
+        ondismiss: () => resolve("unpaid"),
+      },
+    });
+    checkout.open();
+  });
+}
+
+function loadRazorpay(): Promise<void> {
+  if (document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]')) {
+    return Promise.resolve();
+  }
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error("Razorpay checkout did not load. The order is still unpaid."));
+    document.body.appendChild(script);
+  });
 }

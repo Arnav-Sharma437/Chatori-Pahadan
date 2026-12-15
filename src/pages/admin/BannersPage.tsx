@@ -5,6 +5,7 @@ interface BannerRow {
   id: number;
   placement: "hero" | "campaign";
   heading: string | null;
+  subtitle: string | null;
   description: string | null;
   cta_text: string | null;
   cta_link: string | null;
@@ -17,6 +18,7 @@ interface BannerRow {
 const blank = {
   placement: "campaign" as "hero" | "campaign",
   heading: "",
+  subtitle: "",
   description: "",
   cta_text: "",
   cta_link: "",
@@ -58,6 +60,7 @@ export function BannersPage() {
     const payload = {
       placement: form.placement,
       heading: form.heading || null,
+      subtitle: form.subtitle || null,
       description: form.description || null,
       cta_text: form.cta_text || null,
       cta_link: form.cta_link || null,
@@ -81,6 +84,36 @@ export function BannersPage() {
     } finally {
       setPending(false);
     }
+  }
+
+  async function move(banner: BannerRow, direction: -1 | 1) {
+    const ordered = [...banners].sort((a, b) => a.sort_order - b.sort_order || a.id - b.id);
+    const index = ordered.findIndex((item) => item.id === banner.id);
+    const neighbor = ordered[index + direction];
+    if (!neighbor) return;
+    const currentOrder = banner.sort_order;
+    await saveOrder(banner, neighbor.sort_order);
+    await saveOrder(neighbor, currentOrder);
+    setNotice("Banner order saved.");
+    load();
+  }
+
+  async function saveOrder(banner: BannerRow, sortOrder: number) {
+    await adminFetch(`/admin/banners/${banner.id}`, {
+      method: "PUT",
+      body: JSON.stringify({
+        placement: banner.placement,
+        heading: banner.heading,
+        subtitle: banner.subtitle,
+        description: banner.description,
+        cta_text: banner.cta_text,
+        cta_link: banner.cta_link,
+        desktop_image: banner.desktop_image,
+        mobile_image: banner.mobile_image,
+        sort_order: sortOrder,
+        is_visible: banner.is_visible,
+      }),
+    });
   }
 
   async function remove(banner: BannerRow) {
@@ -111,11 +144,14 @@ export function BannersPage() {
                 </div>
               </div>
               <div>
-                <button type="button" className="font-semibold" onClick={() => {
+                <button type="button" className="font-semibold" onClick={() => move(banner, -1)}>Up</button>
+                <button type="button" className="ml-3 font-semibold" onClick={() => move(banner, 1)}>Down</button>
+                <button type="button" className="ml-3 font-semibold" onClick={() => {
                   setEditing(banner.id);
                   setForm({
                     placement: banner.placement,
                     heading: banner.heading ?? "",
+                    subtitle: banner.subtitle ?? "",
                     description: banner.description ?? "",
                     cta_text: banner.cta_text ?? "",
                     cta_link: banner.cta_link ?? "",
@@ -141,6 +177,9 @@ export function BannersPage() {
         </label>
         <label className="block text-sm font-medium">Heading
           <input value={form.heading} onChange={(event) => setForm({ ...form, heading: event.target.value })} className="mt-1 w-full rounded-xl border border-parchment px-3 py-2" />
+        </label>
+        <label className="block text-sm font-medium">Subtitle
+          <input value={form.subtitle} onChange={(event) => setForm({ ...form, subtitle: event.target.value })} className="mt-1 w-full rounded-xl border border-parchment px-3 py-2" />
         </label>
         <label className="block text-sm font-medium">Description
           <textarea value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} rows={3} className="mt-1 w-full rounded-xl border border-parchment px-3 py-2" />

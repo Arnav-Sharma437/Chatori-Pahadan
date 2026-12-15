@@ -38,7 +38,7 @@ export function Footer() {
           <div className="space-y-5 lg:col-span-5">
             <div className="inline-block rounded-2xl bg-ivory px-4 py-2.5 shadow-sm">
               <Image
-                src={settings?.logo_url || "/images/himswad-logo.svg"}
+                src={settings?.footer_logo_url || settings?.logo_url || "/images/himswad-logo.svg"}
                 alt={settings?.store_name || BRAND.name}
                 width={170}
                 height={58}

@@ -302,6 +302,11 @@ export function ProductDetailView({
                     (Inclusive of all taxes)
                   </span>
                 </div>
+                <p className="text-sm font-medium text-ink-muted">
+                  {product.stock_quantity && product.stock_quantity > 0
+                    ? `${product.stock_quantity} in stock`
+                    : "Out of stock"}
+                </p>
 
                 <p className="text-base leading-relaxed text-ink-muted">
                   {product.description}

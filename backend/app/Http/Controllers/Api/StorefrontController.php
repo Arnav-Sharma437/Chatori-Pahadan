@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Coupon;
+use App\Models\HomepageBlock;
 use App\Models\HomepageSection;
 use App\Models\StoreSetting;
 use Illuminate\Http\Request;
@@ -27,6 +28,7 @@ class StorefrontController extends Controller
                     'id' => $banner->id,
                     'placement' => $banner->placement,
                     'heading' => $banner->heading,
+                    'subtitle' => $banner->subtitle,
                     'description' => $banner->description,
                     'cta_text' => $banner->cta_text,
                     'cta_link' => $banner->cta_link,
@@ -37,7 +39,11 @@ class StorefrontController extends Controller
                 ->values(),
             'sections' => HomepageSection::query()
                 ->orderBy('sort_order')
-                ->get(['key', 'label', 'sort_order', 'is_visible']),
+                ->get(['key', 'label', 'title', 'description', 'sort_order', 'is_visible']),
+            'blocks' => HomepageBlock::query()
+                ->where('is_visible', true)
+                ->orderBy('sort_order')
+                ->get(['id', 'title', 'description', 'image', 'cta_text', 'cta_link', 'sort_order']),
             'featured_categories' => Category::query()
                 ->where('is_active', true)
                 ->where('is_featured', true)

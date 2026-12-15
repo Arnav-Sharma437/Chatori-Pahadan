@@ -42,7 +42,9 @@ export interface ShopProduct {
   shelf_life: string;
   reviews: ProductReview[];
   is_featured: boolean;
+  is_bestseller?: boolean;
   in_stock: boolean;
+  stock_quantity?: number;
   featured_rank: number;
 }
 

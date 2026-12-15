@@ -18,6 +18,8 @@ class HomepageSectionController extends Controller
     public function update(Request $request, HomepageSection $homepageSection): array
     {
         $data = $request->validate([
+            'title' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'description' => ['sometimes', 'nullable', 'string'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
             'is_visible' => ['sometimes', 'boolean'],
         ]);

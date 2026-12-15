@@ -1,28 +1,16 @@
 import Image from "@/components/ui/AppImage";
 import Link from "@/components/ui/AppLink";
-import { CategoriesSection } from "@/components/sections/home/CategoriesSection";
-import { HomeCampaignBanners } from "@/components/sections/home/HomeCampaignBanners";
-import { MountainStorySection } from "@/components/sections/home/MountainStorySection";
-import { PahadiFavouritesSection } from "@/components/sections/home/PahadiFavouritesSection";
-import { PopMarquee } from "@/components/ui/PopArt";
 import { PublishedBanners } from "@/components/store/PublishedBanners";
-import { usePlacementBanners, useSectionVisible } from "@/components/store/StorefrontProvider";
+import { usePlacementBanners } from "@/components/store/StorefrontProvider";
 
 /**
- * Hero banner, benefits marquee, mountain story, favourites, and campaign banners.
+ * Homepage hero. Published banners replace the still image.
  */
 export function HeroToProductShowcase() {
-  const hero = useSectionVisible("hero");
-  const marquee = useSectionVisible("marquee");
-  const categories = useSectionVisible("categories");
-  const story = useSectionVisible("story");
-  const favourites = useSectionVisible("favourites");
-  const campaign = useSectionVisible("campaign");
   const heroBanners = usePlacementBanners("hero");
 
   return (
     <div className="relative overflow-x-clip">
-      {hero ? (
       <section className="relative w-full bg-ivory">
         {heroBanners && heroBanners.length > 0 ? (
           <PublishedBanners banners={heroBanners} variant="hero" />
@@ -45,13 +33,6 @@ export function HeroToProductShowcase() {
         </Link>
         )}
       </section>
-      ) : null}
-
-      {marquee ? <PopMarquee /> : null}
-      {categories ? <CategoriesSection /> : null}
-      {story ? <MountainStorySection /> : null}
-      {favourites ? <PahadiFavouritesSection /> : null}
-      {campaign ? <HomeCampaignBanners /> : null}
     </div>
   );
 }

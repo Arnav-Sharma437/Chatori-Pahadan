@@ -25,6 +25,8 @@ class OrderResource extends JsonResource
             ],
             'payment_method' => $this->payment_method,
             'payment_status' => $this->payment_status,
+            'payment_reference' => $this->payment_reference,
+            'razorpay' => $this->resource->getAttribute('checkout_razorpay'),
             'tracking_number' => $this->tracking_number,
             'courier' => $this->courier,
             'coupon_code' => $this->coupon_code,

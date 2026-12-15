@@ -68,6 +68,7 @@ export function PublishedBanners({
       {current.heading || current.description || current.cta_text ? (
         <div className={cn("space-y-2 bg-ivory/95 p-5 text-ink", variant === "hero" && "absolute inset-x-0 bottom-0")}>
           {current.heading ? <p className="font-display text-3xl font-semibold">{current.heading}</p> : null}
+          {current.subtitle ? <p className="text-sm font-medium text-ink">{current.subtitle}</p> : null}
           {current.description ? <p className="max-w-xl text-sm text-ink-muted">{current.description}</p> : null}
           {current.cta_text ? <p className="text-xs font-semibold tracking-[0.16em] text-chilli uppercase">{current.cta_text}</p> : null}
         </div>

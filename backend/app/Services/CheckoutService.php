@@ -113,6 +113,16 @@ class CheckoutService
             $cart->items()->delete();
             $cart->update(['coupon_code' => null]);
 
+            if ($method === 'prepaid') {
+                if (strtolower((string) $settings->payment_provider) !== 'razorpay') {
+                    abort(422, 'Online payment is not configured.');
+                }
+
+                $payload = app(RazorpayGateway::class)->createOrder($order, $settings);
+                $order->update(['payment_reference' => $payload['order_id']]);
+                $order->setAttribute('checkout_razorpay', $payload);
+            }
+
             return $order->load(['items', 'events']);
         });
     }

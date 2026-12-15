@@ -8,16 +8,18 @@ const links = [
   ["Categories", "/admin/categories"],
   ["Orders", "/admin/orders"],
   ["Customers", "/admin/customers"],
-  ["Coupons", "/admin/coupons"],
+  ["Discounts & Coupons", "/admin/coupons"],
   ["Banners", "/admin/banners"],
-  ["Homepage", "/admin/homepage"],
-  ["Settings", "/admin/settings"],
+  ["Homepage Sections", "/admin/homepage"],
+  ["Store Branding", "/admin/branding"],
+  ["Store Settings", "/admin/settings"],
 ] as const;
 
 export function AdminShell() {
   const navigate = useNavigate();
   const [ready, setReady] = useState(false);
   const [name, setName] = useState("Admin");
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     if (!adminToken()) {
@@ -48,31 +50,39 @@ export function AdminShell() {
 
   return (
     <div className="min-h-screen bg-ivory text-ink">
-      <div className="mx-auto grid min-h-screen max-w-7xl md:grid-cols-[220px_1fr]">
-        <aside className="border-b border-parchment bg-white p-5 md:border-r md:border-b-0">
-          <p className="text-xs font-semibold tracking-[0.18em] text-chilli uppercase">HimSwad</p>
-          <p className="mt-1 font-display text-2xl font-semibold">Admin</p>
-          <p className="mt-1 text-sm text-ink-muted">{name}</p>
-          <nav className="mt-6 flex flex-wrap gap-2 md:flex-col">
+      <div className="mx-auto grid min-h-screen max-w-7xl lg:grid-cols-[260px_1fr]">
+        <aside className="border-b border-parchment bg-white lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-r lg:border-b-0">
+          <div className="flex items-center justify-between gap-3 p-5">
+            <div>
+              <p className="text-xs font-semibold tracking-[0.18em] text-chilli uppercase">HimSwad</p>
+              <p className="mt-1 font-display text-2xl font-semibold">Store admin</p>
+              <p className="mt-1 text-sm text-ink-muted">{name}</p>
+            </div>
+            <button type="button" className="rounded-full border border-parchment px-3 py-2 text-sm font-semibold lg:hidden" onClick={() => setOpen((current) => !current)}>
+              {open ? "Close" : "Menu"}
+            </button>
+          </div>
+          <nav className={`${open ? "block" : "hidden"} space-y-1 px-3 pb-6 lg:block`}>
             {links.map(([label, href]) => (
               <NavLink
                 key={href}
                 to={href}
                 end={href === "/admin"}
+                onClick={() => setOpen(false)}
                 className={({ isActive }) =>
-                  `rounded-full px-3 py-2 text-sm font-medium ${isActive ? "bg-ink text-ivory" : "text-ink hover:bg-cream"}`
+                  `block rounded-xl px-3 py-2.5 text-sm font-medium ${isActive ? "bg-ink text-ivory" : "text-ink hover:bg-cream"}`
                 }
               >
                 {label}
               </NavLink>
             ))}
+            <button type="button" onClick={logout} className="block w-full rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-chilli hover:bg-cream">
+              Logout
+            </button>
+            <a href="/dev/himswad/" className="block rounded-xl px-3 py-2.5 text-sm font-medium text-ink hover:bg-cream">
+              View Store
+            </a>
           </nav>
-          <button type="button" onClick={logout} className="mt-6 text-sm font-semibold text-chilli">
-            Log out
-          </button>
-          <a href="/dev/himswad/" className="mt-3 block text-sm text-ink-muted">
-            View store
-          </a>
         </aside>
         <main className="p-5 sm:p-8">
           <Outlet />

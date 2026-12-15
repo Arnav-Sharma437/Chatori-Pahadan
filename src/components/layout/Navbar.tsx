@@ -198,7 +198,7 @@ export function Navbar() {
                         >
                           <div>
                             <p className="text-sm font-semibold text-ink">
-                              {offer ? `Code: ${offer.code}` : "Code: PAHADI10 + Free Shipping"}
+                              {offer ? `Code: ${offer.code}` : "No active coupon"}
                             </p>
                             <p className="text-xs text-ink-muted">
                               Free pan-India delivery above ₹999

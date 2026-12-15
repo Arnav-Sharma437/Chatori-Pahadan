@@ -712,6 +712,7 @@ jobs:
               echo "Route cache skipped because the routes could not be serialized."
             fi
             "$PHP" artisan view:cache --no-interaction
+            "$PHP" artisan himswad:catalog-proof --no-interaction
             "$PHP" artisan migrate:status --no-interaction
             echo "HimSwad production setup finished."
             echo "Storefront: /dev/himswad/"

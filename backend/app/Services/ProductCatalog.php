@@ -103,4 +103,39 @@ class ProductCatalog
             return $product->load(['category', 'variants', 'images', 'reviews']);
         });
     }
+
+    public function duplicate(Product $product): Product
+    {
+        return DB::transaction(function () use ($product) {
+            $product->load(['variants', 'images']);
+            $copy = $product->replicate();
+            $copy->name = $product->name.' copy';
+            $copy->slug = $this->uniqueValue('slug', $product->slug.'-copy');
+            $copy->sku = $this->uniqueValue('sku', ($product->sku ?: 'SKU-'.$product->id).'-COPY');
+            $copy->save();
+
+            foreach ($product->variants as $variant) {
+                $copy->variants()->create($variant->only(['weight', 'price', 'compare_at_price', 'is_default']));
+            }
+
+            foreach ($product->images as $image) {
+                $copy->images()->create($image->only(['url', 'sort_order']));
+            }
+
+            return $copy->load(['category', 'variants', 'images', 'reviews']);
+        });
+    }
+
+    private function uniqueValue(string $column, string $base): string
+    {
+        $value = $base;
+        $suffix = 2;
+
+        while (Product::query()->where($column, $value)->exists()) {
+            $value = $base.'-'.$suffix;
+            $suffix++;
+        }
+
+        return $value;
+    }
 }

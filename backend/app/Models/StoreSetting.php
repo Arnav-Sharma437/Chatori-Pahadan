@@ -58,6 +58,7 @@ class StoreSetting extends Model
             'delivery_note' => $this->delivery_note,
             'delivery_days' => $this->delivery_days,
             'logo_url' => $this->logo_url,
+            'footer_logo_url' => $this->footer_logo_url,
             'favicon_url' => $this->favicon_url,
         ];
     }

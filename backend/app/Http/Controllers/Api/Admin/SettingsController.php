@@ -46,8 +46,13 @@ class SettingsController extends Controller
             'delivery_note' => ['nullable', 'string', 'max:255'],
             'delivery_days' => ['nullable', 'string', 'max:80'],
             'logo_url' => ['nullable', 'string', 'max:2048'],
+            'footer_logo_url' => ['nullable', 'string', 'max:2048'],
             'favicon_url' => ['nullable', 'string', 'max:2048'],
         ]);
+
+        if ($data['prepaid_enabled'] && strtolower((string) $data['payment_provider']) !== 'razorpay') {
+            abort(422, 'Prepaid checkout verifies Razorpay payments. Set the provider to razorpay.');
+        }
 
         if ($data['prepaid_enabled'] && blank($data['payment_provider'])) {
             abort(422, 'Choose a payment provider before enabling prepaid checkout.');
@@ -55,6 +60,10 @@ class SettingsController extends Controller
 
         if ($data['prepaid_enabled'] && blank($data['payment_key'])) {
             abort(422, 'Add the payment publishable key before enabling prepaid checkout.');
+        }
+
+        if ($data['prepaid_enabled'] && blank($data['payment_secret'] ?? null) && blank($settings->payment_secret)) {
+            abort(422, 'Add the Razorpay key secret before enabling prepaid checkout.');
         }
 
         if (! $data['cod_enabled'] && ! $data['prepaid_enabled']) {

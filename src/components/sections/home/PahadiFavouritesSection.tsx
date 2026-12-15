@@ -1,59 +1,68 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { Container } from "@/components/ui/Container";
-import { PRODUCTS_DATA } from "@/data/products";
+import type { ShopProduct } from "@/data/shopCatalog";
+import { fetchStoreProducts } from "@/lib/storeApi";
 import { cn } from "@/lib/cn";
+import type { Product } from "@/types/product";
 
 const TABS = [
-  {
-    id: "new-arrivals",
-    label: "New Arrivals",
-    productIds: [
-      "hs-mango-handpicked",
-      "hs-mango-classic-reserve",
-      "hs-blood-orange-reserve",
-      "hs-mango-red",
-    ],
-  },
-  {
-    id: "best-sellers",
-    label: "Best Sellers",
-    productIds: ["hs-mango-pickle", "hs-blood-orange", "hs-mango-red"],
-  },
-  {
-    id: "pickles",
-    label: "Pickles",
-    productIds: [
-      "hs-mango-pickle",
-      "hs-mango-red",
-      "hs-mango-classic-reserve",
-      "hs-mango-handpicked",
-    ],
-  },
-  {
-    id: "preserves",
-    label: "Preserves",
-    productIds: ["hs-blood-orange", "hs-blood-orange-reserve"],
-  },
+  { id: "new-arrivals", label: "New Arrivals" },
+  { id: "best-sellers", label: "Best Sellers" },
+  { id: "featured", label: "Featured" },
 ] as const;
 
 type FavouriteTabId = (typeof TABS)[number]["id"];
 
-const PRODUCTS_BY_ID = new Map(PRODUCTS_DATA.map((product) => [product.id, product]));
+function toCard(product: ShopProduct): Product {
+  return {
+    id: product.id,
+    slug: product.slug,
+    name: product.name,
+    tagline: product.tagline,
+    category: product.category,
+    categorySlug: product.category_slug,
+    origin: product.origin,
+    heatLevel: product.heat_level,
+    image: product.image_url,
+    badge: product.badge,
+    description: product.description,
+    tastingNotes: product.tasting_notes,
+    variants: product.variants,
+    isBestseller: product.is_bestseller,
+  };
+}
 
 /**
  * Tabbed favourites grid placed under the mountain story, reusing ProductCard.
  */
 export function PahadiFavouritesSection() {
   const [activeTab, setActiveTab] = useState<FavouriteTabId>("new-arrivals");
+  const [groups, setGroups] = useState<Record<FavouriteTabId, Product[]>>({
+    "new-arrivals": [],
+    "best-sellers": [],
+    featured: [],
+  });
   const currentTab = TABS.find((tab) => tab.id === activeTab) ?? TABS[0];
-  const products = currentTab.productIds
-    .map((id) => PRODUCTS_BY_ID.get(id))
-    .filter((product) => product !== undefined);
+  const products = groups[currentTab.id];
+
+  useEffect(() => {
+    Promise.all([
+      fetchStoreProducts("sort=newest"),
+      fetchStoreProducts("bestseller=1"),
+      fetchStoreProducts("featured=1"),
+    ]).then(([newest, bestsellers, featured]) => {
+      setGroups({
+        "new-arrivals": newest.ok ? newest.items.slice(0, 4).map(toCard) : [],
+        "best-sellers": bestsellers.ok ? bestsellers.items.slice(0, 4).map(toCard) : [],
+        featured: featured.ok ? featured.items.slice(0, 4).map(toCard) : [],
+      });
+    });
+  }, []);
 
   return (
     <section className="bg-ivory pt-16 pb-8 sm:pt-24 sm:pb-10">
@@ -115,6 +124,9 @@ export function PahadiFavouritesSection() {
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-wrap justify-center gap-6"
           >
+            {products.length === 0 ? (
+              <p className="text-sm text-ink-muted">No products in this group yet.</p>
+            ) : null}
             {products.map((product, index) => (
               <div key={product.id} className="w-[19.5rem] max-w-full shrink-0">
                 <ProductCard product={product} colorIndex={index} />

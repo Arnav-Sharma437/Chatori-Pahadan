@@ -20,6 +20,7 @@ interface SettingsForm {
   delivery_note: string;
   delivery_days: string;
   logo_url: string;
+  footer_logo_url: string;
   favicon_url: string;
 }
 
@@ -42,6 +43,7 @@ const empty: SettingsForm = {
   delivery_note: "",
   delivery_days: "",
   logo_url: "",
+  footer_logo_url: "",
   favicon_url: "",
 };
 
@@ -72,6 +74,7 @@ export function SettingsPage() {
           delivery_note: body.data.delivery_note ?? "",
           delivery_days: body.data.delivery_days ?? "",
           logo_url: body.data.logo_url ?? "",
+          footer_logo_url: body.data.footer_logo_url ?? "",
           favicon_url: body.data.favicon_url ?? "",
           shipping_charge: String(body.data.shipping_charge),
           free_shipping_threshold: String(body.data.free_shipping_threshold),
@@ -81,14 +84,6 @@ export function SettingsPage() {
       .catch((caught) => setError(caught instanceof Error ? caught.message : "Could not load settings."))
       .finally(() => setLoading(false));
   }, []);
-
-  async function upload(file: File, field: "logo_url" | "favicon_url") {
-    const data = new FormData();
-    data.set("image", file);
-    data.set("folder", "branding");
-    const result = await adminFetch<{ url: string }>("/admin/uploads", { method: "POST", body: data });
-    setForm((current) => ({ ...current, [field]: result.url }));
-  }
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -113,6 +108,7 @@ export function SettingsPage() {
           delivery_note: form.delivery_note || null,
           delivery_days: form.delivery_days || null,
           logo_url: form.logo_url || null,
+          footer_logo_url: form.footer_logo_url || null,
           favicon_url: form.favicon_url || null,
         }),
       });
@@ -131,26 +127,10 @@ export function SettingsPage() {
 
   return (
     <form onSubmit={onSubmit} className="mx-auto max-w-3xl space-y-8">
-      <h1 className="font-display text-4xl font-semibold">Store settings</h1>
+      <h1 className="font-display text-4xl font-semibold">Store Settings</h1>
+      <p className="text-sm text-ink-muted">Logos and the favicon are saved in Store Branding. This page keeps the store, shipping, tax, and payment settings.</p>
       {notice ? <p className="text-sm text-forest">{notice}</p> : null}
       {error ? <p className="text-sm text-chilli">{error}</p> : null}
-      <section className="space-y-3 rounded-2xl border border-parchment bg-white p-5">
-        <h2 className="font-display text-2xl font-semibold">Branding</h2>
-        <label className="block text-sm font-medium">Logo
-          <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file) upload(file, "logo_url").catch((caught) => setError(caught instanceof Error ? caught.message : "Upload failed."));
-          }} />
-        </label>
-        {form.logo_url ? <img src={form.logo_url} alt="Logo preview" className="h-16 w-auto rounded-xl bg-ivory p-2" /> : <p className="text-sm text-ink-muted">The current HimSwad logo stays until you upload a new one.</p>}
-        <label className="block text-sm font-medium">Favicon
-          <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/x-icon,.ico" onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file) upload(file, "favicon_url").catch((caught) => setError(caught instanceof Error ? caught.message : "Upload failed."));
-          }} />
-        </label>
-        {form.favicon_url ? <img src={form.favicon_url} alt="Favicon preview" className="h-8 w-8" /> : null}
-      </section>
       <section className="grid gap-3 rounded-2xl border border-parchment bg-white p-5 sm:grid-cols-2">
         <h2 className="font-display text-2xl font-semibold sm:col-span-2">Store</h2>
         <label className="text-sm font-medium">Name
@@ -213,7 +193,7 @@ export function SettingsPage() {
         <label className="text-sm font-medium">Webhook secret
           <input type="password" value={form.payment_webhook_secret} placeholder={webhookSet ? "Saved. Leave blank to keep it." : "Not saved"} onChange={(event) => setForm({ ...form, payment_webhook_secret: event.target.value })} className="mt-1 w-full rounded-xl border border-parchment px-3 py-2" autoComplete="new-password" />
         </label>
-        <p className="text-sm text-ink-muted sm:col-span-2">Prepaid orders stay unpaid until a gateway confirms the payment. Saving these keys does not mark any order as paid.</p>
+        <p className="text-sm text-ink-muted sm:col-span-2">Prepaid checkout opens Razorpay and stays unpaid until Razorpay captures the payment and the signature matches. Saving these keys does not mark an order as paid. Set the provider to razorpay and add both the publishable key and the key secret before enabling it.</p>
       </section>
       <button type="submit" disabled={pending} className="rounded-full bg-ink px-5 py-3 text-sm font-semibold text-ivory disabled:opacity-60">
         {pending ? "Saving…" : "Save settings"}

@@ -17,11 +17,45 @@ class ProductController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $products = Product::query()
-            ->with(['category', 'variants', 'images'])
-            ->filtered($request)
-            ->paginate($request->integer('per_page', 20));
+            ->with(['category', 'variants', 'images']);
 
-        return ProductResource::collection($products);
+        $search = $request->string('q')->trim()->toString();
+        if ($search !== '') {
+            $products->where(function ($query) use ($search) {
+                $query->where('name', 'like', "%{$search}%")
+                    ->orWhere('sku', 'like', "%{$search}%")
+                    ->orWhere('slug', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('status')) {
+            $products->where('status', $request->string('status')->toString());
+        }
+
+        if ($request->filled('category')) {
+            $category = $request->string('category')->toString();
+            $products->whereHas('category', fn ($query) => $query->where('slug', $category));
+        }
+
+        if ($request->boolean('featured')) {
+            $products->where('is_featured', true);
+        }
+
+        $products = match ($request->string('sort')->toString()) {
+            'name' => $products->orderBy('name'),
+            'stock' => $products->orderBy('stock_quantity'),
+            'oldest' => $products->orderBy('id'),
+            default => $products->latest(),
+        };
+
+        return ProductResource::collection(
+            $products->paginate($request->integer('per_page', 12))->withQueryString()
+        );
+    }
+
+    public function duplicate(Product $product): ProductResource
+    {
+        return new ProductResource($this->catalog->duplicate($product));
     }
 
     public function store(Request $request): ProductResource

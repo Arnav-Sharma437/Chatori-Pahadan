@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable([
     'placement',
     'heading',
+    'subtitle',
     'description',
     'cta_text',
     'cta_link',

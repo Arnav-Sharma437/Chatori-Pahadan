@@ -4,6 +4,7 @@ import {
   type FeaturedCategory,
   type PublicSettings,
   type StoreBanner,
+  type StoreBlock,
   type StoreOffer,
   type StoreSection,
 } from "@/lib/storefront";
@@ -13,6 +14,7 @@ interface StorefrontValue {
   settings: PublicSettings | null;
   banners: StoreBanner[];
   sections: StoreSection[];
+  blocks: StoreBlock[];
   featuredCategories: FeaturedCategory[];
   offer: StoreOffer | null;
 }
@@ -22,6 +24,7 @@ const StorefrontContext = createContext<StorefrontValue>({
   settings: null,
   banners: [],
   sections: [],
+  blocks: [],
   featuredCategories: [],
   offer: null,
 });
@@ -32,6 +35,7 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
     settings: null,
     banners: [],
     sections: [],
+    blocks: [],
     featuredCategories: [],
     offer: null,
   });
@@ -47,6 +51,7 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
         settings: content.settings,
         banners: content.banners,
         sections: content.sections,
+        blocks: content.blocks ?? [],
         featuredCategories: content.featured_categories,
         offer: content.offer,
       });

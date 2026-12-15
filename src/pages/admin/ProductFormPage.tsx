@@ -29,6 +29,7 @@ export function ProductFormPage() {
   const [category, setCategory] = useState("");
   const [status, setStatus] = useState("active");
   const [featured, setFeatured] = useState(false);
+  const [bestseller, setBestseller] = useState(false);
   const [images, setImages] = useState<string[]>([]);
   const [variants, setVariants] = useState<VariantInput[]>([emptyVariant()]);
   const [error, setError] = useState("");
@@ -51,6 +52,7 @@ export function ProductFormPage() {
       stock_quantity: number;
       status: string;
       is_featured: boolean;
+      is_bestseller: boolean;
       category: { slug: string } | null;
       gallery_images: string[];
       variants: Array<{ weight: string; price: number; compare_at_price: number | null }>;
@@ -63,6 +65,7 @@ export function ProductFormPage() {
       setStock(String(product.stock_quantity));
       setStatus(product.status);
       setFeatured(product.is_featured);
+      setBestseller(product.is_bestseller);
       setCategory(product.category?.slug ?? "");
       setImages(product.gallery_images ?? []);
       setVariants(product.variants.map((variant) => ({
@@ -96,6 +99,7 @@ export function ProductFormPage() {
         stock_quantity: Number(stock),
         status,
         is_featured: featured,
+        is_bestseller: bestseller,
         variants: variants.map((variant) => {
           const regular = Number(variant.regular);
           const sale = variant.sale === "" ? null : Number(variant.sale);
@@ -150,10 +154,16 @@ export function ProductFormPage() {
           </select>
         </label>
       </div>
-      <label className="flex items-center gap-2 text-sm font-medium">
-        <input type="checkbox" checked={featured} onChange={(event) => setFeatured(event.target.checked)} />
-        Featured product
-      </label>
+      <div className="flex flex-wrap gap-6">
+        <label className="flex items-center gap-2 text-sm font-medium">
+          <input type="checkbox" checked={featured} onChange={(event) => setFeatured(event.target.checked)} />
+          Featured product
+        </label>
+        <label className="flex items-center gap-2 text-sm font-medium">
+          <input type="checkbox" checked={bestseller} onChange={(event) => setBestseller(event.target.checked)} />
+          Best seller
+        </label>
+      </div>
       <label className="block text-sm font-medium">Description
         <textarea required value={description} onChange={(event) => setDescription(event.target.value)} rows={5} className="mt-1 w-full rounded-xl border border-parchment px-3 py-2" />
       </label>
@@ -170,9 +180,11 @@ export function ProductFormPage() {
       </fieldset>
       <fieldset className="space-y-3 rounded-2xl border border-parchment bg-white p-4">
         <legend className="px-2 text-sm font-semibold">Images</legend>
-        <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => {
-          const file = event.target.files?.[0];
-          if (file) upload(file).catch((caught) => setError(caught instanceof Error ? caught.message : "Upload failed."));
+        <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple onChange={(event) => {
+          const files = Array.from(event.target.files ?? []);
+          files.forEach((file) => {
+            upload(file).catch((caught) => setError(caught instanceof Error ? caught.message : "Upload failed."));
+          });
         }} />
         <div className="flex flex-wrap gap-3">
           {images.map((url) => (
@@ -184,9 +196,23 @@ export function ProductFormPage() {
         </div>
       </fieldset>
       {error ? <p className="text-sm text-chilli">{error}</p> : null}
-      <button type="submit" disabled={pending || images.length === 0} className="rounded-full bg-ink px-5 py-3 text-sm font-semibold text-ivory disabled:opacity-60">
-        {pending ? "Saving…" : "Save product"}
-      </button>
+      <div className="flex flex-wrap gap-3">
+        <button type="submit" disabled={pending || images.length === 0} className="rounded-full bg-ink px-5 py-3 text-sm font-semibold text-ivory disabled:opacity-60">
+          {pending ? "Saving…" : "Save product"}
+        </button>
+        {id ? (
+          <button
+            type="button"
+            className="rounded-full border border-parchment px-5 py-3 text-sm font-semibold"
+            onClick={async () => {
+              const body = await adminFetch<{ data: { id: number } }>(`/admin/products/${id}/duplicate`, { method: "POST" });
+              navigate(`/admin/products/${body.data.id}`);
+            }}
+          >
+            Duplicate product
+          </button>
+        ) : null}
+      </div>
     </form>
   );
 }

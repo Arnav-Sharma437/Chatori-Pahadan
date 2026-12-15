@@ -17,7 +17,9 @@ interface ApiProduct {
   ingredients: string[];
   highlights: string[];
   is_featured: boolean;
+  is_bestseller: boolean;
   in_stock: boolean;
+  stock_quantity: number;
   featured_rank: number;
   price: number | null;
   compare_at_price: number | null;
@@ -69,9 +71,16 @@ function mapProduct(product: ApiProduct): ShopProduct {
     shelf_life: product.shelf_life ?? "",
     reviews: [],
     is_featured: product.is_featured,
+    is_bestseller: product.is_bestseller,
     in_stock: product.in_stock,
+    stock_quantity: product.stock_quantity,
     featured_rank: product.featured_rank,
   };
+}
+
+export interface CatalogResult<T> {
+  ok: boolean;
+  items: T[];
 }
 
 async function readJson<T>(path: string): Promise<T | null> {
@@ -86,11 +95,11 @@ async function readJson<T>(path: string): Promise<T | null> {
   }
 }
 
-export async function fetchStoreProducts(query = ""): Promise<ShopProduct[] | null> {
+export async function fetchStoreProducts(query = ""): Promise<CatalogResult<ShopProduct>> {
   const extra = query.replace(/^\?/, "");
   const body = await readJson<{ data: ApiProduct[] }>(`/products?per_page=100${extra ? `&${extra}` : ""}`);
-  if (!body?.data?.length) return null;
-  return body.data.map(mapProduct);
+  if (!body) return { ok: false, items: [] };
+  return { ok: true, items: (body.data ?? []).map(mapProduct) };
 }
 
 export async function fetchStoreProduct(slug: string): Promise<ShopProduct | null> {
@@ -99,8 +108,8 @@ export async function fetchStoreProduct(slug: string): Promise<ShopProduct | nul
   return mapProduct(body.data);
 }
 
-export async function fetchStoreCategories(): Promise<StoreCategory[] | null> {
+export async function fetchStoreCategories(): Promise<CatalogResult<StoreCategory>> {
   const body = await readJson<{ data: StoreCategory[] }>("/categories");
-  if (!body?.data?.length) return null;
-  return body.data;
+  if (!body) return { ok: false, items: [] };
+  return { ok: true, items: body.data ?? [] };
 }

@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'shipping_postal_code',
     'payment_method',
     'payment_status',
+    'payment_reference',
     'tracking_number',
     'courier',
     'coupon_code',

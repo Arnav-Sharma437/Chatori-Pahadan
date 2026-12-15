@@ -17,6 +17,7 @@ import { OrderDetailPage } from "@/pages/admin/OrderDetailPage";
 import { OrdersPage } from "@/pages/admin/OrdersPage";
 import { ProductFormPage } from "@/pages/admin/ProductFormPage";
 import { BannersPage } from "@/pages/admin/BannersPage";
+import { BrandingPage } from "@/pages/admin/BrandingPage";
 import { CouponsPage } from "@/pages/admin/CouponsPage";
 import { HomepagePage } from "@/pages/admin/HomepagePage";
 import { ProductsPage } from "@/pages/admin/ProductsPage";
@@ -56,6 +57,7 @@ export const router = createBrowserRouter(
         { path: "coupons", element: <CouponsPage /> },
         { path: "banners", element: <BannersPage /> },
         { path: "homepage", element: <HomepagePage /> },
+        { path: "branding", element: <BrandingPage /> },
         { path: "settings", element: <SettingsPage /> },
       ],
     },

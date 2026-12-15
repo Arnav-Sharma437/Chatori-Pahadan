@@ -42,6 +42,7 @@ class BannerController extends Controller
         return $request->validate([
             'placement' => ['required', Rule::in(Banner::PLACEMENTS)],
             'heading' => ['nullable', 'string', 'max:255'],
+            'subtitle' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'cta_text' => ['nullable', 'string', 'max:80'],
             'cta_link' => ['nullable', 'string', 'max:255'],

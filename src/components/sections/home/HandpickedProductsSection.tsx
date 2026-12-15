@@ -5,7 +5,8 @@ import Image from "@/components/ui/AppImage";
 import Link from "@/components/ui/AppLink";
 import { useEffect, useRef, useState } from "react";
 import { Container } from "@/components/ui/Container";
-import { SHOP_PRODUCTS, type ShopProduct } from "@/data/shopCatalog";
+import type { ShopProduct } from "@/data/shopCatalog";
+import { useStorefront } from "@/components/store/StorefrontProvider";
 import { fetchStoreProducts } from "@/lib/storeApi";
 import { cn } from "@/lib/cn";
 import { formatINR } from "@/utils/format";
@@ -30,18 +31,14 @@ function ratingFor(reviews: { rating: number }[]) {
  * Horizontal handpicked slider placed directly under the campaign banners.
  */
 export function HandpickedProductsSection() {
+  const { sections } = useStorefront();
+  const section = sections.find((item) => item.key === "handpicked");
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const [products, setProducts] = useState<ShopProduct[]>(SHOP_PRODUCTS);
+  const [products, setProducts] = useState<ShopProduct[]>([]);
 
   useEffect(() => {
     fetchStoreProducts("featured=1").then((featured) => {
-      if (featured?.length) {
-        setProducts(featured);
-        return;
-      }
-      fetchStoreProducts().then((live) => {
-        if (live) setProducts(live);
-      });
+      if (featured.ok) setProducts(featured.items);
     });
   }, []);
   const [page, setPage] = useState(0);
@@ -97,6 +94,8 @@ export function HandpickedProductsSection() {
     });
   }
 
+  if (products.length === 0) return null;
+
   return (
     <section className="bg-ivory pt-8 pb-16 sm:pt-12 sm:pb-20">
       <Container className="space-y-8">
@@ -122,7 +121,7 @@ export function HandpickedProductsSection() {
         <div className="flex items-end justify-between gap-4">
           <div className="space-y-1">
             <h2 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-[2.5rem]">
-              Handpicked Products
+              {section?.title || "Handpicked Products"}
             </h2>
             <p className="text-sm text-ink-muted sm:text-base">
               Special Product For You

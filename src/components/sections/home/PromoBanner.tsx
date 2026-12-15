@@ -12,10 +12,11 @@ import { useStorefront } from "@/components/store/StorefrontProvider";
 export function PromoBanner() {
   const [copied, setCopied] = useState(false);
   const { offer } = useStorefront();
-  const code = offer?.code ?? "PAHADI10";
-  const label = offer ? (offer.type === "percent" ? `${offer.value}% Off` : `₹${offer.value} Off`) : "10% Off";
+  const code = offer?.code ?? "";
+  const label = offer ? (offer.type === "percent" ? `${offer.value}% Off` : `₹${offer.value} Off`) : "Offers";
 
   async function handleCopyCode() {
+    if (!code) return;
     try {
       await navigator.clipboard.writeText(code);
       setCopied(true);
@@ -71,7 +72,7 @@ export function PromoBanner() {
                   ) : (
                     <>
                       <Copy className="h-4 w-4" aria-hidden="true" />
-                      Code: {code}
+                      {code ? `Code: ${code}` : "No active coupon"}
                     </>
                   )}
                 </button>

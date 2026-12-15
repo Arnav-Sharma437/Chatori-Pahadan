@@ -11,8 +11,6 @@ import { ShopProductCard } from "@/components/shop/ShopProductCard";
 import { Container } from "@/components/ui/Container";
 import { PopMarquee } from "@/components/ui/PopArt";
 import {
-  SHOP_CATEGORIES,
-  SHOP_PRODUCTS,
   type ShopProduct,
   type ShopSortOption,
 } from "@/data/shopCatalog";
@@ -26,8 +24,9 @@ export function ShopCatalogView() {
   const categoryParam = searchParams.get("category");
   const queryParam = (searchParams.get("q") ?? "").trim().toLowerCase();
 
-  const [catalog, setCatalog] = useState<ShopProduct[]>(SHOP_PRODUCTS);
-  const [categories, setCategories] = useState<string[]>([...SHOP_CATEGORIES]);
+  const [catalog, setCatalog] = useState<ShopProduct[]>([]);
+  const [categories, setCategories] = useState<string[]>(["All"]);
+  const [catalogState, setCatalogState] = useState<"loading" | "ready" | "unavailable">("loading");
   const [activeCategory, setActiveCategory] = useState(categoryParam ?? "All");
   const [sortBy, setSortBy] = useState<ShopSortOption>("featured");
   const [wishlistIds, setWishlistIds] = useState<string[]>([]);
@@ -38,13 +37,19 @@ export function ShopCatalogView() {
 
   useEffect(() => {
     let cancelled = false;
-    fetchStoreProducts().then((products) => {
-      if (cancelled || !products) return;
-      setCatalog(products);
-      const names = ["All", ...Array.from(new Set(products.map((product) => product.category)))];
+    fetchStoreProducts().then((result) => {
+      if (cancelled) return;
+      if (!result.ok) {
+        setCatalog([]);
+        setCatalogState("unavailable");
+        return;
+      }
+      setCatalog(result.items);
+      const names = ["All", ...Array.from(new Set(result.items.map((product) => product.category)))];
       setCategories(names);
+      setCatalogState("ready");
       if (categoryParam) {
-        const match = products.find(
+        const match = result.items.find(
           (product) => product.category === categoryParam || product.category_slug === categoryParam,
         );
         setActiveCategory(match?.category ?? categoryParam);
@@ -265,11 +270,18 @@ export function ShopCatalogView() {
           {filteredProducts.length === 0 ? (
             <div className="rounded-3xl border border-dashed border-parchment bg-cream/35 px-6 py-16 text-center">
               <p className="font-display text-3xl font-semibold text-ink">
-                No jars match this filter yet
+                {catalogState === "loading"
+                  ? "Loading the shop"
+                  : catalogState === "unavailable"
+                    ? "The shop catalog is unavailable"
+                    : catalog.length === 0
+                      ? "No products have been published yet"
+                      : "No jars match this filter yet"}
               </p>
               <p className="mt-2 text-sm text-ink-muted">
-                Clear the wishlist filter or switch categories to explore all
-                Himachali provisions.
+                {catalog.length === 0
+                  ? "Products saved in the admin appear here when they are active."
+                  : "Clear the wishlist filter or switch categories to explore the published jars."}
               </p>
               <button
                 type="button"

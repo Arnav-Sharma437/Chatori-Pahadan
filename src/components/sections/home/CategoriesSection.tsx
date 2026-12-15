@@ -4,7 +4,7 @@ import Image from "@/components/ui/AppImage";
 import Link from "@/components/ui/AppLink";
 import { useEffect, useRef, useState } from "react";
 import { Container } from "@/components/ui/Container";
-import { CATEGORIES_DATA } from "@/data/products";
+import { fetchStoreCategories } from "@/lib/storeApi";
 import { useStorefront } from "@/components/store/StorefrontProvider";
 
 /**
@@ -12,20 +12,30 @@ import { useStorefront } from "@/components/store/StorefrontProvider";
  * Once they scroll away, the names stick beneath the menu as plain text.
  */
 export function CategoriesSection() {
-  const { featuredCategories } = useStorefront();
-  const categories = featuredCategories.length > 0
+  const { featuredCategories, loaded } = useStorefront();
+  const [published, setPublished] = useState<Array<{ slug: string; title: string; image: string; href: string }>>([]);
+
+  useEffect(() => {
+    fetchStoreCategories().then((result) => {
+      if (!result.ok) return;
+      setPublished(result.items.map((category) => ({
+        slug: category.slug,
+        title: category.name,
+        image: category.image || "/images/hero-himalayan-pantry.jpg",
+        href: `/shop?category=${encodeURIComponent(category.slug)}`,
+      })));
+    });
+  }, []);
+
+  const categories = (featuredCategories.length > 0
     ? featuredCategories.map((category) => ({
         slug: category.slug,
         title: category.name,
         image: category.image || "/images/hero-himalayan-pantry.jpg",
         href: `/shop?category=${encodeURIComponent(category.slug)}`,
       }))
-    : CATEGORIES_DATA.map((category) => ({
-        slug: category.slug,
-        title: category.title,
-        image: category.image,
-        href: `/categories#${category.slug}`,
-      }));
+    : published);
+
   const circlesRef = useRef<HTMLDivElement>(null);
   const [stuck, setStuck] = useState(false);
   const [headerHeight, setHeaderHeight] = useState(73);
@@ -54,6 +64,8 @@ export function CategoriesSection() {
     observer.observe(node);
     return () => observer.disconnect();
   }, [headerHeight]);
+
+  if (loaded && categories.length === 0) return null;
 
   return (
     <>

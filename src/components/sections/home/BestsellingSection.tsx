@@ -1,15 +1,46 @@
 import { ArrowRight } from "lucide-react";
+import { useEffect, useState } from "react";
 import { FlowingWave } from "@/components/motion/FlowingWave";
 import { ScrollGarnish } from "@/components/motion/ScrollGarnish";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { ProductCard } from "@/components/shop/ProductCard";
+import { useStorefront } from "@/components/store/StorefrontProvider";
 import { LinkButton } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { PopStarburst } from "@/components/ui/PopArt";
-import { PRODUCTS_DATA } from "@/data/products";
+import type { ShopProduct } from "@/data/shopCatalog";
+import { fetchStoreProducts } from "@/lib/storeApi";
+import type { Product } from "@/types/product";
+
+function toCard(product: ShopProduct): Product {
+  return {
+    id: product.id,
+    slug: product.slug,
+    name: product.name,
+    tagline: product.tagline,
+    category: product.category,
+    categorySlug: product.category_slug,
+    origin: product.origin,
+    heatLevel: product.heat_level,
+    image: product.image_url,
+    badge: product.badge,
+    description: product.description,
+    tastingNotes: product.tasting_notes,
+    variants: product.variants,
+    isBestseller: true,
+  };
+}
 
 export function BestsellingSection() {
-  const bestsellers = PRODUCTS_DATA.filter((p) => p.isBestseller).slice(0, 3);
+  const { sections } = useStorefront();
+  const section = sections.find((item) => item.key === "bestsellers");
+  const [bestsellers, setBestsellers] = useState<Product[]>([]);
+
+  useEffect(() => {
+    fetchStoreProducts("bestseller=1").then((result) => {
+      if (result.ok) setBestsellers(result.items.slice(0, 3).map(toCard));
+    });
+  }, []);
 
   return (
     <div className="relative overflow-x-clip">
@@ -54,11 +85,10 @@ export function BestsellingSection() {
                 Bestselling Provisions
               </p>
               <h3 className="font-display text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">
-                Most Loved Mountain Jars
+                {section?.title || "Most Loved Mountain Jars"}
               </h3>
               <p className="max-w-xl text-base text-ivory/80 sm:text-lg">
-                Handcrafted in small batches across Kangra, Kullu, and Kinnaur —
-                honest ingredients sealed in reusable glass.
+                {section?.description || "Handcrafted in small batches across Kangra, Kullu, and Kinnaur — honest ingredients sealed in reusable glass."}
               </p>
             </ScrollReveal>
 
@@ -77,6 +107,9 @@ export function BestsellingSection() {
           </div>
 
           <div className="flex flex-wrap justify-center gap-6">
+            {bestsellers.length === 0 ? (
+              <p className="text-sm text-ivory/80">No best sellers have been marked yet.</p>
+            ) : null}
             {bestsellers.map((product, index) => (
               <ScrollReveal
                 key={product.id}

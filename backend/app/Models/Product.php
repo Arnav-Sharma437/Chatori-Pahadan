@@ -70,6 +70,10 @@ class Product extends Model
             $query->where('is_featured', true);
         }
 
+        if ($request->boolean('bestseller')) {
+            $query->where('is_bestseller', true);
+        }
+
         $search = $request->string('q')->trim()->toString();
         if ($search !== '') {
             $query->where(function (Builder $searchQuery) use ($search) {
@@ -83,6 +87,7 @@ class Product extends Model
         return match ($request->string('sort')->toString()) {
             'price-asc' => $query->orderBy('variants_min_price'),
             'price-desc' => $query->orderByDesc('variants_min_price'),
+            'newest' => $query->latest(),
             default => $query->orderBy('featured_rank'),
         };
     }

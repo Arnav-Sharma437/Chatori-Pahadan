@@ -8,7 +8,7 @@ import { useCart } from "@/components/cart/CartContext";
 import { useStorefront } from "@/components/store/StorefrontProvider";
 import { LinkButton } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
-import { placeStoreOrder, quoteCoupon, type CouponQuote } from "@/lib/storefront";
+import { openRazorpayCheckout, placeStoreOrder, quoteCoupon, type CouponQuote } from "@/lib/storefront";
 import { formatINR } from "@/utils/format";
 
 const MILESTONES = [
@@ -176,7 +176,7 @@ export function CartDrawer() {
     setCheckoutError("");
     setNotice("");
     try {
-      const order = await placeStoreOrder({
+      const placed = await placeStoreOrder({
         items: items.map((item) => ({ slug: item.slug, weight: item.weight, quantity: item.quantity })),
         coupon: coupon?.code ?? null,
         customer_name: customer.name,
@@ -188,10 +188,21 @@ export function CartDrawer() {
         postal_code: customer.postal_code,
         payment_method: customer.payment_method,
       });
+      let paymentStatus = placed.payment_status;
+      if (placed.razorpay) {
+        paymentStatus = await openRazorpayCheckout({
+          ...placed.razorpay,
+          order_number: placed.order_number,
+        });
+      }
       clearCart();
       setCoupon(null);
       setCheckoutOpen(false);
-      setNotice(`Order ${order.order_number} is pending. Payment status: ${order.payment_status}. Payment has not been collected.`);
+      setNotice(
+        paymentStatus === "paid"
+          ? `Order ${placed.order_number} is paid. Razorpay confirmed the payment.`
+          : `Order ${placed.order_number} is pending. Payment status: ${paymentStatus}. Payment has not been collected.`,
+      );
     } catch (caught) {
       setCheckoutError(caught instanceof Error ? caught.message : "Checkout could not be completed.");
     } finally {
@@ -497,7 +508,7 @@ export function CartDrawer() {
                         <input required placeholder="PIN code" value={customer.postal_code} onChange={(event) => setCustomer({ ...customer, postal_code: event.target.value })} className="w-full rounded-lg border border-parchment px-3 py-2 text-sm" />
                         <select value={customer.payment_method} onChange={(event) => setCustomer({ ...customer, payment_method: event.target.value as "cod" | "prepaid" })} className="w-full rounded-lg border border-parchment px-3 py-2 text-sm">
                           {(settings?.cod_enabled ?? true) ? <option value="cod">Cash on delivery</option> : null}
-                          {settings?.prepaid_enabled ? <option value="prepaid">Prepaid — payment is collected later</option> : null}
+                          {settings?.prepaid_enabled ? <option value="prepaid">Prepaid — Razorpay</option> : null}
                         </select>
                         {checkoutError ? <p className="text-xs text-chilli">{checkoutError}</p> : null}
                         <button type="submit" disabled={checkingOut} className="w-full rounded-lg bg-forest py-3 text-sm font-semibold text-ivory disabled:opacity-60">

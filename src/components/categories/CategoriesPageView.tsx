@@ -18,62 +18,25 @@ interface EditorialCategory {
   image: string;
 }
 
-const EDITORIAL_CATEGORIES: EditorialCategory[] = [
-  {
-    id: "pahadi-achaar",
-    name: "Pahadi Achar",
-    shopCategory: "Pickles",
-    origin: "Kangra & Kullu",
-    description:
-      "Sun-cured for 21 days in cold-pressed kachi ghani mustard oil with heirloom chillies, hill garlic, and wild galgal.",
-    image: "/images/achaar-jar-hero.jpg",
-  },
-  {
-    id: "desi-ghee",
-    name: "Desi Ghee",
-    shopCategory: "Desi Ghee",
-    origin: "Chamba & Spiti",
-    description:
-      "Slow-churned A2 Bilona cultured ghee from free-grazing Himalayan Badri cows nourished on alpine herbs.",
-    image: "/images/chutney-preserves.jpg",
-  },
-  {
-    id: "mustard-mushroom",
-    name: "Mustard Mushroom",
-    shopCategory: "Mushrooms",
-    origin: "Tirthan & Naggar",
-    description:
-      "Shade-dried wild Himalayan Guchhi morels and oak-log cultivated mountain mushrooms cured for deep woodland umami.",
-    image: "/images/hero-himalayan-pantry.jpg",
-  },
-  {
-    id: "pahadi-specials",
-    name: "Pahadi Specials",
-    shopCategory: "Pahadi Specials",
-    origin: "Kinnaur & Shimla",
-    description:
-      "Wild Kinnauri apricot chutneys, spring Buransh rhododendron honey, smoked plum relishes, and sil-batta Timur salts.",
-    image: "/images/chutney-preserves.jpg",
-  },
-];
-
 export function CategoriesPageView() {
-  const [liveCategories, setLiveCategories] = useState<StoreCategory[] | null>(null);
+  const [liveCategories, setLiveCategories] = useState<StoreCategory[]>([]);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    fetchStoreCategories().then(setLiveCategories);
+    fetchStoreCategories().then((result) => {
+      if (result.ok) setLiveCategories(result.items);
+      setLoaded(true);
+    });
   }, []);
 
-  const categories: EditorialCategory[] = liveCategories
-    ? liveCategories.map((category) => ({
-        id: String(category.id),
-        name: category.name,
-        shopCategory: category.slug,
-        origin: category.subtitle || "Himachal Pradesh",
-        description: category.description || "Browse this collection in the shop.",
-        image: category.image || "/images/hero-himalayan-pantry.jpg",
-      }))
-    : EDITORIAL_CATEGORIES;
+  const categories: EditorialCategory[] = liveCategories.map((category) => ({
+    id: String(category.id),
+    name: category.name,
+    shopCategory: category.slug,
+    origin: category.subtitle || "Himachal Pradesh",
+    description: category.description || "Browse this collection in the shop.",
+    image: category.image || "/images/hero-himalayan-pantry.jpg",
+  }));
 
   return (
     <>
@@ -103,6 +66,10 @@ export function CategoriesPageView() {
       {/* Visual Category Cards */}
       <section className="relative overflow-hidden bg-ivory py-16 sm:py-24">
         <Container className="relative z-10">
+          {!loaded ? <p className="text-sm text-ink-muted">Loading collections…</p> : null}
+          {loaded && categories.length === 0 ? (
+            <p className="text-sm text-ink-muted">No collections have been published yet. Add a category in the admin to show it here.</p>
+          ) : null}
           <div className="grid gap-8 md:grid-cols-2 lg:gap-10">
             {categories.map((category, index) => (
               <ScrollReveal
