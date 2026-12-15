@@ -24,6 +24,7 @@ interface OrderDetail {
   subtotal: number;
   discount: number;
   shipping_amount: number;
+  tax_amount?: number;
   total: number;
   notes: string | null;
   items?: Array<{
@@ -140,6 +141,7 @@ export function OrderDetailPage() {
           <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatINR(order.subtotal)}</dd></div>
           <div className="flex justify-between"><dt>Discount</dt><dd>{formatINR(order.discount)}</dd></div>
           <div className="flex justify-between"><dt>Shipping</dt><dd>{formatINR(order.shipping_amount)}</dd></div>
+          <div className="flex justify-between"><dt>Tax</dt><dd>{formatINR(order.tax_amount ?? 0)}</dd></div>
           <div className="flex justify-between font-semibold"><dt>Total</dt><dd>{formatINR(order.total)}</dd></div>
         </dl>
       </section>

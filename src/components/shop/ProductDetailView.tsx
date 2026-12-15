@@ -20,6 +20,7 @@ import Image from "@/components/ui/AppImage";
 import Link from "@/components/ui/AppLink";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/cart/CartContext";
+import { useStorefront } from "@/components/store/StorefrontProvider";
 import { ScrollGarnish } from "@/components/motion/ScrollGarnish";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { QuickViewModal } from "@/components/shop/QuickViewModal";
@@ -51,6 +52,7 @@ export function ProductDetailView({
 
   const carouselRef = useRef<HTMLDivElement>(null);
   const { addItem, openCart } = useCart();
+  const { settings } = useStorefront();
 
   useEffect(() => {
     try {
@@ -418,7 +420,7 @@ export function ProductDetailView({
                   <Truck className="mt-0.5 h-4 w-4 shrink-0 text-chilli" aria-hidden="true" />
                   <div className="text-xs">
                     <p className="font-bold text-ink uppercase">Pan-India Delivery</p>
-                    <p className="text-ink-muted">Free above ₹999 · 3–5 days</p>
+                    <p className="text-ink-muted">{settings?.delivery_note || "Free above ₹999 · 3–5 days"}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-2.5">

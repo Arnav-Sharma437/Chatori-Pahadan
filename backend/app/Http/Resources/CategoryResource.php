@@ -19,6 +19,7 @@ class CategoryResource extends JsonResource
             'accent' => $this->accent,
             'sort_order' => $this->sort_order,
             'is_active' => $this->is_active,
+            'is_featured' => $this->is_featured,
             'products_count' => $this->whenCounted('products'),
             'products' => ProductResource::collection($this->whenLoaded('products')),
         ];

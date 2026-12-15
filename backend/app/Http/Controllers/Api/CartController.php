@@ -100,11 +100,15 @@ class CartController extends Controller
 
         $coupon = Coupon::query()
             ->where('code', strtoupper($data['code']))
-            ->where('is_active', true)
             ->first();
 
         if (! $coupon) {
             abort(422, 'That code is not active.');
+        }
+
+        $subtotal = (int) $cart->items->sum(fn ($item) => $item->unit_price * $item->quantity);
+        if ($reason = $coupon->rejectionReason($subtotal)) {
+            abort(422, $reason);
         }
 
         $cart->update(['coupon_code' => $coupon->code]);

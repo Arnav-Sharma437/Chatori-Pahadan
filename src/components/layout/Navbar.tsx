@@ -19,11 +19,13 @@ import { useState, type FormEvent } from "react";
 import { useCart } from "@/components/cart/CartContext";
 import { Container } from "@/components/ui/Container";
 import { BRAND, NAV_ITEMS } from "@/lib/constants";
+import { useStorefront } from "@/components/store/StorefrontProvider";
 import { cn } from "@/lib/cn";
 
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
+  const { settings, offer } = useStorefront();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [offersOpen, setOffersOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -89,12 +91,15 @@ export function Navbar() {
             onClick={() => setMobileOpen(false)}
           >
             <Image
-              src="/images/himswad-logo.svg"
-              alt={BRAND.name}
+              src={settings?.logo_url || "/images/himswad-logo.svg"}
+              alt={settings?.store_name || BRAND.name}
               width={165}
               height={52}
               priority
-              className="h-10 w-auto object-contain mix-blend-multiply sm:h-11"
+              className={cn(
+                "h-10 w-auto object-contain sm:h-11",
+                settings?.logo_url ? "" : "mix-blend-multiply",
+              )}
             />
           </Link>
 
@@ -193,7 +198,7 @@ export function Navbar() {
                         >
                           <div>
                             <p className="text-sm font-semibold text-ink">
-                              Code: PAHADI10 + Free Shipping
+                              {offer ? `Code: ${offer.code}` : "Code: PAHADI10 + Free Shipping"}
                             </p>
                             <p className="text-xs text-ink-muted">
                               Free pan-India delivery above ₹999

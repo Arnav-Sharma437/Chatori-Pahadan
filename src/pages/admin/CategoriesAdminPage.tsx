@@ -10,6 +10,7 @@ interface CategoryRow {
   image: string | null;
   sort_order: number;
   is_active: boolean;
+  is_featured?: boolean;
   products_count?: number;
 }
 
@@ -20,6 +21,7 @@ const blank = {
   image: "",
   sort_order: "0",
   is_active: true,
+  is_featured: false,
 };
 
 export function CategoriesAdminPage() {
@@ -53,6 +55,7 @@ export function CategoriesAdminPage() {
       image: form.image || null,
       sort_order: Number(form.sort_order),
       is_active: form.is_active,
+      is_featured: form.is_featured,
     };
     try {
       if (editing) {
@@ -89,7 +92,7 @@ export function CategoriesAdminPage() {
               <div>
                 <p className="font-semibold">{category.name}</p>
                 <p className="text-ink-muted">
-                  {category.is_active ? "Active" : "Inactive"} · order {category.sort_order}
+                  {category.is_active ? "Active" : "Inactive"}{category.is_featured ? " · Featured" : ""} · order {category.sort_order}
                   {category.products_count != null ? ` · ${category.products_count} products` : ""}
                 </p>
               </div>
@@ -106,6 +109,7 @@ export function CategoriesAdminPage() {
                       image: category.image ?? "",
                       sort_order: String(category.sort_order),
                       is_active: category.is_active,
+                      is_featured: Boolean(category.is_featured),
                     });
                   }}
                 >
@@ -138,6 +142,10 @@ export function CategoriesAdminPage() {
         <label className="flex items-center gap-2 text-sm font-medium">
           <input type="checkbox" checked={form.is_active} onChange={(event) => setForm({ ...form, is_active: event.target.checked })} />
           Active
+        </label>
+        <label className="flex items-center gap-2 text-sm font-medium">
+          <input type="checkbox" checked={form.is_featured} onChange={(event) => setForm({ ...form, is_featured: event.target.checked })} />
+          Featured on the homepage
         </label>
         <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => {
           const file = event.target.files?.[0];

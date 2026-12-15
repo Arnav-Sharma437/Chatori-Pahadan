@@ -55,6 +55,7 @@ class CategoryController extends Controller
             'accent' => ['nullable', 'string', 'max:50'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],
+            'is_featured' => ['sometimes', 'boolean'],
         ]);
     }
 }

@@ -1,6 +1,8 @@
 import Image from "@/components/ui/AppImage";
 import Link from "@/components/ui/AppLink";
 import { Container } from "@/components/ui/Container";
+import { PublishedBanners } from "@/components/store/PublishedBanners";
+import { usePlacementBanners } from "@/components/store/StorefrontProvider";
 
 const CAMPAIGN_BANNERS = [
   {
@@ -19,9 +21,14 @@ const CAMPAIGN_BANNERS = [
  * Campaign banners in a balanced flex row under the pahadi favourites.
  */
 export function HomeCampaignBanners() {
+  const banners = usePlacementBanners("campaign");
+
   return (
     <section aria-label="HimSwad pickle collections" className="bg-ivory pb-4 sm:pb-6">
       <Container>
+        {banners && banners.length > 0 ? (
+          <PublishedBanners banners={banners} variant="campaign" />
+        ) : (
         <div className="flex flex-col gap-4 sm:gap-5 lg:flex-row lg:items-stretch">
           {CAMPAIGN_BANNERS.map((banner) => (
             <Link
@@ -40,6 +47,7 @@ export function HomeCampaignBanners() {
             </Link>
           ))}
         </div>
+        )}
       </Container>
     </section>
   );

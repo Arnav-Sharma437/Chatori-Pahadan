@@ -31,6 +31,7 @@ class OrderResource extends JsonResource
             'subtotal' => $this->subtotal,
             'discount' => $this->discount,
             'shipping_amount' => $this->shipping_amount,
+            'tax_amount' => $this->tax_amount,
             'total' => $this->total,
             'notes' => $this->notes,
             'items' => $this->whenLoaded('items', fn () => $this->items->map(fn ($item) => [

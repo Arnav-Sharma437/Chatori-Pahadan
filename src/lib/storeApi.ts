@@ -86,8 +86,9 @@ async function readJson<T>(path: string): Promise<T | null> {
   }
 }
 
-export async function fetchStoreProducts(): Promise<ShopProduct[] | null> {
-  const body = await readJson<{ data: ApiProduct[] }>("/products?per_page=100");
+export async function fetchStoreProducts(query = ""): Promise<ShopProduct[] | null> {
+  const extra = query.replace(/^\?/, "");
+  const body = await readJson<{ data: ApiProduct[] }>(`/products?per_page=100${extra ? `&${extra}` : ""}`);
   if (!body?.data?.length) return null;
   return body.data.map(mapProduct);
 }

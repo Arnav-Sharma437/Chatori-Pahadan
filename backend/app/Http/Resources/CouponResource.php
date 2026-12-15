@@ -15,6 +15,10 @@ class CouponResource extends JsonResource
             'type' => $this->type,
             'value' => $this->value,
             'min_subtotal' => $this->min_subtotal,
+            'starts_at' => $this->starts_at?->toISOString(),
+            'expires_at' => $this->expires_at?->toISOString(),
+            'usage_limit' => $this->usage_limit,
+            'used_count' => $this->used_count,
             'is_active' => $this->is_active,
         ];
     }

@@ -7,13 +7,17 @@ import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { LinkButton } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { PopStarburst } from "@/components/ui/PopArt";
+import { useStorefront } from "@/components/store/StorefrontProvider";
 
 export function PromoBanner() {
   const [copied, setCopied] = useState(false);
+  const { offer } = useStorefront();
+  const code = offer?.code ?? "PAHADI10";
+  const label = offer ? (offer.type === "percent" ? `${offer.value}% Off` : `₹${offer.value} Off`) : "10% Off";
 
   async function handleCopyCode() {
     try {
-      await navigator.clipboard.writeText("PAHADI10");
+      await navigator.clipboard.writeText(code);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -32,8 +36,8 @@ export function PromoBanner() {
             <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center lg:gap-12">
               <div className="flex items-center gap-6">
                 <PopStarburst
-                  label="10% Off"
-                  sublabel="PAHADI10"
+                  label={label}
+                  sublabel={code}
                   tone="mustard"
                   className="hidden shrink-0 -rotate-6 sm:inline-flex"
                 />
@@ -62,12 +66,12 @@ export function PromoBanner() {
                   {copied ? (
                     <>
                       <Check className="h-4 w-4" aria-hidden="true" />
-                      Copied PAHADI10
+                      Copied {code}
                     </>
                   ) : (
                     <>
                       <Copy className="h-4 w-4" aria-hidden="true" />
-                      Code: PAHADI10
+                      Code: {code}
                     </>
                   )}
                 </button>

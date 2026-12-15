@@ -16,7 +16,11 @@ import { DashboardPage } from "@/pages/admin/DashboardPage";
 import { OrderDetailPage } from "@/pages/admin/OrderDetailPage";
 import { OrdersPage } from "@/pages/admin/OrdersPage";
 import { ProductFormPage } from "@/pages/admin/ProductFormPage";
+import { BannersPage } from "@/pages/admin/BannersPage";
+import { CouponsPage } from "@/pages/admin/CouponsPage";
+import { HomepagePage } from "@/pages/admin/HomepagePage";
 import { ProductsPage } from "@/pages/admin/ProductsPage";
+import { SettingsPage } from "@/pages/admin/SettingsPage";
 
 const basename = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -49,6 +53,10 @@ export const router = createBrowserRouter(
         { path: "orders/:id", element: <OrderDetailPage /> },
         { path: "customers", element: <CustomersPage /> },
         { path: "customers/:id", element: <CustomerDetailPage /> },
+        { path: "coupons", element: <CouponsPage /> },
+        { path: "banners", element: <BannersPage /> },
+        { path: "homepage", element: <HomepagePage /> },
+        { path: "settings", element: <SettingsPage /> },
       ],
     },
   ],

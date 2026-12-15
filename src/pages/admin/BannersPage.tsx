@@ -1,0 +1,188 @@
+import { FormEvent, useEffect, useState } from "react";
+import { adminFetch } from "@/lib/adminApi";
+
+interface BannerRow {
+  id: number;
+  placement: "hero" | "campaign";
+  heading: string | null;
+  description: string | null;
+  cta_text: string | null;
+  cta_link: string | null;
+  desktop_image: string;
+  mobile_image: string | null;
+  sort_order: number;
+  is_visible: boolean;
+}
+
+const blank = {
+  placement: "campaign" as "hero" | "campaign",
+  heading: "",
+  description: "",
+  cta_text: "",
+  cta_link: "",
+  desktop_image: "",
+  mobile_image: "",
+  sort_order: "0",
+  is_visible: false,
+};
+
+export function BannersPage() {
+  const [banners, setBanners] = useState<BannerRow[]>([]);
+  const [form, setForm] = useState(blank);
+  const [editing, setEditing] = useState<number | null>(null);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [pending, setPending] = useState(false);
+
+  function load() {
+    adminFetch<{ data: BannerRow[] }>("/admin/banners")
+      .then((body) => setBanners(body.data))
+      .catch((caught) => setError(caught instanceof Error ? caught.message : "Could not load banners."));
+  }
+
+  useEffect(load, []);
+
+  async function upload(file: File, field: "desktop_image" | "mobile_image") {
+    const data = new FormData();
+    data.set("image", file);
+    data.set("folder", "banners");
+    const result = await adminFetch<{ url: string }>("/admin/uploads", { method: "POST", body: data });
+    setForm((current) => ({ ...current, [field]: result.url }));
+  }
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    setPending(true);
+    setError("");
+    setNotice("");
+    const payload = {
+      placement: form.placement,
+      heading: form.heading || null,
+      description: form.description || null,
+      cta_text: form.cta_text || null,
+      cta_link: form.cta_link || null,
+      desktop_image: form.desktop_image,
+      mobile_image: form.mobile_image || null,
+      sort_order: Number(form.sort_order),
+      is_visible: form.is_visible,
+    };
+    try {
+      if (editing) {
+        await adminFetch(`/admin/banners/${editing}`, { method: "PUT", body: JSON.stringify(payload) });
+      } else {
+        await adminFetch("/admin/banners", { method: "POST", body: JSON.stringify(payload) });
+      }
+      setForm(blank);
+      setEditing(null);
+      setNotice(payload.is_visible ? "Banner published." : "Banner saved. It stays hidden until you mark it visible.");
+      load();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not save the banner.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function remove(banner: BannerRow) {
+    if (!window.confirm("Delete this banner?")) return;
+    await adminFetch(`/admin/banners/${banner.id}`, { method: "DELETE" });
+    setNotice("Banner deleted.");
+    load();
+  }
+
+  const visibleCount = banners.filter((banner) => banner.is_visible && banner.placement === form.placement).length;
+
+  return (
+    <div className="grid gap-8 xl:grid-cols-[1fr_380px]">
+      <div className="space-y-4">
+        <h1 className="font-display text-4xl font-semibold">Banners</h1>
+        <p className="text-sm text-ink-muted">One visible banner stays as a still image. Two or more in the same place become a slider. Hidden banners do not replace the current homepage art.</p>
+        {notice ? <p className="text-sm text-forest">{notice}</p> : null}
+        {error ? <p className="text-sm text-chilli">{error}</p> : null}
+        <ul className="divide-y divide-parchment rounded-2xl border border-parchment bg-white">
+          {banners.length === 0 ? <li className="px-4 py-6 text-sm text-ink-muted">No banners yet. The homepage keeps its current images.</li> : null}
+          {banners.map((banner) => (
+            <li key={banner.id} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
+              <div className="flex items-center gap-3">
+                <img src={banner.desktop_image} alt="" className="h-14 w-24 rounded-lg object-cover" />
+                <div>
+                  <p className="font-semibold">{banner.heading || "Untitled banner"}</p>
+                  <p className="text-ink-muted">{banner.placement} · order {banner.sort_order} · {banner.is_visible ? "Visible" : "Hidden"}</p>
+                </div>
+              </div>
+              <div>
+                <button type="button" className="font-semibold" onClick={() => {
+                  setEditing(banner.id);
+                  setForm({
+                    placement: banner.placement,
+                    heading: banner.heading ?? "",
+                    description: banner.description ?? "",
+                    cta_text: banner.cta_text ?? "",
+                    cta_link: banner.cta_link ?? "",
+                    desktop_image: banner.desktop_image,
+                    mobile_image: banner.mobile_image ?? "",
+                    sort_order: String(banner.sort_order),
+                    is_visible: banner.is_visible,
+                  });
+                }}>Edit</button>
+                <button type="button" className="ml-3 text-chilli" onClick={() => remove(banner)}>Delete</button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <form onSubmit={onSubmit} className="space-y-3 rounded-2xl border border-parchment bg-white p-4">
+        <h2 className="font-display text-2xl font-semibold">{editing ? "Edit banner" : "New banner"}</h2>
+        <label className="block text-sm font-medium">Placement
+          <select value={form.placement} onChange={(event) => setForm({ ...form, placement: event.target.value as "hero" | "campaign" })} className="mt-1 w-full rounded-xl border border-parchment px-3 py-2">
+            <option value="hero">Homepage hero</option>
+            <option value="campaign">Campaign row</option>
+          </select>
+        </label>
+        <label className="block text-sm font-medium">Heading
+          <input value={form.heading} onChange={(event) => setForm({ ...form, heading: event.target.value })} className="mt-1 w-full rounded-xl border border-parchment px-3 py-2" />
+        </label>
+        <label className="block text-sm font-medium">Description
+          <textarea value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} rows={3} className="mt-1 w-full rounded-xl border border-parchment px-3 py-2" />
+        </label>
+        <label className="block text-sm font-medium">Button text
+          <input value={form.cta_text} onChange={(event) => setForm({ ...form, cta_text: event.target.value })} className="mt-1 w-full rounded-xl border border-parchment px-3 py-2" />
+        </label>
+        <label className="block text-sm font-medium">Button link
+          <input value={form.cta_link} placeholder="/shop" onChange={(event) => setForm({ ...form, cta_link: event.target.value })} className="mt-1 w-full rounded-xl border border-parchment px-3 py-2" />
+        </label>
+        <label className="block text-sm font-medium">Display order
+          <input type="number" min="0" value={form.sort_order} onChange={(event) => setForm({ ...form, sort_order: event.target.value })} className="mt-1 w-full rounded-xl border border-parchment px-3 py-2" />
+        </label>
+        <label className="block text-sm font-medium">Desktop image
+          <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) upload(file, "desktop_image").catch((caught) => setError(caught instanceof Error ? caught.message : "Upload failed."));
+          }} />
+        </label>
+        <label className="block text-sm font-medium">Mobile image
+          <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) upload(file, "mobile_image").catch((caught) => setError(caught instanceof Error ? caught.message : "Upload failed."));
+          }} />
+        </label>
+        {form.desktop_image ? (
+          <figure className="overflow-hidden rounded-xl border border-parchment">
+            <img src={form.desktop_image} alt="Desktop preview" className="hidden h-40 w-full object-cover sm:block" />
+            <img src={form.mobile_image || form.desktop_image} alt="Mobile preview" className="h-40 w-full object-cover sm:hidden" />
+            <figcaption className="px-3 py-2 text-xs text-ink-muted">
+              Preview before publishing. {visibleCount === 0 ? "This will be a still banner." : "This joins a slider with the other visible banners."}
+            </figcaption>
+          </figure>
+        ) : null}
+        <label className="flex items-center gap-2 text-sm font-medium">
+          <input type="checkbox" checked={form.is_visible} onChange={(event) => setForm({ ...form, is_visible: event.target.checked })} />
+          Visible on the storefront
+        </label>
+        <button type="submit" disabled={pending || !form.desktop_image} className="w-full rounded-full bg-ink px-4 py-2 text-sm font-semibold text-ivory disabled:opacity-60">
+          {pending ? "Saving…" : "Save banner"}
+        </button>
+      </form>
+    </div>
+  );
+}

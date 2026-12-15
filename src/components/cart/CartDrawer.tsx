@@ -3,10 +3,12 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { BadgePercent, Gift, Minus, Plus, Tag, Trash2, Truck, X } from "lucide-react";
 import Image from "@/components/ui/AppImage";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useCart } from "@/components/cart/CartContext";
+import { useStorefront } from "@/components/store/StorefrontProvider";
 import { LinkButton } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
+import { placeStoreOrder, quoteCoupon, type CouponQuote } from "@/lib/storefront";
 import { formatINR } from "@/utils/format";
 
 const MILESTONES = [
@@ -72,11 +74,26 @@ const CONFETTI = Array.from({ length: 32 }, (_, index) => ({
 }));
 
 export function CartDrawer() {
-  const { items, isOpen, closeCart, subtotal, totalItems, updateQuantity, removeItem } =
+  const { items, isOpen, closeCart, subtotal, totalItems, updateQuantity, removeItem, clearCart } =
     useCart();
+  const { settings } = useStorefront();
   const [couponInput, setCouponInput] = useState("");
-  const [coupon, setCoupon] = useState<string | null>(null);
+  const [coupon, setCoupon] = useState<CouponQuote | null>(null);
   const [couponError, setCouponError] = useState("");
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [checkingOut, setCheckingOut] = useState(false);
+  const [checkoutError, setCheckoutError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [customer, setCustomer] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    line1: "",
+    city: "",
+    state: "",
+    postal_code: "",
+    payment_method: "cod" as "cod" | "prepaid",
+  });
   const [celebration, setCelebration] = useState<(typeof MILESTONES)[number] | null>(null);
   const [showConfetti, setShowConfetti] = useState(false);
   const previousSubtotal = useRef<number | null>(null);
@@ -93,8 +110,14 @@ export function CartDrawer() {
   const tierRate = subtotal >= 2499 ? 0.08 : subtotal >= 1499 ? 0.05 : 0;
   const tierOff = Math.round(subtotal * tierRate);
   const afterTier = subtotal - tierOff;
-  const couponOff = coupon === "PAHADI10" ? Math.round(afterTier * 0.1) : 0;
-  const total = Math.max(0, afterTier - couponOff);
+  const couponOff = coupon?.discount ?? 0;
+  const freeShippingAt = settings?.free_shipping_threshold ?? 1200;
+  const shippingCharge = settings?.shipping_charge ?? 0;
+  const shipping = subtotal === 0 || subtotal >= freeShippingAt ? 0 : shippingCharge;
+  const tax = !settings || settings.tax_inclusive || settings.tax_rate === 0
+    ? 0
+    : Math.round(Math.max(0, afterTier - couponOff + shipping) * (settings.tax_rate / 100));
+  const total = Math.max(0, afterTier - couponOff + shipping + tax);
   const saved = Math.max(0, compareTotal - total);
   const nextMilestone = MILESTONES.find((milestone) => subtotal < milestone.amount);
   const progress = milestoneProgress(subtotal);
@@ -117,15 +140,63 @@ export function CartDrawer() {
     return () => window.clearTimeout(timer);
   }, [subtotal, isOpen]);
 
-  function applyCoupon() {
+  async function applyCoupon() {
     const code = couponInput.trim().toUpperCase();
-    if (code === "PAHADI10") {
-      setCoupon(code);
+    if (!code) return;
+    try {
+      const quote = await quoteCoupon(code, subtotal);
+      setCoupon(quote);
       setCouponError("");
-      return;
+    } catch (caught) {
+      setCoupon(null);
+      setCouponError(caught instanceof Error ? caught.message : "That code is not active.");
     }
-    setCoupon(null);
-    setCouponError("That code is not active.");
+  }
+
+  const couponCode = coupon?.code ?? "";
+
+  useEffect(() => {
+    if (!couponCode) return;
+    let cancelled = false;
+    quoteCoupon(couponCode, subtotal).then((quote) => {
+      if (!cancelled) setCoupon(quote);
+    }).catch((caught) => {
+      if (cancelled) return;
+      setCoupon(null);
+      setCouponError(caught instanceof Error ? caught.message : "That code is not active.");
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [subtotal, couponCode]);
+
+  async function checkout(event: FormEvent) {
+    event.preventDefault();
+    setCheckingOut(true);
+    setCheckoutError("");
+    setNotice("");
+    try {
+      const order = await placeStoreOrder({
+        items: items.map((item) => ({ slug: item.slug, weight: item.weight, quantity: item.quantity })),
+        coupon: coupon?.code ?? null,
+        customer_name: customer.name,
+        customer_email: customer.email,
+        customer_phone: customer.phone,
+        line1: customer.line1,
+        city: customer.city,
+        state: customer.state,
+        postal_code: customer.postal_code,
+        payment_method: customer.payment_method,
+      });
+      clearCart();
+      setCoupon(null);
+      setCheckoutOpen(false);
+      setNotice(`Order ${order.order_number} is pending. Payment status: ${order.payment_status}. Payment has not been collected.`);
+    } catch (caught) {
+      setCheckoutError(caught instanceof Error ? caught.message : "Checkout could not be completed.");
+    } finally {
+      setCheckingOut(false);
+    }
   }
 
   return (
@@ -362,7 +433,7 @@ export function CartDrawer() {
                     </button>
                   </form>
                   {coupon ? (
-                    <p className="text-xs font-medium text-forest">PAHADI10 applied · 10% off</p>
+                    <p className="text-xs font-medium text-forest">{coupon.code} applied · {coupon.label}</p>
                   ) : null}
                   {couponError ? <p className="text-xs text-chilli">{couponError}</p> : null}
                 </div>
@@ -387,9 +458,11 @@ export function CartDrawer() {
 
                 <div className="border-t border-parchment">
                   <p className="bg-forest px-5 py-2 text-center text-xs font-medium text-ivory">
-                    {subtotal >= 1200
+                    {subtotal >= freeShippingAt
                       ? "Free shipping unlocked"
-                      : "Free Shipping For Orders above INR 1200"}
+                      : shippingCharge === 0
+                        ? `Free Shipping For Orders above INR ${freeShippingAt}`
+                        : `Shipping ${formatINR(shippingCharge)} · Free above ${formatINR(freeShippingAt)}`}
                   </p>
                   <div className="flex items-end justify-between px-5 py-3">
                     <p className="text-sm font-medium text-ink">Estimated total</p>
@@ -409,13 +482,37 @@ export function CartDrawer() {
                       ) : null}
                     </div>
                   </div>
-                  <div className="px-5 pb-5">
-                    <button
-                      type="button"
-                      className="w-full rounded-lg bg-forest py-3.5 text-sm font-semibold text-ivory transition-colors hover:bg-forest-muted"
-                    >
-                      Checkout
-                    </button>
+                  <div className="space-y-3 px-5 pb-5">
+                    {shipping > 0 ? <p className="text-xs text-ink-muted">Shipping {formatINR(shipping)}</p> : null}
+                    {tax > 0 ? <p className="text-xs text-ink-muted">Tax {formatINR(tax)}</p> : null}
+                    {notice ? <p className="text-sm text-forest">{notice}</p> : null}
+                    {checkoutOpen ? (
+                      <form onSubmit={checkout} className="space-y-2">
+                        <input required placeholder="Full name" value={customer.name} onChange={(event) => setCustomer({ ...customer, name: event.target.value })} className="w-full rounded-lg border border-parchment px-3 py-2 text-sm" />
+                        <input required type="email" placeholder="Email" value={customer.email} onChange={(event) => setCustomer({ ...customer, email: event.target.value })} className="w-full rounded-lg border border-parchment px-3 py-2 text-sm" />
+                        <input required placeholder="Phone" value={customer.phone} onChange={(event) => setCustomer({ ...customer, phone: event.target.value })} className="w-full rounded-lg border border-parchment px-3 py-2 text-sm" />
+                        <input required placeholder="Address" value={customer.line1} onChange={(event) => setCustomer({ ...customer, line1: event.target.value })} className="w-full rounded-lg border border-parchment px-3 py-2 text-sm" />
+                        <input required placeholder="City" value={customer.city} onChange={(event) => setCustomer({ ...customer, city: event.target.value })} className="w-full rounded-lg border border-parchment px-3 py-2 text-sm" />
+                        <input required placeholder="State" value={customer.state} onChange={(event) => setCustomer({ ...customer, state: event.target.value })} className="w-full rounded-lg border border-parchment px-3 py-2 text-sm" />
+                        <input required placeholder="PIN code" value={customer.postal_code} onChange={(event) => setCustomer({ ...customer, postal_code: event.target.value })} className="w-full rounded-lg border border-parchment px-3 py-2 text-sm" />
+                        <select value={customer.payment_method} onChange={(event) => setCustomer({ ...customer, payment_method: event.target.value as "cod" | "prepaid" })} className="w-full rounded-lg border border-parchment px-3 py-2 text-sm">
+                          {(settings?.cod_enabled ?? true) ? <option value="cod">Cash on delivery</option> : null}
+                          {settings?.prepaid_enabled ? <option value="prepaid">Prepaid — payment is collected later</option> : null}
+                        </select>
+                        {checkoutError ? <p className="text-xs text-chilli">{checkoutError}</p> : null}
+                        <button type="submit" disabled={checkingOut} className="w-full rounded-lg bg-forest py-3 text-sm font-semibold text-ivory disabled:opacity-60">
+                          {checkingOut ? "Placing order…" : "Place order"}
+                        </button>
+                      </form>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setCheckoutOpen(true)}
+                        className="w-full rounded-lg bg-forest py-3.5 text-sm font-semibold text-ivory transition-colors hover:bg-forest-muted"
+                      >
+                        Checkout
+                      </button>
+                    )}
                   </div>
                 </div>
               </>

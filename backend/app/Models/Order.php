@@ -26,8 +26,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'coupon_code',
     'subtotal',
     'discount',
-    'shipping_amount',
-    'total',
+        'shipping_amount',
+        'tax_amount',
+        'total',
     'notes',
 ])]
 class Order extends Model
@@ -67,6 +68,7 @@ class Order extends Model
             'subtotal' => 'integer',
             'discount' => 'integer',
             'shipping_amount' => 'integer',
+            'tax_amount' => 'integer',
             'total' => 'integer',
         ];
     }

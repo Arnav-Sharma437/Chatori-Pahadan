@@ -5,15 +5,19 @@ use App\Http\Controllers\Api\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Api\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Api\Admin\UploadController as AdminUploadController;
+use App\Http\Controllers\Api\Admin\BannerController as AdminBannerController;
 use App\Http\Controllers\Api\Admin\CouponController as AdminCouponController;
 use App\Http\Controllers\Api\Admin\CustomerController as AdminCustomerController;
+use App\Http\Controllers\Api\Admin\HomepageSectionController as AdminHomepageSectionController;
 use App\Http\Controllers\Api\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Api\Admin\SettingsController as AdminSettingsController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\StorefrontController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +34,8 @@ Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/categories/{category:slug}', [CategoryController::class, 'show']);
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/{product:slug}', [ProductController::class, 'show']);
+Route::get('/storefront', [StorefrontController::class, 'show']);
+Route::post('/coupons/quote', [StorefrontController::class, 'quoteCoupon']);
 
 Route::post('/carts', [CartController::class, 'store']);
 Route::get('/carts/{cart:token}', [CartController::class, 'show']);
@@ -67,4 +73,9 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
     Route::get('customers', [AdminCustomerController::class, 'index']);
     Route::get('customers/{customer}', [AdminCustomerController::class, 'show']);
     Route::apiResource('coupons', AdminCouponController::class)->except(['show']);
+    Route::apiResource('banners', AdminBannerController::class)->except(['show']);
+    Route::get('homepage-sections', [AdminHomepageSectionController::class, 'index']);
+    Route::patch('homepage-sections/{homepageSection}', [AdminHomepageSectionController::class, 'update']);
+    Route::get('settings', [AdminSettingsController::class, 'show']);
+    Route::put('settings', [AdminSettingsController::class, 'update']);
 });

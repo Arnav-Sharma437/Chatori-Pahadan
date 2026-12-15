@@ -34,8 +34,14 @@ export function HandpickedProductsSection() {
   const [products, setProducts] = useState<ShopProduct[]>(SHOP_PRODUCTS);
 
   useEffect(() => {
-    fetchStoreProducts().then((live) => {
-      if (live) setProducts(live);
+    fetchStoreProducts("featured=1").then((featured) => {
+      if (featured?.length) {
+        setProducts(featured);
+        return;
+      }
+      fetchStoreProducts().then((live) => {
+        if (live) setProducts(live);
+      });
     });
   }, []);
   const [page, setPage] = useState(0);

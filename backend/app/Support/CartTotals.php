@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Cart;
 use App\Models\Coupon;
+use App\Models\StoreSetting;
 
 class CartTotals
 {
@@ -32,16 +33,17 @@ class CartTotals
         $tierOff = (int) round($subtotal * $tierRate);
         $afterTier = $subtotal - $tierOff;
 
+        $settings = StoreSetting::current();
         $coupon = self::appliedCoupon($cart->coupon, $subtotal);
-        $couponOff = 0;
-        if ($coupon) {
-            $couponOff = $coupon->type === 'percent'
-                ? (int) round($afterTier * ($coupon->value / 100))
-                : min($coupon->value, $afterTier);
-        }
+        $couponOff = $coupon ? $coupon->discountFor($afterTier) : 0;
 
         $discount = $tierOff + $couponOff;
-        $total = max(0, $subtotal - $discount);
+        $merchandise = max(0, $subtotal - $discount);
+        $shipping = $subtotal >= $settings->free_shipping_threshold ? 0 : $settings->shipping_charge;
+        $tax = $settings->tax_inclusive || $settings->tax_rate === 0
+            ? 0
+            : (int) round(($merchandise + $shipping) * ($settings->tax_rate / 100));
+        $total = $merchandise + $shipping + $tax;
         $next = collect(self::MILESTONES)->first(fn (array $milestone) => $subtotal < $milestone['amount']);
 
         return [
@@ -52,9 +54,10 @@ class CartTotals
             'coupon_code' => $coupon?->code,
             'coupon_off' => $couponOff,
             'discount' => $discount,
-            'shipping_amount' => 0,
+            'shipping_amount' => $shipping,
+            'tax_amount' => $tax,
             'free_gift' => $subtotal >= 999,
-            'free_shipping' => $subtotal >= 1200,
+            'free_shipping' => $subtotal >= $settings->free_shipping_threshold,
             'total' => $total,
             'saved' => max(0, $compareTotal - $total),
             'milestones' => array_map(fn (array $milestone) => [
@@ -72,7 +75,7 @@ class CartTotals
 
     private static function appliedCoupon(?Coupon $coupon, int $subtotal): ?Coupon
     {
-        if (! $coupon || ! $coupon->is_active || $subtotal < $coupon->min_subtotal) {
+        if (! $coupon || $coupon->rejectionReason($subtotal)) {
             return null;
         }
 

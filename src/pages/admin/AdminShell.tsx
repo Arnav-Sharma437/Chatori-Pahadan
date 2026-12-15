@@ -8,6 +8,10 @@ const links = [
   ["Categories", "/admin/categories"],
   ["Orders", "/admin/orders"],
   ["Customers", "/admin/customers"],
+  ["Coupons", "/admin/coupons"],
+  ["Banners", "/admin/banners"],
+  ["Homepage", "/admin/homepage"],
+  ["Settings", "/admin/settings"],
 ] as const;
 
 export function AdminShell() {

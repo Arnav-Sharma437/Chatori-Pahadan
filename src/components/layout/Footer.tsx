@@ -6,10 +6,23 @@ import Link from "@/components/ui/AppLink";
 import { useState, type FormEvent } from "react";
 import { Container } from "@/components/ui/Container";
 import { BRAND, FEATURED_CATEGORIES, NAV_ITEMS } from "@/lib/constants";
+import { useStorefront } from "@/components/store/StorefrontProvider";
 
 export function Footer() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const { settings, featuredCategories } = useStorefront();
+  const categories = featuredCategories.length > 0
+    ? featuredCategories.map((category) => ({
+        slug: category.slug,
+        title: category.name,
+        href: `/shop?category=${encodeURIComponent(category.slug)}`,
+      }))
+    : FEATURED_CATEGORIES.map((category) => ({
+        slug: category.slug,
+        title: category.title,
+        href: `/categories#${category.slug}`,
+      }));
 
   function handleSubscribe(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -25,8 +38,8 @@ export function Footer() {
           <div className="space-y-5 lg:col-span-5">
             <div className="inline-block rounded-2xl bg-ivory px-4 py-2.5 shadow-sm">
               <Image
-                src="/images/himswad-logo.svg"
-                alt={BRAND.name}
+                src={settings?.logo_url || "/images/himswad-logo.svg"}
+                alt={settings?.store_name || BRAND.name}
                 width={170}
                 height={58}
                 className="h-11 w-auto object-contain"
@@ -40,12 +53,15 @@ export function Footer() {
             <div className="space-y-2 text-xs text-ivory/75">
               <p className="flex items-center gap-2">
                 <MapPin className="h-3.5 w-3.5 text-mustard" aria-hidden="true" />
-                Palampur &amp; Kangra Valley, Himachal Pradesh 176061
+                {settings?.contact_address || "Palampur & Kangra Valley, Himachal Pradesh 176061"}
               </p>
               <p className="flex items-center gap-2">
                 <Mail className="h-3.5 w-3.5 text-mustard" aria-hidden="true" />
-                {BRAND.email}
+                {settings?.contact_email || BRAND.email}
               </p>
+              {settings?.contact_phone ? (
+                <p className="flex items-center gap-2">{settings.contact_phone}</p>
+              ) : null}
             </div>
           </div>
 
@@ -74,10 +90,10 @@ export function Footer() {
                 Collections
               </h3>
               <ul className="space-y-2.5 text-sm">
-                {FEATURED_CATEGORIES.map((category) => (
+                {categories.map((category) => (
                   <li key={category.slug}>
                     <Link
-                      href={`/categories#${category.slug}`}
+                      href={category.href}
                       className="text-ivory/80 transition-colors hover:text-mustard-soft"
                     >
                       {category.title}

@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use App\Models\Cart;
+use App\Models\Coupon;
 use App\Models\Order;
+use App\Models\StoreSetting;
 use App\Models\User;
 use App\Support\CartTotals;
 use Illuminate\Support\Facades\DB;
@@ -42,6 +44,20 @@ class CheckoutService
 
             $cart->unsetRelation('items');
             $summary = CartTotals::summarize($cart->fresh(['items', 'coupon']));
+            $settings = StoreSetting::current();
+            $method = $input['payment_method'];
+
+            if ($method === 'cod' && ! $settings->cod_enabled) {
+                abort(422, 'Cash on delivery is not available.');
+            }
+
+            if ($method === 'prepaid' && ! $settings->prepaid_enabled) {
+                abort(422, 'Online payment is not configured.');
+            }
+
+            if ($cart->coupon_code && $summary['coupon_code'] === null) {
+                abort(422, $cart->coupon?->rejectionReason($summary['subtotal']) ?? 'That code is not active.');
+            }
 
             $order = Order::create([
                 'user_id' => $user?->id,
@@ -60,7 +76,9 @@ class CheckoutService
                 'subtotal' => $summary['subtotal'],
                 'discount' => $summary['discount'],
                 'shipping_amount' => $summary['shipping_amount'],
+                'tax_amount' => $summary['tax_amount'],
                 'total' => $summary['total'],
+                'payment_status' => 'unpaid',
                 'notes' => $input['notes'] ?? null,
             ]);
 
@@ -80,9 +98,16 @@ class CheckoutService
 
             $order->load('items');
             $this->inventory->reserve($order);
+
+            if ($summary['coupon_code']) {
+                Coupon::query()->where('code', $summary['coupon_code'])->first()?->claim();
+            }
+
             $order->events()->create([
                 'status' => 'pending',
-                'note' => 'Order placed.',
+                'note' => $method === 'prepaid'
+                    ? 'Order placed. Prepaid payment has not been captured.'
+                    : 'Order placed. Payment is due on delivery.',
             ]);
 
             $cart->items()->delete();

@@ -5,12 +5,27 @@ import Link from "@/components/ui/AppLink";
 import { useEffect, useRef, useState } from "react";
 import { Container } from "@/components/ui/Container";
 import { CATEGORIES_DATA } from "@/data/products";
+import { useStorefront } from "@/components/store/StorefrontProvider";
 
 /**
  * Small category circles directly under the marquee.
  * Once they scroll away, the names stick beneath the menu as plain text.
  */
 export function CategoriesSection() {
+  const { featuredCategories } = useStorefront();
+  const categories = featuredCategories.length > 0
+    ? featuredCategories.map((category) => ({
+        slug: category.slug,
+        title: category.name,
+        image: category.image || "/images/hero-himalayan-pantry.jpg",
+        href: `/shop?category=${encodeURIComponent(category.slug)}`,
+      }))
+    : CATEGORIES_DATA.map((category) => ({
+        slug: category.slug,
+        title: category.title,
+        image: category.image,
+        href: `/categories#${category.slug}`,
+      }));
   const circlesRef = useRef<HTMLDivElement>(null);
   const [stuck, setStuck] = useState(false);
   const [headerHeight, setHeaderHeight] = useState(73);
@@ -48,10 +63,10 @@ export function CategoriesSection() {
             Shop by Categories
           </p>
           <div className="mt-5 flex items-start justify-center gap-6 sm:gap-10">
-            {CATEGORIES_DATA.map((category) => (
+            {categories.map((category) => (
               <Link
                 key={category.slug}
-                href={`/categories#${category.slug}`}
+                href={category.href}
                 className="group flex w-[4.75rem] flex-col items-center gap-2.5 sm:w-24"
               >
                 <span className="relative h-[4.25rem] w-[4.25rem] overflow-hidden rounded-full border border-parchment bg-cream transition-transform duration-300 group-hover:scale-105 sm:h-[4.75rem] sm:w-[4.75rem]">
@@ -78,10 +93,10 @@ export function CategoriesSection() {
           style={{ top: headerHeight }}
         >
           <Container className="flex h-11 items-center justify-center gap-8 overflow-x-auto sm:gap-12">
-            {CATEGORIES_DATA.map((category) => (
+            {categories.map((category) => (
               <Link
                 key={category.slug}
-                href={`/categories#${category.slug}`}
+                href={category.href}
                 className="shrink-0 text-sm font-medium whitespace-nowrap text-ink transition-colors hover:text-forest"
               >
                 {category.title}

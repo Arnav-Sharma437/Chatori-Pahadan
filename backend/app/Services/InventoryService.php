@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\Product;
 use Illuminate\Support\Facades\DB;
@@ -61,10 +62,18 @@ class InventoryService
 
             if ($previous !== 'cancelled' && $next === 'cancelled') {
                 $this->restore($order);
+                $this->coupon($order)?->release();
             }
 
             if ($previous === 'cancelled' && $next !== 'cancelled') {
                 $this->reserve($order);
+                $coupon = $this->coupon($order);
+                if ($coupon) {
+                    if ($coupon->rejectionReason($order->subtotal)) {
+                        abort(422, $coupon->rejectionReason($order->subtotal));
+                    }
+                    $coupon->claim();
+                }
             }
 
             $order->fill($changes);
@@ -88,5 +97,14 @@ class InventoryService
 
             return $order->load(['items', 'events']);
         });
+    }
+
+    private function coupon(Order $order): ?Coupon
+    {
+        if (! $order->coupon_code) {
+            return null;
+        }
+
+        return Coupon::query()->where('code', $order->coupon_code)->first();
     }
 }
