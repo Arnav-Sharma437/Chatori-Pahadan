@@ -77,6 +77,23 @@ jobs:
           PORT="${SERVER_PORT:-65002}"
           ssh-keyscan -p "$PORT" -H "${SERVER_HOST}" >> ~/.ssh/known_hosts 2>/dev/null || true
           chmod 644 ~/.ssh/known_hosts
+          cat > ~/.ssh/himswad-ssh << 'EOF'
+          #!/bin/bash
+          attempt=1
+          while true; do
+            if ssh -o ConnectTimeout=25 -o ConnectionAttempts=1 -o ServerAliveInterval=15 "$@"; then
+              exit 0
+            fi
+            status=$?
+            if [ "$status" -ne 255 ] || [ "$attempt" -ge 4 ]; then
+              exit "$status"
+            fi
+            echo "SSH connection attempt ${attempt} timed out. Retrying..."
+            attempt=$((attempt + 1))
+            sleep $((attempt * 5))
+          done
+          EOF
+          chmod 700 ~/.ssh/himswad-ssh
 
       - name: Resolve deployment directories
         env:
@@ -92,7 +109,7 @@ jobs:
             exit 1
           fi
 
-          PATH_OUTPUT=$(ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -p "$PORT" "${SERVER_USER}@${SERVER_HOST}" 'bash -s' << 'EOF'
+          PATH_OUTPUT=$(~/.ssh/himswad-ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -p "$PORT" "${SERVER_USER}@${SERVER_HOST}" 'bash -s' << 'EOF'
             set -euo pipefail
 
             resolve_dir() {
@@ -215,7 +232,7 @@ jobs:
             *public_html*) echo "Refusing to sync Laravel into public_html: $LARAVEL_ROOT"; exit 1 ;;
           esac
           rsync -avz \
-            -e "ssh -i $HOME/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -p $PORT" \
+            -e "$HOME/.ssh/himswad-ssh -i $HOME/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -p $PORT" \
             --exclude='.env' \
             --exclude='.env.*' \
             --exclude='.git/' \
@@ -249,7 +266,7 @@ jobs:
             *) echo "Refusing to sync the storefront to ${HIMSWAD_PUBLIC:-<empty>}"; exit 1 ;;
           esac
           rsync -avz \
-            -e "ssh -i $HOME/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -p $PORT" \
+            -e "$HOME/.ssh/himswad-ssh -i $HOME/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -p $PORT" \
             --exclude='.env' \
             --exclude='.env.*' \
             ./dist/ "${SERVER_USER}@${SERVER_HOST}:${HIMSWAD_PUBLIC}/"
@@ -280,7 +297,7 @@ jobs:
             */public_html/dev/himswad-api) ;;
             *) echo "Refusing API entry ${API_LINK:-<empty>}"; exit 1 ;;
           esac
-          LINK_OUTPUT=$(ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -p "$PORT" "${SERVER_USER}@${SERVER_HOST}" "bash -s" "$LARAVEL_ROOT" "$API_LINK" << 'EOF'
+          LINK_OUTPUT=$(~/.ssh/himswad-ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -p "$PORT" "${SERVER_USER}@${SERVER_HOST}" "bash -s" "$LARAVEL_ROOT" "$API_LINK" << 'EOF'
             set -euo pipefail
             LARAVEL_ROOT="$1"
             API_LINK="$2"
@@ -445,7 +462,7 @@ jobs:
           chmod 600 "$ENV_FILE"
 
           scp -q -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -P "$PORT" "$ENV_FILE" "${SERVER_USER}@${SERVER_HOST}:${LARAVEL_ROOT}/.env.pending"
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -p "$PORT" "${SERVER_USER}@${SERVER_HOST}" "bash -s" "$LARAVEL_ROOT" << 'EOF'
+          ~/.ssh/himswad-ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -p "$PORT" "${SERVER_USER}@${SERVER_HOST}" "bash -s" "$LARAVEL_ROOT" << 'EOF'
             set -euo pipefail
             LARAVEL_ROOT="$1"
             case "$LARAVEL_ROOT" in
@@ -502,7 +519,7 @@ jobs:
             unset ADMIN_PASSWORD
           fi
 
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -p "$PORT" "${SERVER_USER}@${SERVER_HOST}" "bash -s" "$LARAVEL_ROOT" << 'EOF'
+          ~/.ssh/himswad-ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -p "$PORT" "${SERVER_USER}@${SERVER_HOST}" "bash -s" "$LARAVEL_ROOT" << 'EOF'
             set -euo pipefail
             LARAVEL_ROOT="$1"
             case "$LARAVEL_ROOT" in
