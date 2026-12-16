@@ -100,7 +100,7 @@ const TRUST_POINTS = [
     icon: (
       <>
         <path d="M4.8 16.8c2.2-7.2 7.4-11 14.4-12.2-1.2 7-5 12.2-12.2 14.4-.8.2-1.6-.6-2.2-2.2Z" fill="currentColor" />
-        <path d="M8 15.2c2.2-2 4.8-3.6 8-4.6" stroke="#008F86" strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M8 15.2c2.2-2 4.8-3.6 8-4.6" stroke="#F8E7B0" strokeWidth="1.5" strokeLinecap="round" />
       </>
     ),
   },
