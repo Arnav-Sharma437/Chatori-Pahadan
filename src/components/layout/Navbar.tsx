@@ -84,7 +84,7 @@ export function Navbar() {
 
       {/* Sticky Glassmorphism Menu Header */}
       <header className="sticky top-0 z-40 border-b border-ink/10 bg-ivory/75 shadow-[0_4px_24px_rgba(28,24,21,0.06)] backdrop-blur-2xl supports-[backdrop-filter]:bg-ivory/65">
-        <Container className="flex h-24 items-center justify-between gap-3 sm:gap-4">
+        <Container className="flex h-20 items-center justify-between gap-3 sm:gap-4">
           <Link
             href="/"
             className="flex shrink-0 items-center"
@@ -93,11 +93,11 @@ export function Navbar() {
             <Image
               src={settings?.logo_url || "/images/himswad-logo.svg"}
               alt={settings?.store_name || BRAND.name}
-              width={400}
-              height={149}
+              width={300}
+              height={112}
               priority
               className={cn(
-                "h-auto w-[200px] object-contain",
+                "h-auto w-[150px] object-contain",
                 settings?.logo_url ? "" : "mix-blend-multiply",
               )}
             />
