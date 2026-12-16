@@ -79,19 +79,20 @@ jobs:
           chmod 644 ~/.ssh/known_hosts
           cat > ~/.ssh/himswad-ssh << 'EOF'
           #!/bin/bash
+          # Hostinger accepts SSH on IPv4. A blackholed IPv6 address uses the whole timeout.
           attempt=1
           while true; do
-            ssh -o ConnectTimeout=25 -o ConnectionAttempts=1 -o ServerAliveInterval=15 "$@"
+            ssh -4 -o ConnectTimeout=20 -o ConnectionAttempts=1 -o ServerAliveInterval=15 "$@"
             status=$?
             if [ "$status" -eq 0 ]; then
               exit 0
             fi
-            if [ "$status" -ne 255 ] || [ "$attempt" -ge 5 ]; then
+            if [ "$status" -ne 255 ] || [ "$attempt" -ge 8 ]; then
               exit "$status"
             fi
-            echo "SSH connection attempt ${attempt} timed out. Retrying..."
+            echo "SSH connection attempt ${attempt} failed with status ${status}. Retrying over IPv4..."
             attempt=$((attempt + 1))
-            sleep $((attempt * 5))
+            sleep $((attempt * 8))
           done
           EOF
           chmod 700 ~/.ssh/himswad-ssh
@@ -104,6 +105,34 @@ jobs:
         run: |
           PORT="${SERVER_PORT:-65002}"
           echo "Connecting to verify target path safety..."
+          python3 - << 'PY'
+          import os, socket
+          host = os.environ.get("SERVER_HOST", "")
+          port = int(os.environ.get("SERVER_PORT") or "65002")
+          if not host:
+              print("SSH target host is empty.")
+              raise SystemExit(0)
+          try:
+              infos = socket.getaddrinfo(host, port, socket.AF_UNSPEC, socket.SOCK_STREAM)
+          except OSError as error:
+              print(f"DNS lookup failed: {type(error).__name__}")
+              raise SystemExit(0)
+          labels = []
+          for family, _type, _proto, _canon, sockaddr in infos:
+              label = "ipv4" if family == socket.AF_INET else "ipv6" if family == socket.AF_INET6 else str(family)
+              labels.append(label)
+              sock = socket.socket(family, socket.SOCK_STREAM)
+              sock.settimeout(8)
+              try:
+                  sock.connect(sockaddr)
+                  result = "open"
+              except OSError as error:
+                  result = type(error).__name__
+              finally:
+                  sock.close()
+              print(f"{label} tcp: {result}")
+          print("resolved:", ",".join(labels))
+          PY
           if [ -z "${SERVER_HOST}" ] || [ -z "${SERVER_USER}" ]; then
             echo "SERVER_HOST or SERVER_USER is empty, so SSH would be invoked as user@ with no host and would print its usage text."
             echo "These secrets are set for Aaradhna, but this workflow did not receive them. Add SERVER_HOST, SERVER_PORT, SERVER_USER, and SSH_PRIVATE_KEY_B64 to Arnav-Sharma437/Chatori-Pahadan."
