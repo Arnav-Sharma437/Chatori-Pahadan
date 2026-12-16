@@ -81,11 +81,12 @@ jobs:
           #!/bin/bash
           attempt=1
           while true; do
-            if ssh -o ConnectTimeout=25 -o ConnectionAttempts=1 -o ServerAliveInterval=15 "$@"; then
+            ssh -o ConnectTimeout=25 -o ConnectionAttempts=1 -o ServerAliveInterval=15 "$@"
+            status=$?
+            if [ "$status" -eq 0 ]; then
               exit 0
             fi
-            status=$?
-            if [ "$status" -ne 255 ] || [ "$attempt" -ge 4 ]; then
+            if [ "$status" -ne 255 ] || [ "$attempt" -ge 5 ]; then
               exit "$status"
             fi
             echo "SSH connection attempt ${attempt} timed out. Retrying..."
