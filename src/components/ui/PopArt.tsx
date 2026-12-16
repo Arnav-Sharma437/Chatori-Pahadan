@@ -1,15 +1,6 @@
 "use client";
 
 import { motion } from "framer-motion";
-import {
-  BadgeCheck,
-  Banknote,
-  CookingPot,
-  FlaskConicalOff,
-  Sprout,
-  Truck,
-  Users,
-} from "lucide-react";
 import { cn } from "@/lib/cn";
 
 interface PopStarburstProps {
@@ -84,19 +75,19 @@ export function PopStarburst({
 }
 
 const MARQUEE_ITEMS = [
-  { icon: Users, line1: "4L+", line2: "Customers" },
-  { icon: BadgeCheck, line1: "FDA & FSSAI", line2: "Approved" },
-  { icon: Truck, line1: "Free", line2: "Shipping" },
-  { icon: Banknote, line1: "Cash on", line2: "Delivery" },
-  { icon: FlaskConicalOff, line1: "NO Chemical", line2: "Preservatives" },
-  { icon: CookingPot, line1: "Homemade", line2: "Pickles" },
-  { icon: Sprout, line1: "Himachal", line2: "Organic" },
+  { line1: "4L+", line2: "Customers" },
+  { line1: "FDA & FSSAI", line2: "Approved" },
+  { line1: "Free", line2: "Shipping" },
+  { line1: "Cash on", line2: "Delivery" },
+  { line1: "NO Chemical", line2: "Preservatives" },
+  { line1: "Homemade", line2: "Pickles" },
+  { line1: "Himachal", line2: "Organic" },
 ] as const;
 
 const MARQUEE_TRACK_REPEATS = [0, 1] as const;
 
 /**
- * Clean icon-driven marquee strip inspired by artisanal D2C trust bars (no emojis).
+ * Text-only benefits strip. The phrases scroll without icons.
  */
 export function PopMarquee({ className }: { className?: string }) {
   return (
@@ -129,18 +120,13 @@ export function PopMarquee({ className }: { className?: string }) {
           >
             {MARQUEE_TRACK_REPEATS.map((repeatIdx) =>
               MARQUEE_ITEMS.map((item) => {
-                const Icon = item.icon;
                 const isDuplicate = halfIdx === 1 || repeatIdx > 0;
                 return (
                   <div
                     key={`${halfIdx}-${repeatIdx}-${item.line1}-${item.line2}`}
                     aria-hidden={isDuplicate || undefined}
-                    className="inline-flex shrink-0 items-center gap-3 text-white sm:gap-3.5"
+                    className="inline-flex shrink-0 items-center text-white"
                   >
-                    <Icon
-                      className="h-6 w-6 shrink-0 stroke-[1.7] text-white sm:h-7 sm:w-7"
-                      aria-hidden="true"
-                    />
                     <div className="flex flex-col leading-tight">
                       <span className="font-display text-xs font-semibold tracking-wide text-white sm:text-sm">
                         {item.line1}{" "}
