@@ -71,26 +71,23 @@ export function CategoriesSection() {
     <>
       <section ref={circlesRef} className="border-b border-parchment bg-ivory py-7 sm:py-8">
         <Container>
-          <p className="text-center text-[11px] font-semibold tracking-[0.2em] text-ink-muted uppercase">
-            Shop by Categories
-          </p>
-          <div className="mt-5 flex items-start justify-center gap-6 sm:gap-10">
+          <div className="flex items-start justify-center gap-8 sm:gap-12">
             {categories.map((category) => (
               <Link
                 key={category.slug}
                 href={category.href}
-                className="group flex w-[4.75rem] flex-col items-center gap-2.5 sm:w-24"
+                className="group flex w-24 flex-col items-center gap-3 sm:w-28"
               >
-                <span className="relative h-[4.25rem] w-[4.25rem] overflow-hidden rounded-full border border-parchment bg-cream transition-transform duration-300 group-hover:scale-105 sm:h-[4.75rem] sm:w-[4.75rem]">
+                <span className="relative h-24 w-24 overflow-hidden rounded-full border border-parchment bg-cream transition-transform duration-300 group-hover:scale-105 sm:h-28 sm:w-28">
                   <Image
                     src={category.image}
                     alt=""
                     fill
-                    sizes="76px"
+                    sizes="112px"
                     className="object-cover"
                   />
                 </span>
-                <span className="text-center text-xs leading-snug font-medium text-ink transition-colors group-hover:text-forest sm:text-[13px]">
+                <span className="text-center text-sm leading-snug font-medium text-ink transition-colors group-hover:text-forest">
                   {category.title}
                 </span>
               </Link>
