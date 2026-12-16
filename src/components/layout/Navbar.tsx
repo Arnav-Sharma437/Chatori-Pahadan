@@ -84,7 +84,7 @@ export function Navbar() {
       </div>
 
       {/* Sticky Glassmorphism Menu Header */}
-      <header className="sticky top-0 z-40 border-b border-ink/10 bg-ivory/75 shadow-[0_4px_24px_rgba(28,24,21,0.06)] backdrop-blur-2xl supports-[backdrop-filter]:bg-ivory/65">
+      <header className="sticky top-0 z-40 border-b border-ink/10 bg-white shadow-[0_4px_24px_rgba(28,24,21,0.06)]">
         <Container className="flex h-20 items-center justify-between gap-3 sm:gap-4">
           <Link
             href="/"
@@ -337,7 +337,7 @@ export function Navbar() {
 
         {/* Mobile Drawer */}
         {mobileOpen ? (
-          <div className="border-t border-parchment bg-ivory/95 backdrop-blur-xl xl:hidden">
+          <div className="border-t border-parchment bg-white xl:hidden">
             <Container className="flex flex-col gap-3 py-4">
               <form
                 onSubmit={handleSearchSubmit}

@@ -34,7 +34,9 @@ concurrency:
 jobs:
   deploy:
     name: Build and deploy HimSwad
-    runs-on: ubuntu-latest
+    # Hostinger's SSH port accepts this network and times out GitHub's standard
+    # x64 runner addresses. ARM runners come from a different address pool.
+    runs-on: ubuntu-24.04-arm
 
     steps:
       - name: Checkout code
@@ -87,12 +89,12 @@ jobs:
             if [ "$status" -eq 0 ]; then
               exit 0
             fi
-            if [ "$status" -ne 255 ] || [ "$attempt" -ge 8 ]; then
+            if [ "$status" -ne 255 ] || [ "$attempt" -ge 4 ]; then
               exit "$status"
             fi
             echo "SSH connection attempt ${attempt} failed with status ${status}. Retrying over IPv4..."
             attempt=$((attempt + 1))
-            sleep $((attempt * 8))
+            sleep 15
           done
           EOF
           chmod 700 ~/.ssh/himswad-ssh
