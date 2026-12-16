@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 interface PopStarburstProps {
@@ -74,74 +75,109 @@ export function PopStarburst({
   );
 }
 
-const MARQUEE_ITEMS = [
-  { line1: "4L+", line2: "Customers" },
-  { line1: "FDA & FSSAI", line2: "Approved" },
-  { line1: "Free", line2: "Shipping" },
-  { line1: "Cash on", line2: "Delivery" },
-  { line1: "NO Chemical", line2: "Preservatives" },
-  { line1: "Homemade", line2: "Pickles" },
-  { line1: "Himachal", line2: "Organic" },
-] as const;
+function TrustIcon({ children, tone }: { children: ReactNode; tone: "solid" | "sand" | "peach" }) {
+  const circle =
+    tone === "solid"
+      ? "bg-[#008F86] text-white"
+      : tone === "sand"
+        ? "bg-[#F8E7B0] text-[#008F86]"
+        : "bg-[#F6DCC0] text-[#008F86]";
 
-const MARQUEE_TRACK_REPEATS = [0, 1] as const;
+  return (
+    <span className={cn("grid h-14 w-14 shrink-0 place-items-center rounded-full", circle)}>
+      <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" aria-hidden="true">
+        {children}
+      </svg>
+    </span>
+  );
+}
+
+const TRUST_POINTS = [
+  {
+    title: "100% Natural",
+    detail: "No artificial preservatives",
+    tone: "solid" as const,
+    icon: (
+      <>
+        <path d="M4.8 16.8c2.2-7.2 7.4-11 14.4-12.2-1.2 7-5 12.2-12.2 14.4-.8.2-1.6-.6-2.2-2.2Z" fill="currentColor" />
+        <path d="M8 15.2c2.2-2 4.8-3.6 8-4.6" stroke="#008F86" strokeWidth="1.5" strokeLinecap="round" />
+      </>
+    ),
+  },
+  {
+    title: "Himachali Origin",
+    detail: "Sourced from local farmers",
+    tone: "sand" as const,
+    icon: (
+      <path
+        d="M2.5 18.5 8.2 8.2l4 5.6L15.6 7.4 21.5 18.5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+    ),
+  },
+  {
+    title: "Sustainable",
+    detail: "People & planet friendly",
+    tone: "solid" as const,
+    icon: (
+      <>
+        <path
+          fill="currentColor"
+          d="M7.2 14.2c.1 3.4 2.2 5.4 4.8 5.4s4.7-2 4.8-5.4H7.2Z"
+        />
+        <path
+          fill="currentColor"
+          d="M5.1 13.6c-.8-1.6.1-3.2 1.8-3.1.5 0 .9.2 1.2.6.2-1.5.8-2.6 1.8-2.6.7 0 1.2.6 1.4 1.5.3-1.6 1-2.6 1.9-2.6.9 0 1.5 1.1 1.6 2.6.4-.3.9-.5 1.4-.4 1.5.2 2.2 1.8 1.5 3.2l-1.2 2.2H6.2l-1.1-1.4Z"
+        />
+        <path d="M12 8.6V5.2" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" />
+        <path d="M12 6.4c1.4 0 2.2-.7 2.6-1.8-1 .3-1.8.8-2.3 1.6M12 6.8c-1.2-.1-1.9-.7-2.3-1.6.8.3 1.5.8 2 1.5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
+      </>
+    ),
+  },
+  {
+    title: "Traditional Recipes",
+    detail: "Authentic Himachali taste",
+    tone: "peach" as const,
+    icon: (
+      <path
+        d="M12 19.2s-6.4-3.7-6.4-8A3.6 3.6 0 0 1 12 8.2a3.6 3.6 0 0 1 6.4 3c0 4.3-6.4 8-6.4 8Z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+    ),
+  },
+];
 
 /**
- * Text-only benefits strip. The phrases scroll without icons.
+ * Static trust row that replaces the scrolling benefits marquee.
  */
 export function PopMarquee({ className }: { className?: string }) {
   return (
-    <div
+    <section
       aria-label="Store highlights and benefits"
-      className={cn(
-        "relative w-full overflow-hidden border-y border-white/10 bg-ink py-3.5 text-white select-none sm:py-4",
-        className
-      )}
+      className={cn("border-y border-[#008F86]/10 bg-[#faf6ef]", className)}
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-ink to-transparent sm:w-16"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-ink to-transparent sm:w-16"
-      />
-
-      <motion.div
-        animate={{ x: ["0%", "-50%"] }}
-        transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
-        className="flex w-max items-center whitespace-nowrap will-change-transform"
-      >
-        {[0, 1].map((halfIdx) => (
-          <div
-            key={halfIdx}
-            aria-hidden={halfIdx === 1}
-            className="flex shrink-0 items-center gap-10 pr-10 sm:gap-14 sm:pr-14 lg:gap-16 lg:pr-16"
-          >
-            {MARQUEE_TRACK_REPEATS.map((repeatIdx) =>
-              MARQUEE_ITEMS.map((item) => {
-                const isDuplicate = halfIdx === 1 || repeatIdx > 0;
-                return (
-                  <div
-                    key={`${halfIdx}-${repeatIdx}-${item.line1}-${item.line2}`}
-                    aria-hidden={isDuplicate || undefined}
-                    className="inline-flex shrink-0 items-center text-white"
-                  >
-                    <div className="flex flex-col leading-tight">
-                      <span className="font-display text-xs font-semibold tracking-wide text-white sm:text-sm">
-                        {item.line1}{" "}
-                      </span>
-                      <span className="font-display text-xs font-semibold tracking-wide text-white/95 sm:text-sm">
-                        {item.line2}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })
+      <ul className="mx-auto grid max-w-[1440px] gap-5 px-5 py-5 sm:grid-cols-2 sm:px-8 lg:grid-cols-4 lg:gap-0 lg:px-12">
+        {TRUST_POINTS.map((point, index) => (
+          <li
+            key={point.title}
+            className={cn(
+              "flex items-center gap-3.5 lg:px-6",
+              index > 0 && "lg:border-l lg:border-[#008F86]/15",
             )}
-          </div>
+          >
+            <TrustIcon tone={point.tone}>{point.icon}</TrustIcon>
+            <div className="min-w-0">
+              <p className="font-display text-sm font-semibold text-[#008F86] sm:text-base">{point.title}</p>
+              <p className="text-xs text-[#3a3a3a] sm:text-sm">{point.detail}</p>
+            </div>
+          </li>
         ))}
-      </motion.div>
-    </div>
+      </ul>
+    </section>
   );
 }
