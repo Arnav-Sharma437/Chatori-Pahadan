@@ -159,7 +159,7 @@ export function PopMarquee({ className }: { className?: string }) {
   return (
     <section
       aria-label="Store highlights and benefits"
-      className={cn("border-y border-[#008F86]/10 bg-[#faf6ef]", className)}
+      className={cn("border-y border-[#008F86]/10 bg-[#ffffff]", className)}
     >
       <ul className="mx-auto grid max-w-[1440px] gap-5 px-5 py-5 sm:grid-cols-2 sm:px-8 lg:grid-cols-4 lg:gap-0 lg:px-12">
         {TRUST_POINTS.map((point, index) => (
@@ -172,7 +172,7 @@ export function PopMarquee({ className }: { className?: string }) {
           >
             <TrustIcon tone={point.tone}>{point.icon}</TrustIcon>
             <div className="min-w-0">
-              <p className="font-display text-sm font-semibold text-[#008F86] sm:text-base">{point.title}</p>
+              <p className="font-display text-sm font-semibold text-[#000000] sm:text-base">{point.title}</p>
               <p className="text-xs text-[#3a3a3a] sm:text-sm">{point.detail}</p>
             </div>
           </li>
