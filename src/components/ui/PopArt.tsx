@@ -78,10 +78,10 @@ export function PopStarburst({
 function TrustIcon({ children, tone }: { children: ReactNode; tone: "solid" | "sand" | "peach" }) {
   const circle =
     tone === "solid"
-      ? "bg-[#008F86] text-white"
+      ? "bg-[#F8E7B0] text-white"
       : tone === "sand"
-        ? "bg-[#F8E7B0] text-[#008F86]"
-        : "bg-[#F6DCC0] text-[#008F86]";
+        ? "bg-[#F8E7B0] text-[#000000]"
+        : "bg-[#F8E7B0] text-[#000000]";
 
   return (
     <span className={cn("grid h-14 w-14 shrink-0 place-items-center rounded-full", circle)}>
