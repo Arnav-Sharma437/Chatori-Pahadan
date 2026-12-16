@@ -187,7 +187,3 @@ body {
 .admin-app ul.divide-y {
   overflow: hidden;
 }
-
-.mx-auto.w-full.max-w-\[1440px\].px-5.sm\:px-8.lg\:px-12.flex.h-16.items-center.justify-between.gap-4.sm\:h-18 img {
-width: 200px
-}
