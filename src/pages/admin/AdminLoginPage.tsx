@@ -31,7 +31,7 @@ export function AdminLoginPage() {
     <main className="admin-app grid min-h-screen bg-[#1c1714] lg:grid-cols-[1.1fr_0.9fr]">
       <section className="hidden flex-col justify-between p-12 text-[#f6f1ea] lg:flex">
         <div className="flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-xl bg-[#b81414] font-display text-xl font-semibold">H</span>
+          <span className="grid h-11 w-11 place-items-center rounded-xl bg-[#008F86] font-display text-xl font-semibold">H</span>
           <p className="font-display text-2xl font-semibold">HimSwad</p>
         </div>
         <div>

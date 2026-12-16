@@ -12,6 +12,7 @@ export function Footer() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
   const { settings, featuredCategories } = useStorefront();
+  const footerLogo = settings?.footer_logo_url || settings?.logo_url || "";
   const categories = featuredCategories.length > 0
     ? featuredCategories.map((category) => ({
         slug: category.slug,
@@ -36,15 +37,17 @@ export function Footer() {
       <Container className="py-16">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-5">
-            <div className="inline-block rounded-2xl bg-ivory px-4 py-2.5 shadow-sm">
-              <Image
-                src={settings?.footer_logo_url || settings?.logo_url || "/images/himswad-logo.svg"}
-                alt={settings?.store_name || BRAND.name}
-                width={300}
-                height={112}
-                className="h-auto w-[150px] object-contain"
-              />
-            </div>
+            {footerLogo ? (
+              <div className="inline-block rounded-2xl bg-ivory px-4 py-2.5 shadow-sm">
+                <Image
+                  src={footerLogo}
+                  alt={settings?.store_name || BRAND.name}
+                  width={340}
+                  height={128}
+                  className="h-auto w-[170px] object-contain"
+                />
+              </div>
+            ) : null}
 
             <p className="max-w-md text-sm leading-relaxed text-ivory/80">
               {BRAND.description}

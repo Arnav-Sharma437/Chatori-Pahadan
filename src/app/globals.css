@@ -8,18 +8,18 @@
   --bg-cream: #f4eee1;
   --border-parchment: #e5dcc9;
 
-  --ink-primary: #1f1712;
-  --ink-muted: #5c4b3f;
+  --ink-primary: #000000;
+  --ink-muted: #3a3a3a;
 
-  /* HimSwad Logo Palette: Vibrant Chilli Red, Golden Sun, Pine Leaf Green */
-  --accent-chilli: #b81414;
-  --accent-chilli-dark: #8e0e0e;
+  /* Primary #008F86. Secondary #F7BC05, #EABD6C, and #000000. */
+  --accent-chilli: #008f86;
+  --accent-chilli-dark: #006e68;
 
-  --accent-mustard: #f2a900;
-  --accent-mustard-soft: #fde6a6;
+  --accent-mustard: #f7bc05;
+  --accent-mustard-soft: #eabd6c;
 
-  --accent-forest: #2b611a;
-  --accent-forest-muted: #3e7a2b;
+  --accent-forest: #008f86;
+  --accent-forest-muted: #006e68;
 }
 
 @theme inline {
@@ -53,9 +53,9 @@ body {
   overflow-x: clip;
   background-color: var(--bg-ivory);
   background-image:
-    radial-gradient(circle at 12% 10%, rgba(212, 150, 34, 0.12), transparent 36%),
-    radial-gradient(circle at 88% 28%, rgba(158, 31, 27, 0.08), transparent 40%),
-    radial-gradient(circle at 20% 75%, rgba(34, 63, 43, 0.08), transparent 42%);
+    radial-gradient(circle at 12% 10%, rgba(247, 188, 5, 0.16), transparent 36%),
+    radial-gradient(circle at 88% 28%, rgba(0, 143, 134, 0.1), transparent 40%),
+    radial-gradient(circle at 20% 75%, rgba(234, 189, 108, 0.18), transparent 42%);
   color: var(--ink-primary);
   font-family: var(--font-sans);
   text-rendering: optimizeLegibility;
@@ -74,7 +74,7 @@ body {
 }
 
 .bg-halftone-mustard {
-  background-image: radial-gradient(rgba(212, 150, 34, 0.25) 2.5px, transparent 2.5px);
+  background-image: radial-gradient(rgba(247, 188, 5, 0.28) 2.5px, transparent 2.5px);
   background-size: 16px 16px;
 }
 
@@ -139,8 +139,8 @@ body {
 .admin-app select:focus,
 .admin-app textarea:focus {
   outline: none;
-  border-color: #2b611a;
-  box-shadow: 0 0 0 3px rgba(43, 97, 26, 0.12);
+  border-color: #008f86;
+  box-shadow: 0 0 0 3px rgba(0, 143, 134, 0.16);
 }
 
 .admin-app input[type="file"] {

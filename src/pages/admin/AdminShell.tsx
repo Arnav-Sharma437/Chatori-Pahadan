@@ -117,7 +117,7 @@ export function AdminShell() {
       >
         <div className="flex items-center justify-between px-5 pt-5 pb-4">
           <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#b81414] font-display text-lg font-semibold text-white">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#008F86] font-display text-lg font-semibold text-white">
               H
             </span>
             <div>

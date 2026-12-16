@@ -26,6 +26,7 @@ export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { settings, offer } = useStorefront();
+  const logoSrc = settings?.logo_url || "";
   const [mobileOpen, setMobileOpen] = useState(false);
   const [offersOpen, setOffersOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -87,20 +88,19 @@ export function Navbar() {
         <Container className="flex h-20 items-center justify-between gap-3 sm:gap-4">
           <Link
             href="/"
-            className="flex shrink-0 items-center"
+            className="flex w-[170px] shrink-0 items-center"
             onClick={() => setMobileOpen(false)}
           >
-            <Image
-              src={settings?.logo_url || "/images/himswad-logo.svg"}
-              alt={settings?.store_name || BRAND.name}
-              width={300}
-              height={112}
-              priority
-              className={cn(
-                "h-auto w-[170px] object-contain",
-                settings?.logo_url ? "" : "mix-blend-multiply",
-              )}
-            />
+            {logoSrc ? (
+              <Image
+                src={logoSrc}
+                alt={settings?.store_name || BRAND.name}
+                width={340}
+                height={139}
+                priority
+                className="h-auto w-[170px] object-contain object-left"
+              />
+            ) : null}
           </Link>
 
           {/* Desktop Navigation: Home, About, Shop, Super Save Offers, Best Seller Combo, Blog, Contact */}
@@ -149,7 +149,7 @@ export function Navbar() {
                 aria-expanded={offersOpen}
                 className={cn(
                   "inline-flex items-center gap-1 py-2 text-sm font-medium transition-colors",
-                  offersOpen ? "text-[#9E6B16]" : "text-ink hover:text-[#9E6B16]"
+                  offersOpen ? "text-forest" : "text-ink hover:text-forest"
                 )}
               >
                 <span>Super Save Offers</span>
@@ -186,7 +186,7 @@ export function Navbar() {
                               Save 10% on curated mountain jars
                             </p>
                           </div>
-                          <span className="shrink-0 rounded-full bg-cream px-3 py-1 text-xs font-semibold text-[#9E6B16]">
+                          <span className="shrink-0 rounded-full bg-cream px-3 py-1 text-xs font-semibold text-forest">
                             10% OFF
                           </span>
                         </Link>
@@ -204,7 +204,7 @@ export function Navbar() {
                               Free pan-India delivery above ₹999
                             </p>
                           </div>
-                          <span className="shrink-0 rounded-full bg-cream px-3 py-1 text-xs font-semibold text-[#9E6B16]">
+                          <span className="shrink-0 rounded-full bg-cream px-3 py-1 text-xs font-semibold text-forest">
                             FREE SHIP
                           </span>
                         </Link>
@@ -212,7 +212,7 @@ export function Navbar() {
                         <Link
                           href="/shop"
                           onClick={() => setOffersOpen(false)}
-                          className="inline-flex items-center justify-between border-t border-parchment px-2 pt-3 text-xs font-semibold text-[#9E6B16] hover:underline"
+                          className="inline-flex items-center justify-between border-t border-parchment px-2 pt-3 text-xs font-semibold text-forest hover:underline"
                         >
                           <span>View All Offers</span>
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
