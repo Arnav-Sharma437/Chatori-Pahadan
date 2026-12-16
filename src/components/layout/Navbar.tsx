@@ -97,7 +97,7 @@ export function Navbar() {
               height={112}
               priority
               className={cn(
-                "h-auto w-[150px] object-contain",
+                "h-auto w-[170px] object-contain",
                 settings?.logo_url ? "" : "mix-blend-multiply",
               )}
             />
