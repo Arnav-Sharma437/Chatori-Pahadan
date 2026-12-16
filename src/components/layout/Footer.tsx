@@ -40,9 +40,9 @@ export function Footer() {
               <Image
                 src={settings?.footer_logo_url || settings?.logo_url || "/images/himswad-logo.svg"}
                 alt={settings?.store_name || BRAND.name}
-                width={170}
-                height={58}
-                className="h-11 w-auto object-contain"
+                width={400}
+                height={149}
+                className="h-auto w-[200px] object-contain"
               />
             </div>
 
