@@ -165,7 +165,37 @@ export function ProductDetailView({
         <Container className="relative z-10">
           <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
             {/* Left: Large Image Gallery + Thumbnails */}
-            <div className="space-y-4 lg:col-span-6">
+            <div className="flex items-start gap-3 lg:col-span-6">
+              {product.gallery_images.length > 0 ? (
+                <div className="flex max-h-[640px] w-14 shrink-0 flex-col gap-2 overflow-y-auto sm:w-16">
+                  {product.gallery_images.map((img, idx) => {
+                    const isActive = idx === activeImageIdx;
+                    return (
+                      <button
+                        key={`${img}-${idx}`}
+                        type="button"
+                        onClick={() => setActiveImageIdx(idx)}
+                        aria-label={`View image ${idx + 1} of ${product.name}`}
+                        className={cn(
+                          "relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border bg-cream sm:h-16 sm:w-16",
+                          isActive
+                            ? "border-chilli ring-2 ring-chilli/30"
+                            : "border-parchment opacity-80 hover:border-forest/40 hover:opacity-100"
+                        )}
+                      >
+                        <Image
+                          src={img}
+                          alt=""
+                          fill
+                          sizes="64px"
+                          className="object-contain"
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
+              <div className="min-w-0 flex-1 space-y-4">
               <div className="relative aspect-square w-full overflow-hidden rounded-3xl border border-parchment bg-cream shadow-lg">
                 <AnimatePresence mode="wait">
                   <motion.div
@@ -199,34 +229,14 @@ export function ProductDetailView({
                   </span>
                 ) : null}
               </div>
-
-              {/* Thumbnails */}
-              <div className="grid grid-cols-3 gap-4">
-                {product.gallery_images.map((img, idx) => {
-                  const isActive = idx === activeImageIdx;
-                  return (
-                    <button
-                      key={`${img}-${idx}`}
-                      type="button"
-                      onClick={() => setActiveImageIdx(idx)}
-                      aria-label={`View image ${idx + 1} of ${product.name}`}
-                      className={cn(
-                        "relative aspect-[4/3] overflow-hidden rounded-2xl border transition-all",
-                        isActive
-                          ? "border-chilli ring-2 ring-chilli/30"
-                          : "border-parchment opacity-75 hover:border-forest/40 hover:opacity-100"
-                      )}
-                    >
-                      <Image
-                        src={img}
-                        alt={`${product.name} view ${idx + 1}`}
-                        fill
-                        sizes="180px"
-                        className="object-contain bg-cream"
-                      />
-                    </button>
-                  );
-                })}
+              {product.video_url ? (
+                <video
+                  src={product.video_url}
+                  controls
+                  playsInline
+                  className="w-full rounded-2xl bg-ink"
+                />
+              ) : null}
               </div>
             </div>
 

@@ -11,6 +11,7 @@ interface ApiProduct {
   origin: string;
   heat_level: number;
   image: string;
+  video_url?: string | null;
   badge: string | null;
   shelf_life: string | null;
   tasting_notes: string[];
@@ -63,6 +64,7 @@ function mapProduct(product: ApiProduct): ShopProduct {
       compareAtPrice: variant.compare_at_price ?? undefined,
     })),
     image_url: product.image,
+    video_url: product.video_url || null,
     gallery_images: product.gallery_images.length > 0 ? product.gallery_images : [product.image],
     badge: product.badge ?? undefined,
     tasting_notes: product.tasting_notes ?? [],

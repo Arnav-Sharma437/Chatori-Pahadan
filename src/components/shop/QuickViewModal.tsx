@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Check, Clock, Flame, Heart, MapPin, Plus, X } from "lucide-react";
+import { ArrowRight, Check, Clock, Flame, Heart, Plus, X } from "lucide-react";
 import Image from "@/components/ui/AppImage";
 import Link from "@/components/ui/AppLink";
 import { useEffect, useState } from "react";
@@ -109,10 +109,6 @@ export function QuickViewModal({
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center gap-2.5 pr-10">
                   <Badge tone="forest">{product.category}</Badge>
-                  <span className="inline-flex items-center gap-1 font-mono text-xs text-ink-muted">
-                    <MapPin className="h-3.5 w-3.5 text-chilli" aria-hidden="true" />
-                    {product.origin}
-                  </span>
                   {product.heat_level > 0 ? (
                     <span className="inline-flex items-center gap-0.5 rounded-full bg-chilli/10 px-2.5 py-0.5 text-chilli">
                       {Array.from({ length: product.heat_level }).map((_, i) => (

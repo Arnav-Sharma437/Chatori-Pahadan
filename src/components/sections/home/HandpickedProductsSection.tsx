@@ -47,7 +47,7 @@ export function HandpickedProductsSection() {
               {section?.title || "Handpicked Products"}
             </h2>
             <p className="text-sm text-ink-muted sm:text-base">
-              Special Product For You
+              {section?.description || "Special Product For You"}
             </p>
           </div>
 

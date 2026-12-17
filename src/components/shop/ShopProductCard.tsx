@@ -128,11 +128,7 @@ export function ShopProductCard({
 
       {/* Details */}
       <div className="flex flex-1 flex-col pt-2">
-        <p className="text-[10px] font-semibold tracking-[0.16em] text-forest uppercase">
-          {product.origin}
-        </p>
-
-        <Link href={`/shop/${product.slug}`} className="mt-1 block text-left">
+        <Link href={`/shop/${product.slug}`} className="block text-left">
           <h3 className="font-display text-base leading-tight font-semibold text-ink">
             {product.name}
           </h3>

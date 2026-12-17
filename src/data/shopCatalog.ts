@@ -34,6 +34,7 @@ export interface ShopProduct {
   weight: string;
   variants: ProductVariant[];
   image_url: string;
+  video_url?: string | null;
   gallery_images: string[];
   badge?: string;
   tasting_notes: string[];

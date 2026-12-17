@@ -18,6 +18,7 @@ use Illuminate\Http\Request;
     'origin',
     'heat_level',
     'image',
+    'video_url',
     'badge',
     'shelf_life',
     'tasting_notes',

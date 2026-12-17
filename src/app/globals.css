@@ -179,8 +179,17 @@ img {
 
 header img,
 footer img,
-.banner-bleed img {
+.banner-bleed img,
+.journey-scene img {
   border-radius: 0;
+}
+
+a[href],
+button:not(:disabled),
+[role="button"],
+[role="tab"],
+summary {
+  cursor: pointer;
 }
 
 /* Subtle artisanal dot-grain texture */

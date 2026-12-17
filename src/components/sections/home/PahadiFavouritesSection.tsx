@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { Container } from "@/components/ui/Container";
+import { useStorefront } from "@/components/store/StorefrontProvider";
 import type { ShopProduct } from "@/data/shopCatalog";
 import { fetchStoreProducts } from "@/lib/storeApi";
 import { cn } from "@/lib/cn";
@@ -41,6 +42,8 @@ function toCard(product: ShopProduct): Product {
  * Tabbed favourites grid placed under the mountain story, reusing ProductCard.
  */
 export function PahadiFavouritesSection() {
+  const { sections } = useStorefront();
+  const section = sections.find((item) => item.key === "favourites");
   const [activeTab, setActiveTab] = useState<FavouriteTabId>("featured");
   const [loaded, setLoaded] = useState(false);
   const [groups, setGroups] = useState<Record<FavouriteTabId, Product[]>>({
@@ -72,10 +75,10 @@ export function PahadiFavouritesSection() {
       <Container className="space-y-10 sm:space-y-12">
         <ScrollReveal className="space-y-2 text-center">
           <h2 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-            Our Pahadi Favourites
+            {section?.title || "Our Pahadi Favourites"}
           </h2>
           <p className="text-sm text-ink-muted sm:text-base">
-            Authentic Flavours From The Hills
+            {section?.description || "Authentic Flavours From The Hills"}
           </p>
         </ScrollReveal>
 

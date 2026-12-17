@@ -21,6 +21,7 @@ class ProductResource extends JsonResource
             'origin' => $this->origin,
             'heat_level' => $this->heat_level,
             'image' => $this->image,
+            'video_url' => $this->video_url,
             'badge' => $this->badge,
             'shelf_life' => $this->shelf_life,
             'tasting_notes' => $this->tasting_notes ?? [],

@@ -60,6 +60,7 @@ export function ProductFormPage() {
   const [featured, setFeatured] = useState(false);
   const [bestseller, setBestseller] = useState(false);
   const [images, setImages] = useState<string[]>([]);
+  const [video, setVideo] = useState("");
   const [variants, setVariants] = useState<VariantInput[]>([emptyVariant()]);
   const [tastingNotes, setTastingNotes] = useState<string[]>(DEFAULT_TASTING_NOTES);
   const [ingredients, setIngredients] = useState<string[]>(DEFAULT_INGREDIENTS);
@@ -87,6 +88,7 @@ export function ProductFormPage() {
       is_bestseller: boolean;
       category: { slug: string } | null;
       gallery_images: string[];
+      video_url: string | null;
       variants: Array<{ weight: string; price: number; compare_at_price: number | null }>;
       tasting_notes: string[];
       ingredients: string[];
@@ -103,6 +105,7 @@ export function ProductFormPage() {
       setBestseller(product.is_bestseller);
       setCategory(product.category?.slug ?? "");
       setImages(product.gallery_images ?? []);
+      setVideo(product.video_url ?? "");
       setVariants(product.variants.map((variant) => ({
         weight: variant.weight,
         regular: String(variant.compare_at_price ?? variant.price),
@@ -121,6 +124,14 @@ export function ProductFormPage() {
     setImages((current) => [...current, result.url]);
   }
 
+  async function uploadVideo(file: File) {
+    const form = new FormData();
+    form.set("video", file);
+    form.set("folder", "products");
+    const result = await adminFetch<{ url: string }>("/admin/uploads", { method: "POST", body: form });
+    setVideo(result.url);
+  }
+
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     setPending(true);
@@ -133,6 +144,7 @@ export function ProductFormPage() {
         sku: sku || null,
         description,
         image: images[0],
+        video_url: video || null,
         gallery_images: images,
         stock_quantity: Number(stock),
         status,
@@ -251,6 +263,20 @@ export function ProductFormPage() {
             </figure>
           ))}
         </div>
+      </fieldset>
+      <fieldset className="space-y-3 rounded-2xl border border-parchment bg-white p-4">
+        <legend className="px-2 text-sm font-semibold">Product video</legend>
+        <p className="text-xs text-ink-muted">Optional. MP4, WEBM, or MOV. It plays on the product page under the photos.</p>
+        <input type="file" accept="video/mp4,video/webm,video/quicktime" onChange={(event) => {
+          const file = event.target.files?.[0];
+          if (file) uploadVideo(file).catch((caught) => setError(caught instanceof Error ? caught.message : "Video upload failed."));
+        }} />
+        {video ? (
+          <div className="space-y-2">
+            <video src={video} controls className="max-h-48 w-full rounded-xl bg-ink" />
+            <button type="button" className="text-xs text-chilli" onClick={() => setVideo("")}>Remove video</button>
+          </div>
+        ) : null}
       </fieldset>
       {error ? <p className="text-sm text-chilli">{error}</p> : null}
       <div className="flex flex-wrap gap-3">
