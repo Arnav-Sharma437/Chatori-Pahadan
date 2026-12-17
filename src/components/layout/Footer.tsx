@@ -5,7 +5,7 @@ import Image from "@/components/ui/AppImage";
 import Link from "@/components/ui/AppLink";
 import { useState, type FormEvent } from "react";
 import { Container } from "@/components/ui/Container";
-import { BRAND, FEATURED_CATEGORIES, NAV_ITEMS } from "@/lib/constants";
+import { BRAND, NAV_ITEMS } from "@/lib/constants";
 import { useStorefront } from "@/components/store/StorefrontProvider";
 
 const SOCIAL_LINKS = [
@@ -46,17 +46,11 @@ export function Footer() {
   const { settings, featuredCategories } = useStorefront();
   const footerLogo = settings?.footer_logo_url || settings?.logo_url || "";
   const storeName = settings?.store_name || BRAND.name;
-  const categories = featuredCategories.length > 0
-    ? featuredCategories.map((category) => ({
-        slug: category.slug,
-        title: category.name,
-        href: `/shop?category=${encodeURIComponent(category.slug)}`,
-      }))
-    : FEATURED_CATEGORIES.map((category) => ({
-        slug: category.slug,
-        title: category.title,
-        href: `/categories#${category.slug}`,
-      }));
+  const categories = featuredCategories.map((category) => ({
+    slug: category.slug,
+    title: category.name,
+    href: `/shop?category=${encodeURIComponent(category.slug)}`,
+  }));
 
   function handleSubscribe(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -138,23 +132,25 @@ export function Footer() {
               </ul>
             </div>
 
-            <div className="space-y-4">
-              <h3 className="text-sm font-semibold tracking-[0.16em] text-mustard uppercase">
-                Collections
-              </h3>
-              <ul className="space-y-2.5 text-sm">
-                {categories.map((category) => (
-                  <li key={category.slug}>
-                    <Link
-                      href={category.href}
-                      className="text-white transition-colors hover:text-mustard"
-                    >
-                      {category.title}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {categories.length > 0 ? (
+              <div className="space-y-4">
+                <h3 className="text-sm font-semibold tracking-[0.16em] text-mustard uppercase">
+                  Collections
+                </h3>
+                <ul className="space-y-2.5 text-sm">
+                  {categories.map((category) => (
+                    <li key={category.slug}>
+                      <Link
+                        href={category.href}
+                        className="text-white transition-colors hover:text-mustard"
+                      >
+                        {category.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </div>
 
           <div className="space-y-4 lg:col-span-3">

@@ -1,25 +1,139 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "ZT Hakimi";
+  src: url("../fonts/ZTHakimi-Hairline.otf") format("opentype");
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ZT Hakimi";
+  src: url("../fonts/ZTHakimi-HairlineItalic.otf") format("opentype");
+  font-weight: 100;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ZT Hakimi";
+  src: url("../fonts/ZTHakimi-ExtraLight.otf") format("opentype");
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ZT Hakimi";
+  src: url("../fonts/ZTHakimi-ExtraLightItalic.otf") format("opentype");
+  font-weight: 200;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ZT Hakimi";
+  src: url("../fonts/ZTHakimi-DemiBold.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ZT Hakimi";
+  src: url("../fonts/ZTHakimi-Italic.otf") format("opentype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ZT Hakimi";
+  src: url("../fonts/ZTHakimi-DemiBold.otf") format("opentype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ZT Hakimi";
+  src: url("../fonts/ZTHakimi-DemiBoldItalic.otf") format("opentype");
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ZT Hakimi";
+  src: url("../fonts/ZTHakimi-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ZT Hakimi";
+  src: url("../fonts/ZTHakimi-BoldItalic.otf") format("opentype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ZT Hakimi";
+  src: url("../fonts/ZTHakimi-ExtraBold.otf") format("opentype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ZT Hakimi";
+  src: url("../fonts/ZTHakimi-ExtraBoldItalic.otf") format("opentype");
+  font-weight: 800;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ZT Hakimi";
+  src: url("../fonts/ZTHakimi-Black.otf") format("opentype");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ZT Hakimi";
+  src: url("../fonts/ZTHakimi-BlackItalic.otf") format("opentype");
+  font-weight: 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ZT Hakimi";
+  src: url("../fonts/ZTHakimi-ExtraBlack.otf") format("opentype");
+  font-weight: 950;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ZT Hakimi";
+  src: url("../fonts/ZTHakimi-ExtraBlackItalic.otf") format("opentype");
+  font-weight: 950;
+  font-style: italic;
+  font-display: swap;
+}
+
 :root {
-  --font-prompt: "Prompt";
-  --font-inter: "Inter";
+  --font-hakimi: "ZT Hakimi";
 
-  --bg-ivory: #faf8f4;
-  --bg-cream: #f4eee1;
-  --border-parchment: #e5dcc9;
+  --bg-ivory: #fffdf8;
+  --bg-cream: #f9dc96;
+  --border-parchment: rgba(29, 29, 29, 0.12);
 
-  --ink-primary: #000000;
-  --ink-muted: #3a3a3a;
+  --ink-primary: #1d1d1d;
+  --ink-muted: #1d1d1d;
 
-  /* Primary #008F86. Secondary #F7BC05, #EABD6C, and #000000. */
+  /* Golden Yellow #EAA524, Light Cream #F9DC96, Deep Teal #187568, Teal #008F86, Forest Green #034320, Chilli Red #E84025, Charcoal #1D1D1D. */
   --accent-chilli: #008f86;
-  --accent-chilli-dark: #006e68;
+  --accent-chilli-dark: #187568;
+  --accent-heat: #e84025;
 
-  --accent-mustard: #f7bc05;
-  --accent-mustard-soft: #eabd6c;
+  --accent-mustard: #eaa524;
+  --accent-mustard-soft: #f9dc96;
 
   --accent-forest: #008f86;
-  --accent-forest-muted: #006e68;
+  --accent-forest-muted: #187568;
+  --accent-pine: #034320;
 }
 
 @theme inline {
@@ -35,13 +149,15 @@
   --color-mustard-soft: var(--accent-mustard-soft);
   --color-forest: var(--accent-forest);
   --color-forest-muted: var(--accent-forest-muted);
+  --color-pine: var(--accent-pine);
+  --color-heat: var(--accent-heat);
 
   --color-background: var(--bg-ivory);
   --color-foreground: var(--ink-primary);
 
-  --font-display: var(--font-prompt), system-ui, sans-serif;
-  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-inter), ui-monospace, monospace;
+  --font-display: var(--font-hakimi), sans-serif;
+  --font-sans: var(--font-hakimi), sans-serif;
+  --font-mono: var(--font-hakimi), sans-serif;
 }
 
 html {
@@ -52,13 +168,13 @@ html {
 body {
   overflow-x: clip;
   background-color: var(--bg-ivory);
-  background-image:
-    radial-gradient(circle at 12% 10%, rgba(247, 188, 5, 0.16), transparent 36%),
-    radial-gradient(circle at 88% 28%, rgba(0, 143, 134, 0.1), transparent 40%),
-    radial-gradient(circle at 20% 75%, rgba(234, 189, 108, 0.18), transparent 42%);
   color: var(--ink-primary);
-  font-family: var(--font-sans);
+  font-family: "ZT Hakimi", sans-serif;
   text-rendering: optimizeLegibility;
+}
+
+img {
+  border-radius: 0.75rem;
 }
 
 /* Subtle artisanal dot-grain texture */

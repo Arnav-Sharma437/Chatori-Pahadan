@@ -2,7 +2,6 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpDown, Heart, SlidersHorizontal } from "lucide-react";
-import Image from "@/components/ui/AppImage";
 import { useSearchParams } from "@/lib/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ScrollGarnish } from "@/components/motion/ScrollGarnish";
@@ -127,35 +126,21 @@ export function ShopCatalogView() {
 
   return (
     <>
-      {/* Full-Width Clean Shop Banner */}
-      <section className="relative flex min-h-[40vh] w-full items-center overflow-hidden border-b border-parchment sm:min-h-[46vh]">
-        <Image
-          src="/images/hero-himalayan-pantry.jpg"
-          alt="Chatori Pahadan Himalayan pantry collection"
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-ink/80 via-ink/50 to-ink/25"
-        />
-
-        <Container className="relative z-10 py-16 sm:py-24">
+      <section className="border-b border-parchment bg-ivory">
+        <Container className="py-10 sm:py-14">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="max-w-2xl space-y-4 text-ivory"
+            className="max-w-2xl space-y-3"
           >
-            <p className="text-xs font-semibold tracking-[0.22em] text-mustard-soft uppercase">
+            <p className="text-xs font-semibold tracking-[0.22em] text-forest uppercase">
               Shop All Products
             </p>
-            <h1 className="font-display text-4xl leading-[1.06] font-semibold tracking-tight sm:text-6xl">
+            <h1 className="font-display text-4xl leading-[1.06] font-semibold tracking-tight text-ink sm:text-6xl">
               The Himalayan Pantry
             </h1>
-            <p className="max-w-lg text-base leading-relaxed text-ivory/85 sm:text-lg">
+            <p className="max-w-lg text-base leading-relaxed text-ink sm:text-lg">
               Sun-cured Pahadi pickles, Bilona A2 desi ghee, wild Guchhi
               mushrooms, and orchard specials.
             </p>

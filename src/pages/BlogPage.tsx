@@ -1,5 +1,4 @@
 import { DocumentTitle } from "@/components/DocumentTitle";
-import Image from "@/components/ui/AppImage";
 import Link from "@/components/ui/AppLink";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { Container } from "@/components/ui/Container";
@@ -11,7 +10,6 @@ const ARTICLES = [
     title: "Why We Sun-Cure Every Achaar Jar for 21 Days in Kangra",
     excerpt:
       "How winter sunlight, glass martabans, and unrefined Kachi Ghani mustard oil create depth without a drop of synthetic vinegar.",
-    image: "/images/hero-himalayan-pantry.jpg",
     readTime: "4 min read",
   },
   {
@@ -20,7 +18,6 @@ const ARTICLES = [
     title: "Spring Snowmelt: Foraging Wild Lingri & Guchhi in Tirthan",
     excerpt:
       "Inside the brief spring window when local mountain families gather fiddlehead ferns and honeycomb morels above 2,000 metres.",
-    image: "/images/achaar-jar-hero.jpg",
     readTime: "5 min read",
   },
   {
@@ -29,7 +26,6 @@ const ARTICLES = [
     title: "From Kinnauri Khumani to Chamba Buransh Honey",
     excerpt:
       "Pairing high-altitude orchard chutneys and rhododendron-infused raw honey with everyday parathas and winter cheeses.",
-    image: "/images/chutney-preserves.jpg",
     readTime: "3 min read",
   },
 ];
@@ -63,17 +59,8 @@ export function BlogPage() {
           <div className="grid gap-8 md:grid-cols-3">
             {ARTICLES.map((article, idx) => (
               <ScrollReveal key={article.slug} delay={idx * 0.08} className="h-full">
-                <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-parchment bg-cream/35 p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
-                  <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-cream">
-                    <Image
-                      src={article.image}
-                      alt={article.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover"
-                    />
-                  </div>
-                  <div className="flex flex-1 flex-col justify-between pt-5">
+                <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-parchment bg-cream/35 p-4">
+                  <div className="flex flex-1 flex-col justify-between">
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-xs font-semibold tracking-wider text-forest uppercase">
                         <span>{article.tag}</span>

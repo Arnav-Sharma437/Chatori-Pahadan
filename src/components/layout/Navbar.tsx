@@ -169,10 +169,10 @@ export function Navbar() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 6 }}
                     transition={{ duration: 0.18 }}
-                    className="absolute top-full left-0 z-50 w-[520px] rounded-2xl border border-parchment bg-white p-5 shadow-2xl"
+                    className="absolute top-full left-0 z-50 w-[320px] rounded-2xl border border-parchment bg-white p-5 shadow-2xl"
                   >
-                    <div className="grid grid-cols-12 gap-5">
-                      <div className="col-span-7 flex flex-col justify-between space-y-3">
+                    <div className="grid grid-cols-1 gap-5">
+                      <div className="flex flex-col justify-between space-y-3">
                         <Link
                           href="/#combo-box"
                           onClick={() => setOffersOpen(false)}
@@ -217,18 +217,6 @@ export function Navbar() {
                           <span>View All Offers</span>
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                         </Link>
-                      </div>
-
-                      <div className="col-span-5">
-                        <div className="relative h-full min-h-[150px] overflow-hidden rounded-xl border border-parchment">
-                          <Image
-                            src="/images/hero-himalayan-pantry.jpg"
-                            alt="HimSwad Super Save Offers"
-                            fill
-                            sizes="210px"
-                            className="object-cover"
-                          />
-                        </div>
                       </div>
                     </div>
                   </motion.div>

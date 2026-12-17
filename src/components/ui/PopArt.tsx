@@ -75,16 +75,9 @@ export function PopStarburst({
   );
 }
 
-function TrustIcon({ children, tone }: { children: ReactNode; tone: "solid" | "sand" | "peach" }) {
-  const circle =
-    tone === "solid"
-      ? "bg-[#F8E7B0] text-white"
-      : tone === "sand"
-        ? "bg-[#F8E7B0] text-[#000000]"
-        : "bg-[#F8E7B0] text-[#000000]";
-
+function TrustIcon({ children }: { children: ReactNode }) {
   return (
-    <span className={cn("grid h-14 w-14 shrink-0 place-items-center rounded-full", circle)}>
+    <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-cream text-ink">
       <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" aria-hidden="true">
         {children}
       </svg>
@@ -100,7 +93,7 @@ const TRUST_POINTS = [
     icon: (
       <>
         <path d="M4.8 16.8c2.2-7.2 7.4-11 14.4-12.2-1.2 7-5 12.2-12.2 14.4-.8.2-1.6-.6-2.2-2.2Z" fill="currentColor" />
-        <path d="M8 15.2c2.2-2 4.8-3.6 8-4.6" stroke="#F8E7B0" strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M8 15.2c2.2-2 4.8-3.6 8-4.6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
       </>
     ),
   },
@@ -159,7 +152,7 @@ export function PopMarquee({ className }: { className?: string }) {
   return (
     <section
       aria-label="Store highlights and benefits"
-      className={cn("border-y border-[#008F86]/10 bg-[#ffffff]", className)}
+      className={cn("border-y border-ink/10 bg-ivory", className)}
     >
       <ul className="mx-auto grid max-w-[1440px] gap-5 px-5 py-5 sm:grid-cols-2 sm:px-8 lg:grid-cols-4 lg:gap-0 lg:px-12">
         {TRUST_POINTS.map((point, index) => (
@@ -167,13 +160,13 @@ export function PopMarquee({ className }: { className?: string }) {
             key={point.title}
             className={cn(
               "flex items-center gap-3.5 lg:px-6",
-              index > 0 && "lg:border-l lg:border-[#008F86]/15",
+              index > 0 && "lg:border-l lg:border-ink/10",
             )}
           >
-            <TrustIcon tone={point.tone}>{point.icon}</TrustIcon>
+            <TrustIcon>{point.icon}</TrustIcon>
             <div className="min-w-0">
-              <p className="font-display text-sm font-semibold text-[#000000] sm:text-base">{point.title}</p>
-              <p className="text-xs text-[#3a3a3a] sm:text-sm">{point.detail}</p>
+              <p className="font-display text-sm font-semibold text-ink sm:text-base">{point.title}</p>
+              <p className="text-xs text-ink sm:text-sm">{point.detail}</p>
             </div>
           </li>
         ))}

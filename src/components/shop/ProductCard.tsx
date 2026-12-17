@@ -14,20 +14,12 @@ interface ProductCardProps {
   colorIndex?: number;
 }
 
-const EARTHY_BACKDROPS = [
-  "bg-[#EFE4D1]",
-  "bg-[#E3EAD9]",
-  "bg-[#F3E4CC]",
-  "bg-[#EAE0D5]",
-] as const;
-
-export function ProductCard({ product, colorIndex = 0 }: ProductCardProps) {
+export function ProductCard({ product }: ProductCardProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [justAdded, setJustAdded] = useState(false);
   const { addItem } = useCart();
 
   const activeVariant = product.variants[selectedIndex] ?? product.variants[0];
-  const backdropClass = EARTHY_BACKDROPS[colorIndex % EARTHY_BACKDROPS.length];
 
   function handleAdd() {
     addItem({
@@ -45,14 +37,8 @@ export function ProductCard({ product, colorIndex = 0 }: ProductCardProps) {
   }
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-parchment bg-ivory p-3 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-forest/35 hover:shadow-lg sm:p-3.5">
-      {/* Earthy Organic Product Frame */}
-      <div
-        className={cn(
-          "relative aspect-square w-full overflow-hidden rounded-xl",
-          backdropClass
-        )}
-      >
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-parchment bg-ivory p-3">
+      <div className="relative aspect-[5/4] w-full overflow-hidden rounded-xl bg-cream">
         <Link
           href={`/shop/${product.slug}`}
           aria-label={`View ${product.name}`}
@@ -79,10 +65,10 @@ export function ProductCard({ product, colorIndex = 0 }: ProductCardProps) {
           {product.heatLevel > 0 ? (
             <span
               title={`Spice level ${product.heatLevel} of 3`}
-              className="inline-flex items-center gap-0.5 rounded-full bg-ivory/90 px-2 py-0.5 text-chilli shadow-xs backdrop-blur-xs"
+              className="inline-flex items-center gap-0.5 rounded-full bg-ivory/90 px-2 py-0.5 text-heat shadow-xs backdrop-blur-xs"
             >
               {Array.from({ length: product.heatLevel }).map((_, i) => (
-                <Flame key={i} className="h-3 w-3 fill-chilli" aria-hidden="true" />
+                <Flame key={i} className="h-3 w-3 fill-heat" aria-hidden="true" />
               ))}
             </span>
           ) : null}
@@ -90,25 +76,23 @@ export function ProductCard({ product, colorIndex = 0 }: ProductCardProps) {
       </div>
 
       {/* Warm Pahadi Editorial Details */}
-      <div className="flex flex-1 flex-col justify-between pt-3">
-        <div className="space-y-1">
-          <p className="text-[10px] font-semibold tracking-[0.16em] text-forest uppercase">
-            {product.origin}
-          </p>
+      <div className="flex flex-1 flex-col pt-2.5">
+        <p className="text-[10px] font-semibold tracking-[0.16em] text-forest uppercase">
+          {product.origin}
+        </p>
 
-          <Link href={`/shop/${product.slug}`} className="block">
-            <h3 className="line-clamp-2 min-h-[2.5rem] font-display text-base leading-snug font-semibold tracking-tight text-ink transition-colors hover:text-forest">
-              {product.name}
-            </h3>
-          </Link>
+        <Link href={`/shop/${product.slug}`} className="mt-1 block">
+          <h3 className="font-display text-base leading-tight font-semibold text-ink">
+            {product.name}
+          </h3>
+        </Link>
 
-          <p className="line-clamp-2 min-h-[2rem] text-xs leading-relaxed text-ink-muted">
-            {product.tagline}
-          </p>
-        </div>
+        {product.category ? (
+          <p className="mt-1 text-sm text-ink">{product.category}</p>
+        ) : null}
 
-        <div className="mt-3 space-y-3 border-t border-parchment pt-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="mt-2.5 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1">
               {product.variants.map((variant, idx) => (
                 <button
@@ -116,10 +100,10 @@ export function ProductCard({ product, colorIndex = 0 }: ProductCardProps) {
                   type="button"
                   onClick={() => setSelectedIndex(idx)}
                   className={cn(
-                    "rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors",
+                    "rounded-full px-3 py-1 text-[11px] font-semibold transition-colors",
                     idx === selectedIndex
-                      ? "border-forest bg-forest text-ivory"
-                      : "border-parchment bg-cream/65 text-ink-muted hover:border-forest/40 hover:text-ink"
+                      ? "bg-chilli text-white"
+                      : "bg-cream text-ink"
                   )}
                 >
                   {variant.weight}
@@ -143,7 +127,7 @@ export function ProductCard({ product, colorIndex = 0 }: ProductCardProps) {
             type="button"
             onClick={handleAdd}
             className={cn(
-              "flex w-full items-center justify-center gap-1.5 rounded-full px-4 py-2.5 font-display text-xs font-medium tracking-wide transition-colors",
+              "flex w-full items-center justify-center gap-1.5 rounded-full px-4 py-2 font-display text-sm font-semibold transition-colors",
               justAdded
                 ? "bg-forest text-ivory"
                 : "bg-chilli text-ivory hover:bg-chilli-dark"

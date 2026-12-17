@@ -13,12 +13,7 @@ import { formatINR } from "@/utils/format";
 
 const CARD_GAP = 20;
 
-const FRAME_BACKDROPS = [
-  "bg-[#E8CDB8]",
-  "bg-[#C45A4A]",
-  "bg-[#7E8F62]",
-  "bg-[#9E3B3B]",
-] as const;
+const FRAME_BACKDROPS = ["bg-cream"] as const;
 
 function ratingFor(reviews: { rating: number }[]) {
   if (reviews.length === 0) return 5;

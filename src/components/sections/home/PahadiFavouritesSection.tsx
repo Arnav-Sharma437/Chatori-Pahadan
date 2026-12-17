@@ -11,9 +11,8 @@ import { cn } from "@/lib/cn";
 import type { Product } from "@/types/product";
 
 const TABS = [
-  { id: "new-arrivals", label: "New Arrivals" },
-  { id: "best-sellers", label: "Best Sellers" },
   { id: "featured", label: "Featured" },
+  { id: "best-sellers", label: "Best Sellers" },
 ] as const;
 
 type FavouriteTabId = (typeof TABS)[number]["id"];
@@ -41,9 +40,8 @@ function toCard(product: ShopProduct): Product {
  * Tabbed favourites grid placed under the mountain story, reusing ProductCard.
  */
 export function PahadiFavouritesSection() {
-  const [activeTab, setActiveTab] = useState<FavouriteTabId>("new-arrivals");
+  const [activeTab, setActiveTab] = useState<FavouriteTabId>("featured");
   const [groups, setGroups] = useState<Record<FavouriteTabId, Product[]>>({
-    "new-arrivals": [],
     "best-sellers": [],
     featured: [],
   });
@@ -52,12 +50,10 @@ export function PahadiFavouritesSection() {
 
   useEffect(() => {
     Promise.all([
-      fetchStoreProducts("sort=newest"),
       fetchStoreProducts("bestseller=1"),
       fetchStoreProducts("featured=1"),
-    ]).then(([newest, bestsellers, featured]) => {
+    ]).then(([bestsellers, featured]) => {
       setGroups({
-        "new-arrivals": newest.ok ? newest.items.slice(0, 4).map(toCard) : [],
         "best-sellers": bestsellers.ok ? bestsellers.items.slice(0, 4).map(toCard) : [],
         featured: featured.ok ? featured.items.slice(0, 4).map(toCard) : [],
       });

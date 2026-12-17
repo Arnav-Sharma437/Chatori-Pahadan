@@ -35,7 +35,7 @@ export function CategoriesPageView() {
     shopCategory: category.slug,
     origin: category.subtitle || "Himachal Pradesh",
     description: category.description || "Browse this collection in the shop.",
-    image: category.image || "/images/hero-himalayan-pantry.jpg",
+    image: category.image || "",
   }));
 
   return (
@@ -81,19 +81,17 @@ export function CategoriesPageView() {
                   href={`/shop?category=${encodeURIComponent(category.shopCategory)}`}
                   className="group flex h-full flex-col overflow-hidden rounded-3xl border border-parchment bg-cream/35 transition-all duration-500 hover:-translate-y-1.5 hover:border-chilli/40 hover:bg-cream/65 hover:shadow-xl"
                 >
-                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-cream">
-                    <Image
-                      src={category.image}
-                      alt={category.name}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-ink/35 via-transparent to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-40"
-                    />
-                  </div>
+                  {category.image ? (
+                    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-cream">
+                      <Image
+                        src={category.image}
+                        alt={category.name}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 50vw"
+                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                      />
+                    </div>
+                  ) : null}
 
                   <div className="flex flex-1 flex-col justify-between p-6 sm:p-8">
                     <div className="space-y-2.5">
