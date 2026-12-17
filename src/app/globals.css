@@ -180,25 +180,8 @@ img {
 header img,
 footer img,
 .banner-bleed img,
-.journey-scene img,
-.hero-frame img {
+.journey-scene img {
   border-radius: 0;
-}
-
-@keyframes hero-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.hero-spin {
-  animation: hero-spin 18s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-spin {
-    animation: none;
-  }
 }
 
 a[href],
