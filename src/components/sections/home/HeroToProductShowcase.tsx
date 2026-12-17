@@ -11,7 +11,7 @@ export function HeroToProductShowcase() {
   if (!heroBanners || heroBanners.length === 0) return null;
 
   return (
-    <section className="banner-bleed relative w-full">
+    <section className="relative w-full bg-ivory">
       <PublishedBanners banners={heroBanners} variant="hero" />
     </section>
   );
