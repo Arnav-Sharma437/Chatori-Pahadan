@@ -481,24 +481,24 @@ export function ProductDetailView({
             {hasHighlights ? (
             <ScrollReveal
               delay={0.08}
-              className="space-y-5 rounded-2xl bg-forest p-6 text-ivory sm:p-8 lg:col-span-6"
+              className="space-y-5 rounded-2xl border border-parchment bg-ivory p-6 sm:p-8 lg:col-span-6"
             >
-              <p className="text-xs font-semibold tracking-[0.2em] text-mustard-soft uppercase">
+              <p className="text-xs font-semibold tracking-[0.2em] text-chilli uppercase">
                 Why Pahadi Kitchens
               </p>
-              <h2 className="font-display text-3xl font-semibold">
+              <h2 className="font-display text-3xl font-semibold text-ink">
                 Product Highlights &amp; Benefits
               </h2>
               <ul className="space-y-4 pt-2">
                 {product.highlights.map((highlight, idx) => (
                   <li
                     key={highlight}
-                    className="flex items-start gap-3.5 border-b border-ivory/15 pb-4 last:border-none last:pb-0"
+                    className="flex items-start gap-3.5 border-b border-parchment pb-4 last:border-none last:pb-0"
                   >
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mustard font-display text-xs font-semibold text-ink">
                       0{idx + 1}
                     </span>
-                    <p className="text-sm font-normal leading-relaxed text-ivory/90 sm:text-base">
+                    <p className="text-sm font-normal leading-relaxed text-ink sm:text-base">
                       {highlight}
                     </p>
                   </li>
@@ -566,14 +566,14 @@ export function ProductDetailView({
       ) : null}
 
       {/* Related Products Carousel */}
-      <section className="relative overflow-hidden bg-forest py-16 text-ivory sm:py-24">
+      <section className="relative overflow-hidden bg-ivory py-16 sm:py-24">
         <Container className="relative z-10 space-y-10">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="text-xs font-bold tracking-[0.22em] text-mustard-soft uppercase">
+              <p className="text-xs font-bold tracking-[0.22em] text-chilli uppercase">
                 Pair It With
               </p>
-              <h2 className="mt-1 font-display text-3xl font-bold uppercase sm:text-5xl">
+              <h2 className="mt-1 font-display text-3xl font-semibold text-ink sm:text-5xl">
                 Related Mountain Jars
               </h2>
             </div>
@@ -583,7 +583,7 @@ export function ProductDetailView({
                 type="button"
                 onClick={() => nudge(-1)}
                 aria-label="Previous related products"
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-ivory text-ink transition-colors hover:bg-mustard"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-forest text-ivory transition-colors hover:bg-forest-muted"
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
@@ -591,7 +591,7 @@ export function ProductDetailView({
                 type="button"
                 onClick={() => nudge(1)}
                 aria-label="Next related products"
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-ivory text-ink transition-colors hover:bg-mustard"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-forest text-ivory transition-colors hover:bg-forest-muted"
               >
                 <ChevronRight className="h-5 w-5" />
               </button>
