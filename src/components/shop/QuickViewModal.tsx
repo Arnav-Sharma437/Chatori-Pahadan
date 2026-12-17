@@ -170,10 +170,8 @@ export function QuickViewModal({
                         type="button"
                         onClick={() => setSelectedIdx(idx)}
                         className={cn(
-                          "rounded-full border px-4 py-1.5 font-mono text-xs font-medium transition-colors",
-                          idx === selectedIdx
-                            ? "border-forest bg-forest text-ivory"
-                            : "border-parchment bg-cream/60 text-ink-muted hover:border-forest/40 hover:text-ink"
+                          "rounded-full border bg-transparent px-4 py-1.5 text-xs font-semibold text-ink transition-colors",
+                          idx === selectedIdx ? "border-ink" : "border-ink/25"
                         )}
                       >
                         {variant.weight}

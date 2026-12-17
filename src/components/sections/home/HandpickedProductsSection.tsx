@@ -3,15 +3,14 @@
 import { ChevronLeft, ChevronRight, Star } from "lucide-react";
 import Image from "@/components/ui/AppImage";
 import Link from "@/components/ui/AppLink";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { useMarquee } from "@/components/shop/useMarquee";
 import { Container } from "@/components/ui/Container";
 import type { ShopProduct } from "@/data/shopCatalog";
 import { useStorefront } from "@/components/store/StorefrontProvider";
 import { fetchStoreProducts } from "@/lib/storeApi";
 import { cn } from "@/lib/cn";
 import { formatINR } from "@/utils/format";
-
-const CARD_GAP = 20;
 
 const FRAME_BACKDROPS = ["bg-cream"] as const;
 
@@ -28,41 +27,14 @@ function ratingFor(reviews: { rating: number }[]) {
 export function HandpickedProductsSection() {
   const { sections } = useStorefront();
   const section = sections.find((item) => item.key === "handpicked");
-  const scrollerRef = useRef<HTMLDivElement>(null);
   const [products, setProducts] = useState<ShopProduct[]>([]);
+  const { scrollerRef, nudge, pause, resume } = useMarquee(products.length > 1);
 
   useEffect(() => {
     fetchStoreProducts("featured=1").then((featured) => {
       if (featured.ok) setProducts(featured.items);
     });
   }, []);
-
-  function slide(direction: number) {
-    const el = scrollerRef.current;
-    const card = el?.querySelector<HTMLElement>("[data-handpicked-card]");
-    if (!el || !card) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const step = card.offsetWidth + CARD_GAP;
-    const max = el.scrollWidth - el.clientWidth;
-    const behavior = reduce ? "auto" : "smooth";
-    if (direction > 0 && el.scrollLeft >= max - 4) {
-      el.scrollTo({ left: 0, behavior });
-      return;
-    }
-    if (direction < 0 && el.scrollLeft <= 4) {
-      el.scrollTo({ left: max, behavior });
-      return;
-    }
-    el.scrollBy({ left: direction * step, behavior });
-  }
-
-  useEffect(() => {
-    if (products.length < 2) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return;
-    const timer = window.setInterval(() => slide(1), 5200);
-    return () => window.clearInterval(timer);
-  }, [products.length]);
 
   if (products.length === 0) return null;
 
@@ -82,7 +54,7 @@ export function HandpickedProductsSection() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => slide(-1)}
+              onClick={() => nudge(-1)}
               aria-label="Previous products"
               className="flex h-10 w-10 items-center justify-center rounded-full bg-forest text-ivory transition-colors hover:bg-forest-muted"
             >
@@ -90,7 +62,7 @@ export function HandpickedProductsSection() {
             </button>
             <button
               type="button"
-              onClick={() => slide(1)}
+              onClick={() => nudge(1)}
               aria-label="Next products"
               className="flex h-10 w-10 items-center justify-center rounded-full bg-forest text-ivory transition-colors hover:bg-forest-muted"
             >
@@ -102,16 +74,18 @@ export function HandpickedProductsSection() {
         <div className="grid grid-cols-[minmax(0,1fr)]">
         <div
           ref={scrollerRef}
-          className="flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          onMouseEnter={pause}
+          onMouseLeave={resume}
+          className="flex gap-5 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {products.map((product, index) => {
+          {[0, 1].flatMap((copy) => products.map((product, index) => {
             const stars = ratingFor(product.reviews);
             return (
               <Link
-                key={product.id}
+                key={`${copy}-${product.id}`}
                 href={`/shop/${product.slug}`}
-                data-handpicked-card
-                className="group w-[19.5rem] max-w-full shrink-0 snap-start"
+                data-marquee-card
+                className="group w-[19.5rem] max-w-full shrink-0"
               >
                 <article>
                   <div
@@ -125,7 +99,7 @@ export function HandpickedProductsSection() {
                       alt={product.name}
                       fill
                       sizes="(max-width: 640px) 78vw, (max-width: 1024px) 46vw, 24vw"
-                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                      className="object-contain transition-transform duration-700 ease-out group-hover:scale-105"
                     />
                   </div>
 
@@ -162,7 +136,7 @@ export function HandpickedProductsSection() {
                 </article>
               </Link>
             );
-          })}
+          }))}
         </div>
         </div>
       </Container>

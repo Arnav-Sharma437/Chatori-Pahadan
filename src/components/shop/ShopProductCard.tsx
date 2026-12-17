@@ -54,7 +54,7 @@ export function ShopProductCard({
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
       className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-parchment bg-ivory p-3"
     >
-      <div className="relative aspect-[3/2] w-full overflow-hidden rounded-xl bg-cream">
+      <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-cream">
         <Link
           href={`/shop/${product.slug}`}
           aria-label={`View ${product.name}`}
@@ -65,7 +65,7 @@ export function ShopProductCard({
             alt={product.name}
             fill
             sizes="(max-width: 768px) 80vw, (max-width: 1200px) 40vw, 280px"
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            className="object-contain transition-transform duration-700 ease-out group-hover:scale-105"
           />
         </Link>
 
@@ -151,10 +151,8 @@ export function ShopProductCard({
                   type="button"
                   onClick={() => setSelectedIdx(idx)}
                   className={cn(
-                    "rounded-full px-3 py-1 text-[11px] font-semibold transition-colors",
-                    idx === selectedIdx
-                      ? "bg-chilli text-white"
-                      : "bg-cream text-ink"
+                    "rounded-full border bg-transparent px-3 py-1 text-[11px] font-semibold text-ink transition-colors",
+                    idx === selectedIdx ? "border-ink" : "border-ink/25"
                   )}
                 >
                   {variant.weight}

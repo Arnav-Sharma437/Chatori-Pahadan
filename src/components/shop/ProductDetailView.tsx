@@ -18,8 +18,9 @@ import {
 } from "lucide-react";
 import Image from "@/components/ui/AppImage";
 import Link from "@/components/ui/AppLink";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useCart } from "@/components/cart/CartContext";
+import { useMarquee } from "@/components/shop/useMarquee";
 import { useStorefront } from "@/components/store/StorefrontProvider";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { QuickViewModal } from "@/components/shop/QuickViewModal";
@@ -49,7 +50,7 @@ export function ProductDetailView({
     null
   );
 
-  const carouselRef = useRef<HTMLDivElement>(null);
+  const { scrollerRef: carouselRef, nudge, pause, resume } = useMarquee(relatedProducts.length > 0);
   const { addItem, openCart } = useCart();
   const { settings } = useStorefront();
 
@@ -127,15 +128,8 @@ export function ProductDetailView({
     openCart();
   }
 
-  function scrollCarousel(direction: "prev" | "next") {
-    const el = carouselRef.current;
-    if (!el) return;
-    const step = el.clientWidth * 0.8;
-    el.scrollBy({
-      left: direction === "next" ? step : -step,
-      behavior: "smooth",
-    });
-  }
+  const hasInside = product.tasting_notes.length > 0 || product.ingredients.length > 0;
+  const hasHighlights = product.highlights.length > 0;
 
   return (
     <>
@@ -172,7 +166,7 @@ export function ProductDetailView({
           <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
             {/* Left: Large Image Gallery + Thumbnails */}
             <div className="space-y-4 lg:col-span-6">
-              <div className="relative aspect-[4/4.2] w-full overflow-hidden rounded-3xl border border-parchment bg-cream shadow-lg">
+              <div className="relative aspect-square w-full overflow-hidden rounded-3xl border border-parchment bg-cream shadow-lg">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activeImage}
@@ -188,7 +182,7 @@ export function ProductDetailView({
                       fill
                       priority
                       sizes="(max-width: 1024px) 100vw, 50vw"
-                      className="object-cover transition-transform duration-700 hover:scale-105"
+                      className="object-contain"
                     />
                   </motion.div>
                 </AnimatePresence>
@@ -228,7 +222,7 @@ export function ProductDetailView({
                         alt={`${product.name} view ${idx + 1}`}
                         fill
                         sizes="180px"
-                        className="object-cover"
+                        className="object-contain bg-cream"
                       />
                     </button>
                   );
@@ -321,10 +315,8 @@ export function ProductDetailView({
                         type="button"
                         onClick={() => setSelectedVariantIdx(idx)}
                         className={cn(
-                          "rounded-xl px-5 py-2.5 font-display text-sm font-semibold tracking-wide uppercase transition-colors",
-                          idx === selectedVariantIdx
-                            ? "bg-ink text-ivory"
-                            : "bg-cream text-ink hover:bg-mustard-soft"
+                          "rounded-xl border bg-transparent px-5 py-2.5 font-display text-sm font-semibold tracking-wide text-ink uppercase transition-colors",
+                          idx === selectedVariantIdx ? "border-ink" : "border-ink/25"
                         )}
                       >
                         {variant.weight}
@@ -443,10 +435,11 @@ export function ProductDetailView({
         </Container>
       </section>
 
-      {/* Ingredients, Tasting Notes & Highlights */}
+      {hasInside || hasHighlights ? (
       <section className="border-b border-parchment bg-cream/45 py-16 sm:py-20">
         <Container>
           <div className="grid gap-10 lg:grid-cols-12">
+            {hasInside ? (
             <ScrollReveal className="space-y-5 rounded-2xl border border-parchment bg-ivory p-6 sm:p-8 lg:col-span-6">
               <p className="text-xs font-semibold tracking-[0.2em] text-chilli uppercase">
                 What Goes Inside
@@ -473,7 +466,9 @@ export function ProductDetailView({
                 ))}
               </ul>
             </ScrollReveal>
+            ) : null}
 
+            {hasHighlights ? (
             <ScrollReveal
               delay={0.08}
               className="space-y-5 rounded-2xl bg-forest p-6 text-ivory sm:p-8 lg:col-span-6"
@@ -500,9 +495,11 @@ export function ProductDetailView({
                 ))}
               </ul>
             </ScrollReveal>
+            ) : null}
           </div>
         </Container>
       </section>
+      ) : null}
 
       {product.reviews.length > 0 ? (
       <section className="border-b border-parchment bg-ivory py-16 sm:py-20">
@@ -574,7 +571,7 @@ export function ProductDetailView({
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => scrollCarousel("prev")}
+                onClick={() => nudge(-1)}
                 aria-label="Previous related products"
                 className="flex h-11 w-11 items-center justify-center rounded-full bg-ivory text-ink transition-colors hover:bg-mustard"
               >
@@ -582,7 +579,7 @@ export function ProductDetailView({
               </button>
               <button
                 type="button"
-                onClick={() => scrollCarousel("next")}
+                onClick={() => nudge(1)}
                 aria-label="Next related products"
                 className="flex h-11 w-11 items-center justify-center rounded-full bg-ivory text-ink transition-colors hover:bg-mustard"
               >
@@ -593,12 +590,15 @@ export function ProductDetailView({
 
           <div
             ref={carouselRef}
-            className="flex snap-x snap-mandatory gap-8 overflow-x-auto pb-4"
+            onMouseEnter={pause}
+            onMouseLeave={resume}
+            className="flex gap-5 overflow-x-auto pb-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            {relatedProducts.map((related, idx) => (
+            {[0, 1].flatMap((copy) => relatedProducts.map((related, idx) => (
               <div
-                key={related.id}
-                className="w-[19.5rem] max-w-full shrink-0 snap-start"
+                key={`${copy}-${related.id}`}
+                data-marquee-card
+                className="w-[19.5rem] max-w-full shrink-0"
               >
                 <ShopProductCard
                   product={related}
@@ -608,7 +608,7 @@ export function ProductDetailView({
                   onQuickView={setQuickViewProduct}
                 />
               </div>
-            ))}
+            )))}
           </div>
         </Container>
       </section>
