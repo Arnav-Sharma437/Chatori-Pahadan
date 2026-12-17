@@ -21,7 +21,6 @@ import Link from "@/components/ui/AppLink";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/cart/CartContext";
 import { useStorefront } from "@/components/store/StorefrontProvider";
-import { ScrollGarnish } from "@/components/motion/ScrollGarnish";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { QuickViewModal } from "@/components/shop/QuickViewModal";
 import { ShopProductCard } from "@/components/shop/ShopProductCard";
@@ -169,12 +168,6 @@ export function ProductDetailView({
 
       {/* Main Product Section */}
       <section className="relative overflow-x-clip border-b border-parchment bg-ivory py-12 sm:py-16 lg:py-20">
-        <ScrollGarnish
-          variant="nimbu"
-          degrees={280}
-          className="absolute top-12 right-6 z-10 hidden h-20 w-20 xl:block"
-        />
-
         <Container className="relative z-10">
           <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
             {/* Left: Large Image Gallery + Thumbnails */}
@@ -276,18 +269,20 @@ export function ProductDetailView({
                   {product.name}
                 </h1>
 
-                <div className="flex items-center gap-2 text-xs font-semibold text-ink-muted">
-                  <div className="flex items-center gap-0.5 text-mustard">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star
-                        key={i}
-                        className="h-4 w-4 fill-mustard"
-                        aria-hidden="true"
-                      />
-                    ))}
+                {product.reviews.length > 0 ? (
+                  <div className="flex items-center gap-2 text-xs font-semibold text-ink-muted">
+                    <div className="flex items-center gap-0.5 text-mustard">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <Star
+                          key={i}
+                          className="h-4 w-4 fill-mustard"
+                          aria-hidden="true"
+                        />
+                      ))}
+                    </div>
+                    <span>{product.reviews.length} Verified Reviews</span>
                   </div>
-                  <span>4.9 · {product.reviews.length} Verified Reviews</span>
-                </div>
+                ) : null}
 
                 <div className="flex items-baseline gap-3 pt-1">
                   <span className="font-display text-4xl font-bold text-ink">
@@ -509,7 +504,7 @@ export function ProductDetailView({
         </Container>
       </section>
 
-      {/* Customer Reviews */}
+      {product.reviews.length > 0 ? (
       <section className="border-b border-parchment bg-ivory py-16 sm:py-20">
         <Container className="space-y-10">
           <ScrollReveal className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -521,9 +516,6 @@ export function ProductDetailView({
                 Loved Across Indian Kitchens
               </h2>
             </div>
-            <p className="font-display text-lg font-bold text-forest">
-              4.9 / 5 Average Rating
-            </p>
           </ScrollReveal>
 
           <div className="grid gap-6 md:grid-cols-3">
@@ -531,7 +523,7 @@ export function ProductDetailView({
               <ScrollReveal
                 key={review.id}
                 delay={index * 0.08}
-                className="flex flex-col justify-between border-2 border-ink bg-cream/45 p-6 shadow-[4px_4px_0px_#1c1815]"
+                className="flex flex-col justify-between rounded-2xl border border-parchment bg-cream/45 p-6"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
@@ -564,6 +556,7 @@ export function ProductDetailView({
           </div>
         </Container>
       </section>
+      ) : null}
 
       {/* Related Products Carousel */}
       <section className="relative overflow-hidden bg-forest py-16 text-ivory sm:py-24">

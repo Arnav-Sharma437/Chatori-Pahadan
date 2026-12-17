@@ -78,8 +78,8 @@ export function CategoriesSection() {
                 href={category.href}
                 className="group flex w-24 flex-col items-center gap-3 sm:w-28"
               >
-                <span className="relative h-24 w-24 overflow-hidden rounded-full border border-parchment bg-cream transition-transform duration-300 group-hover:scale-105 sm:h-28 sm:w-28">
-                  {category.image ? (
+                {category.image ? (
+                  <span className="relative h-24 w-24 overflow-hidden rounded-full border border-parchment bg-cream transition-transform duration-300 group-hover:scale-105 sm:h-28 sm:w-28">
                     <Image
                       src={category.image}
                       alt=""
@@ -87,8 +87,8 @@ export function CategoriesSection() {
                       sizes="112px"
                       className="object-cover"
                     />
-                  ) : null}
-                </span>
+                  </span>
+                ) : null}
                 <span className="text-center text-sm leading-snug font-medium text-ink transition-colors group-hover:text-forest">
                   {category.title}
                 </span>

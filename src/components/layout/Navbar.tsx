@@ -48,16 +48,22 @@ export function Navbar() {
       {/* Non-sticky Top Announcement Bar (HimSwad Pine Green matching logo leaves) */}
       <div className="bg-forest text-ivory">
         <Container className="flex h-9 items-center justify-between text-xs font-medium">
-          <a
-            href={`mailto:${BRAND.email}`}
-            className="hidden items-center gap-1.5 text-ivory/95 transition-opacity hover:opacity-80 sm:inline-flex"
-          >
-            <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{BRAND.email}</span>
-          </a>
+          {settings?.contact_email ? (
+            <a
+              href={`mailto:${settings.contact_email}`}
+              className="hidden items-center gap-1.5 text-ivory/95 transition-opacity hover:opacity-80 sm:inline-flex"
+            >
+              <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{settings.contact_email}</span>
+            </a>
+          ) : (
+            <span className="hidden sm:inline-flex" />
+          )}
 
           <p className="mx-auto text-center text-[11px] font-medium tracking-wide sm:mx-0 sm:text-xs">
-            Free Shipping on Orders Above Rs. 999
+            {settings
+              ? `Free Shipping on Orders Above Rs. ${settings.free_shipping_threshold}`
+              : "Free Shipping"}
           </p>
 
           <a
@@ -173,48 +179,36 @@ export function Navbar() {
                   >
                     <div className="grid grid-cols-1 gap-5">
                       <div className="flex flex-col justify-between space-y-3">
-                        <Link
-                          href="/#combo-box"
-                          onClick={() => setOffersOpen(false)}
-                          className="flex items-center justify-between gap-3 rounded-xl p-2 transition-colors hover:bg-cream/60"
-                        >
-                          <div>
-                            <p className="text-sm font-semibold text-ink">
-                              Build Any 3-Jar Combo
-                            </p>
-                            <p className="text-xs text-ink-muted">
-                              Save 10% on curated mountain jars
-                            </p>
-                          </div>
-                          <span className="shrink-0 rounded-full bg-cream px-3 py-1 text-xs font-semibold text-forest">
-                            10% OFF
-                          </span>
-                        </Link>
-
-                        <Link
-                          href="/shop"
-                          onClick={() => setOffersOpen(false)}
-                          className="flex items-center justify-between gap-3 rounded-xl p-2 transition-colors hover:bg-cream/60"
-                        >
-                          <div>
-                            <p className="text-sm font-semibold text-ink">
-                              {offer ? `Code: ${offer.code}` : "No active coupon"}
-                            </p>
-                            <p className="text-xs text-ink-muted">
-                              Free pan-India delivery above ₹999
-                            </p>
-                          </div>
-                          <span className="shrink-0 rounded-full bg-cream px-3 py-1 text-xs font-semibold text-forest">
-                            FREE SHIP
-                          </span>
-                        </Link>
+                        {offer ? (
+                          <Link
+                            href="/shop"
+                            onClick={() => setOffersOpen(false)}
+                            className="flex items-center justify-between gap-3 rounded-xl p-2 transition-colors hover:bg-cream/60"
+                          >
+                            <div>
+                              <p className="text-sm font-semibold text-ink">
+                                Code: {offer.code}
+                              </p>
+                              <p className="text-xs text-ink-muted">
+                                {offer.type === "percent"
+                                  ? `${offer.value}% off the published cart`
+                                  : `Rs. ${offer.value} off the published cart`}
+                              </p>
+                            </div>
+                            <span className="shrink-0 rounded-full bg-cream px-3 py-1 text-xs font-semibold text-forest">
+                              {offer.type === "percent" ? `${offer.value}% OFF` : "OFFER"}
+                            </span>
+                          </Link>
+                        ) : (
+                          <p className="px-2 text-sm text-ink">No active offer right now.</p>
+                        )}
 
                         <Link
                           href="/shop"
                           onClick={() => setOffersOpen(false)}
                           className="inline-flex items-center justify-between border-t border-parchment px-2 pt-3 text-xs font-semibold text-forest hover:underline"
                         >
-                          <span>View All Offers</span>
+                          <span>Shop the pantry</span>
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                         </Link>
                       </div>
@@ -225,7 +219,7 @@ export function Navbar() {
             </div>
 
             <Link
-              href="/#combo-box"
+              href="/shop"
               className="text-sm font-medium text-ink transition-colors hover:text-chilli"
             >
               Best Seller Combo

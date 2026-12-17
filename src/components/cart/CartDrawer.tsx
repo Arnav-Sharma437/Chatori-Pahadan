@@ -68,7 +68,7 @@ const CONFETTI = Array.from({ length: 32 }, (_, index) => ({
   delay: (index % 8) * 0.08,
   duration: 2.4 + (index % 5) * 0.25,
   rotate: (index * 47) % 360,
-  color: ["#008f86", "#f7bc05", "#eabd6c", "#000000", "#006e68"][index % 5],
+  color: ["#008f86", "#eaa524", "#f9dc96", "#187568", "#e84025", "#034320"][index % 6],
   size: 7 + (index % 4) * 2,
   rounded: index % 3 === 0,
 }));

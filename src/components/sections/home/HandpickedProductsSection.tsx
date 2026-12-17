@@ -175,22 +175,24 @@ export function HandpickedProductsSection() {
                     />
                   </div>
 
-                  <div className="px-1 pt-4 text-center">
-                    <div className="flex items-center justify-center gap-0.5 text-forest">
-                      {Array.from({ length: 5 }).map((_, starIndex) => (
-                        <Star
-                          key={starIndex}
-                          className={cn(
-                            "h-3.5 w-3.5",
-                            starIndex < stars
-                              ? "fill-forest text-forest"
-                              : "fill-transparent text-forest/35"
-                          )}
-                          aria-hidden="true"
-                        />
-                      ))}
-                      <span className="sr-only">{stars} out of 5 stars</span>
-                    </div>
+                  <div className="px-1 pt-3 text-center">
+                    {product.reviews.length > 0 ? (
+                      <div className="mb-2 flex items-center justify-center gap-0.5 text-forest">
+                        {Array.from({ length: 5 }).map((_, starIndex) => (
+                          <Star
+                            key={starIndex}
+                            className={cn(
+                              "h-3.5 w-3.5",
+                              starIndex < stars
+                                ? "fill-forest text-forest"
+                                : "fill-transparent text-forest/35"
+                            )}
+                            aria-hidden="true"
+                          />
+                        ))}
+                        <span className="sr-only">{stars} out of 5 stars</span>
+                      </div>
+                    ) : null}
                     <h3 className="mt-2.5 line-clamp-2 font-display text-sm leading-snug font-medium text-ink sm:text-base">
                       {product.name}
                     </h3>

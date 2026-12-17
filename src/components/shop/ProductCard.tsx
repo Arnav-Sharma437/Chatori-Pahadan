@@ -38,7 +38,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-parchment bg-ivory p-3">
-      <div className="relative aspect-[5/4] w-full overflow-hidden rounded-xl bg-cream">
+      <div className="relative aspect-[3/2] w-full overflow-hidden rounded-xl bg-cream">
         <Link
           href={`/shop/${product.slug}`}
           aria-label={`View ${product.name}`}
@@ -76,7 +76,7 @@ export function ProductCard({ product }: ProductCardProps) {
       </div>
 
       {/* Warm Pahadi Editorial Details */}
-      <div className="flex flex-1 flex-col pt-2.5">
+      <div className="flex flex-1 flex-col pt-2">
         <p className="text-[10px] font-semibold tracking-[0.16em] text-forest uppercase">
           {product.origin}
         </p>
@@ -91,7 +91,7 @@ export function ProductCard({ product }: ProductCardProps) {
           <p className="mt-1 text-sm text-ink">{product.category}</p>
         ) : null}
 
-        <div className="mt-2.5 space-y-2.5">
+        <div className="mt-2 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1">
               {product.variants.map((variant, idx) => (

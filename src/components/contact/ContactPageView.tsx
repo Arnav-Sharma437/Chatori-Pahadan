@@ -13,8 +13,8 @@ import {
   Send,
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { ScrollGarnish } from "@/components/motion/ScrollGarnish";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
+import { useStorefront } from "@/components/store/StorefrontProvider";
 import { Container } from "@/components/ui/Container";
 import { cn } from "@/lib/cn";
 
@@ -26,9 +26,9 @@ const SUBJECT_OPTIONS = [
 ] as const;
 
 const SOCIAL_LINKS = [
-  { label: "Instagram", handle: "@chatoripahadan", href: "https://instagram.com" },
-  { label: "Facebook", handle: "/chatoripahadan", href: "https://facebook.com" },
-  { label: "YouTube", handle: "@chatoripahadan", href: "https://youtube.com" },
+  { label: "Instagram", href: "https://instagram.com" },
+  { label: "Facebook", href: "https://facebook.com" },
+  { label: "YouTube", href: "https://youtube.com" },
 ] as const;
 
 interface FormState {
@@ -48,8 +48,15 @@ const INITIAL_FORM: FormState = {
 };
 
 export function ContactPageView() {
+  const { settings } = useStorefront();
   const [form, setForm] = useState<FormState>(INITIAL_FORM);
   const [submitted, setSubmitted] = useState(false);
+  const email = settings?.contact_email || "";
+  const phone = settings?.contact_phone || "";
+  const address = settings?.contact_address || "";
+  const storeName = settings?.store_name || "HimSwad";
+  const phoneDigits = phone.replace(/\D/g, "");
+  const dialDigits = phoneDigits.length === 10 ? `91${phoneDigits}` : phoneDigits;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -66,22 +73,6 @@ export function ContactPageView() {
     <>
       {/* Minimal Himalayan Contact Hero */}
       <section className="relative overflow-hidden border-b border-parchment bg-cream/60 py-16 sm:py-24">
-        <ScrollGarnish
-          variant="nimbu"
-          degrees={260}
-          className="absolute top-10 right-6 z-10 hidden h-20 w-20 md:block lg:right-16"
-        />
-
-        {/* Subtle Himalayan Ridge Contour */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 1440 160"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-20 w-full fill-ivory/75 sm:h-28"
-        >
-          <path d="M0,160 L0,115 L180,55 L340,105 L560,30 L780,95 L980,45 L1190,100 L1440,38 L1440,160 Z" />
-        </svg>
-
         <Container className="relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
@@ -91,14 +82,14 @@ export function ContactPageView() {
           >
             <p className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.22em] text-chilli uppercase">
               <Mountain className="h-4 w-4" aria-hidden="true" />
-              Palampur, Himachal Pradesh · 1,472m
+              {address || "Himachal Pradesh"}
             </p>
             <h1 className="font-display text-4xl leading-[1.06] font-bold tracking-tight text-ink uppercase sm:text-6xl">
               Write to Our Mountain Kitchen
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
-              Questions about a jar, festive gifting boxes, or stocking Chatori
-              Pahadan? Drop us a note or message us directly on WhatsApp.
+              Questions about a jar, festive gifting boxes, or stocking {storeName}? Drop us a note
+              {dialDigits ? " or message us directly on WhatsApp." : "."}
             </p>
           </motion.div>
         </Container>
@@ -121,8 +112,9 @@ export function ContactPageView() {
                 </div>
 
                 <div className="space-y-4 border-t border-parchment pt-5 text-sm">
+                  {email ? (
                   <a
-                    href="mailto:namaste@chatoripahadan.in"
+                    href={`mailto:${email}`}
                     className="flex items-start gap-3.5 text-ink transition-colors hover:text-chilli"
                   >
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-ink bg-ivory text-chilli">
@@ -132,12 +124,14 @@ export function ContactPageView() {
                       <p className="text-xs font-bold tracking-wider text-ink-muted uppercase">
                         Email
                       </p>
-                      <p className="font-medium">namaste@chatoripahadan.in</p>
+                      <p className="font-medium">{email}</p>
                     </div>
                   </a>
+                  ) : null}
 
+                  {phone ? (
                   <a
-                    href="tel:+919800000000"
+                    href={`tel:+${dialDigits}`}
                     className="flex items-start gap-3.5 text-ink transition-colors hover:text-chilli"
                   >
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-ink bg-ivory text-chilli">
@@ -147,10 +141,12 @@ export function ContactPageView() {
                       <p className="text-xs font-bold tracking-wider text-ink-muted uppercase">
                         Phone
                       </p>
-                      <p className="font-medium">+91 98000 00000</p>
+                      <p className="font-medium">{phone}</p>
                     </div>
                   </a>
+                  ) : null}
 
+                  {address ? (
                   <div className="flex items-start gap-3.5 text-ink">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-ink bg-ivory text-forest">
                       <MapPin className="h-4 w-4" aria-hidden="true" />
@@ -159,11 +155,10 @@ export function ContactPageView() {
                       <p className="text-xs font-bold tracking-wider text-ink-muted uppercase">
                         Kitchen &amp; Dispatch
                       </p>
-                      <p className="font-medium">
-                        Palampur, Kangra Valley, Himachal Pradesh 176061
-                      </p>
+                      <p className="font-medium">{address}</p>
                     </div>
                   </div>
+                  ) : null}
 
                   <div className="flex items-start gap-3.5 text-ink">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-ink bg-ivory text-forest">
@@ -179,9 +174,10 @@ export function ContactPageView() {
                 </div>
 
                 {/* WhatsApp CTA */}
+                {dialDigits ? (
                 <div className="pt-2">
                   <a
-                    href="https://wa.me/919800000000?text=Namaste%20Chatori%20Pahadan!%20I%20would%20like%20to%20inquire%20about%20your%20jars."
+                    href={`https://wa.me/${dialDigits}?text=${encodeURIComponent(`Namaste ${storeName}! I would like to inquire about your jars.`)}`}
                     target="_blank"
                     rel="noreferrer"
                     className="flex w-full items-center justify-center gap-2.5 border-2 border-ink bg-forest px-6 py-4 font-display text-sm font-bold tracking-wider text-ivory uppercase transition-colors hover:bg-mustard hover:text-ink"
@@ -190,6 +186,7 @@ export function ContactPageView() {
                     Chat on WhatsApp
                   </a>
                 </div>
+                ) : null}
               </div>
 
               {/* Social Links */}
@@ -209,9 +206,6 @@ export function ContactPageView() {
                       <div>
                         <span className="font-display text-base font-bold text-ink uppercase group-hover:text-chilli">
                           {social.label}
-                        </span>
-                        <span className="ml-2.5 text-xs text-ink-muted">
-                          {social.handle}
                         </span>
                       </div>
                       <ArrowUpRight

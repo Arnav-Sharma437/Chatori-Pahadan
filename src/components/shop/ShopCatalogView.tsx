@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpDown, Heart, SlidersHorizontal } from "lucide-react";
 import { useSearchParams } from "@/lib/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { ScrollGarnish } from "@/components/motion/ScrollGarnish";
 import { QuickViewModal } from "@/components/shop/QuickViewModal";
 import { ShopProductCard } from "@/components/shop/ShopProductCard";
 import { Container } from "@/components/ui/Container";
@@ -152,11 +151,6 @@ export function ShopCatalogView() {
 
       {/* Filter Bar & Product Grid */}
       <section className="relative overflow-hidden bg-ivory py-12 sm:py-16">
-        <ScrollGarnish
-          variant="nimbu"
-          degrees={320}
-          className="absolute top-6 right-6 z-20 hidden h-20 w-20 sm:block lg:right-14"
-        />
         <Container className="relative z-10 space-y-10">
           <div className="glass-ivory flex flex-col justify-between gap-5 rounded-3xl border-2 border-ink/15 p-4 sm:p-5 lg:flex-row lg:items-center">
             {/* Category Filters */}

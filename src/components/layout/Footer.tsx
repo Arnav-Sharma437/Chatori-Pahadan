@@ -60,7 +60,7 @@ export function Footer() {
   }
 
   return (
-    <footer className="relative mt-auto overflow-hidden bg-[#0c6e68] text-white">
+    <footer className="relative mt-auto overflow-hidden bg-forest-muted text-white">
       <Image
         src="/images/footer-mountains.jpg"
         alt=""
