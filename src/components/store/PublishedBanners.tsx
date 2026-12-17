@@ -94,6 +94,7 @@ export function PublishedBanners({
         alt={current.heading || "HimSwad"}
         width={1774}
         height={887}
+        priority={variant === "hero"}
         className="hidden h-auto w-full sm:block"
       />
       <Image
@@ -101,6 +102,7 @@ export function PublishedBanners({
         alt={current.heading || "HimSwad"}
         width={1774}
         height={887}
+        priority={variant === "hero"}
         className="h-auto w-full sm:hidden"
       />
     </>
@@ -115,10 +117,10 @@ export function PublishedBanners({
   );
 
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-cream ring-1 ring-ink/10">
-      {frame}
+    <div className={cn("relative", variant === "campaign" && "overflow-hidden rounded-2xl bg-cream ring-1 ring-ink/10")}>
+      {variant === "hero" ? <div className="relative w-full">{frame}</div> : frame}
       {current.heading || current.description || current.cta_text ? (
-        <div className="space-y-2 bg-ivory/95 p-5 text-ink">
+        <div className={cn("space-y-2 bg-ivory/95 p-5 text-ink", variant === "hero" && "absolute inset-x-0 bottom-0")}>
           {current.heading ? <p className="font-display text-3xl font-semibold">{current.heading}</p> : null}
           {current.subtitle ? <p className="text-sm font-medium text-ink">{current.subtitle}</p> : null}
           {current.description ? <p className="max-w-xl text-sm text-ink-muted">{current.description}</p> : null}
