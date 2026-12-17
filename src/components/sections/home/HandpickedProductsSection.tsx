@@ -36,83 +36,39 @@ export function HandpickedProductsSection() {
       if (featured.ok) setProducts(featured.items);
     });
   }, []);
-  const [page, setPage] = useState(0);
-  const [pageCount, setPageCount] = useState(1);
-  const [atStart, setAtStart] = useState(true);
-  const [atEnd, setAtEnd] = useState(false);
-
-  function sync() {
-    const el = scrollerRef.current;
-    const card = el?.querySelector<HTMLElement>("[data-handpicked-card]");
-    if (!el || !card) return;
-    const step = card.offsetWidth + CARD_GAP;
-    const max = el.scrollWidth - el.clientWidth;
-    const count = Math.max(1, Math.round(max / step) + 1);
-    setPageCount(count);
-    setPage(max <= 4 ? 0 : Math.round(el.scrollLeft / step));
-    setAtStart(el.scrollLeft <= 4);
-    setAtEnd(el.scrollLeft >= max - 4);
-  }
-
-  useEffect(() => {
-    sync();
-    const el = scrollerRef.current;
-    if (!el) return;
-    const onScroll = () => sync();
-    el.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      el.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [products]);
 
   function slide(direction: number) {
     const el = scrollerRef.current;
     const card = el?.querySelector<HTMLElement>("[data-handpicked-card]");
     if (!el || !card) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollBy({
-      left: direction * (card.offsetWidth + CARD_GAP),
-      behavior: reduce ? "auto" : "smooth",
-    });
+    const step = card.offsetWidth + CARD_GAP;
+    const max = el.scrollWidth - el.clientWidth;
+    const behavior = reduce ? "auto" : "smooth";
+    if (direction > 0 && el.scrollLeft >= max - 4) {
+      el.scrollTo({ left: 0, behavior });
+      return;
+    }
+    if (direction < 0 && el.scrollLeft <= 4) {
+      el.scrollTo({ left: max, behavior });
+      return;
+    }
+    el.scrollBy({ left: direction * step, behavior });
   }
 
-  function goToPage(nextPage: number) {
-    const el = scrollerRef.current;
-    const card = el?.querySelector<HTMLElement>("[data-handpicked-card]");
-    if (!el || !card) return;
+  useEffect(() => {
+    if (products.length < 2) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollTo({
-      left: nextPage * (card.offsetWidth + CARD_GAP),
-      behavior: reduce ? "auto" : "smooth",
-    });
-  }
+    if (reduce) return;
+    const timer = window.setInterval(() => slide(1), 5200);
+    return () => window.clearInterval(timer);
+  }, [products.length]);
 
   if (products.length === 0) return null;
 
   return (
     <section className="bg-ivory pt-8 pb-16 sm:pt-12 sm:pb-20">
       <Container className="space-y-8">
-        <div className="flex justify-center gap-1.5">
-          {Array.from({ length: pageCount }).map((_, index) => {
-            const isActive = index === Math.min(page, pageCount - 1);
-            return (
-              <button
-                key={index}
-                type="button"
-                aria-label={`Show product group ${index + 1}`}
-                aria-current={isActive}
-                onClick={() => goToPage(index)}
-                className={cn(
-                  "h-1.5 w-1.5 rounded-full",
-                  isActive ? "bg-ink" : "bg-parchment"
-                )}
-              />
-            );
-          })}
-        </div>
-
         <div className="flex items-end justify-between gap-4">
           <div className="space-y-1">
             <h2 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-[2.5rem]">
@@ -127,18 +83,16 @@ export function HandpickedProductsSection() {
             <button
               type="button"
               onClick={() => slide(-1)}
-              disabled={atStart}
               aria-label="Previous products"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-forest text-ivory transition-colors hover:bg-forest-muted disabled:cursor-default disabled:opacity-35"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-forest text-ivory transition-colors hover:bg-forest-muted"
             >
               <ChevronLeft className="h-5 w-5" aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={() => slide(1)}
-              disabled={atEnd}
               aria-label="Next products"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-forest text-ivory transition-colors hover:bg-forest-muted disabled:cursor-default disabled:opacity-35"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-forest text-ivory transition-colors hover:bg-forest-muted"
             >
               <ChevronRight className="h-5 w-5" aria-hidden="true" />
             </button>

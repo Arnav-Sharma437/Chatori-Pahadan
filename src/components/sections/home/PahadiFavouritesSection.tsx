@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import { Award, Star } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { ProductCard } from "@/components/shop/ProductCard";
@@ -11,8 +12,8 @@ import { cn } from "@/lib/cn";
 import type { Product } from "@/types/product";
 
 const TABS = [
-  { id: "featured", label: "Featured" },
-  { id: "best-sellers", label: "Best Sellers" },
+  { id: "featured", label: "Featured", icon: Award },
+  { id: "best-sellers", label: "Best Sellers", icon: Star },
 ] as const;
 
 type FavouriteTabId = (typeof TABS)[number]["id"];
@@ -41,22 +42,28 @@ function toCard(product: ShopProduct): Product {
  */
 export function PahadiFavouritesSection() {
   const [activeTab, setActiveTab] = useState<FavouriteTabId>("featured");
+  const [loaded, setLoaded] = useState(false);
   const [groups, setGroups] = useState<Record<FavouriteTabId, Product[]>>({
     "best-sellers": [],
     featured: [],
   });
-  const currentTab = TABS.find((tab) => tab.id === activeTab) ?? TABS[0];
-  const products = groups[currentTab.id];
+  const visibleTabs = TABS.filter((tab) => groups[tab.id].length > 0);
+  const currentTab = visibleTabs.find((tab) => tab.id === activeTab) ?? visibleTabs[0];
+  const products = currentTab ? groups[currentTab.id] : [];
 
   useEffect(() => {
     Promise.all([
       fetchStoreProducts("bestseller=1"),
       fetchStoreProducts("featured=1"),
     ]).then(([bestsellers, featured]) => {
-      setGroups({
+      const next = {
         "best-sellers": bestsellers.ok ? bestsellers.items.slice(0, 4).map(toCard) : [],
         featured: featured.ok ? featured.items.slice(0, 4).map(toCard) : [],
-      });
+      };
+      setGroups(next);
+      const first = TABS.find((tab) => next[tab.id].length > 0);
+      if (first) setActiveTab(first.id);
+      setLoaded(true);
     });
   }, []);
 
@@ -72,13 +79,15 @@ export function PahadiFavouritesSection() {
           </p>
         </ScrollReveal>
 
+        {loaded && visibleTabs.length > 0 ? (
         <div
           role="tablist"
           aria-label="Favourite product groups"
-          className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3"
+          className="flex flex-wrap items-center justify-center gap-3"
         >
-          {TABS.map((tab) => {
-            const isActive = tab.id === activeTab;
+          {visibleTabs.map((tab) => {
+            const isActive = tab.id === currentTab?.id;
+            const Icon = tab.icon;
             return (
               <button
                 key={tab.id}
@@ -89,38 +98,33 @@ export function PahadiFavouritesSection() {
                 aria-controls={`favourites-panel-${tab.id}`}
                 onClick={() => setActiveTab(tab.id)}
                 className={cn(
-                  "relative pb-2 text-sm transition-colors duration-200",
-                  isActive
-                    ? "font-semibold text-forest"
-                    : "font-medium text-ink-muted hover:text-ink"
+                  "inline-flex items-center gap-2.5 rounded-full py-1.5 pr-5 pl-1.5 text-sm font-medium transition-colors",
+                  isActive ? "bg-pine text-ivory" : "bg-cream text-pine"
                 )}
               >
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-ivory text-pine">
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </span>
                 {tab.label}
-                {isActive ? (
-                  <motion.span
-                    layoutId="pahadi-favourites-tab"
-                    className="absolute inset-x-0 -bottom-px h-0.5 bg-forest"
-                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                  />
-                ) : null}
               </button>
             );
           })}
         </div>
+        ) : null}
 
         <AnimatePresence mode="wait">
           <motion.div
-            key={currentTab.id}
+            key={currentTab?.id ?? "empty"}
             role="tabpanel"
-            id={`favourites-panel-${currentTab.id}`}
-            aria-labelledby={`favourites-tab-${currentTab.id}`}
+            id={currentTab ? `favourites-panel-${currentTab.id}` : undefined}
+            aria-labelledby={currentTab ? `favourites-tab-${currentTab.id}` : undefined}
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-wrap justify-center gap-6"
           >
-            {products.length === 0 ? (
+            {loaded && products.length === 0 ? (
               <p className="text-sm text-ink-muted">No products in this group yet.</p>
             ) : null}
             {products.map((product, index) => (

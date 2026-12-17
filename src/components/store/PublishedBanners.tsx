@@ -30,41 +30,33 @@ export function PublishedBanners({
       <Image
         src={current.desktop_image}
         alt={current.heading || "HimSwad"}
-        fill={variant === "hero"}
-        width={variant === "hero" ? undefined : 1774}
-        height={variant === "hero" ? undefined : 887}
-        className={cn(
-          "hidden object-cover sm:block",
-          variant === "hero" ? "object-center" : "h-auto w-full",
-        )}
+        width={1774}
+        height={887}
+        priority={variant === "hero"}
+        className="hidden h-auto w-full sm:block"
       />
       <Image
         src={current.mobile_image || current.desktop_image}
         alt={current.heading || "HimSwad"}
-        fill={variant === "hero"}
-        width={variant === "hero" ? undefined : 1774}
-        height={variant === "hero" ? undefined : 887}
-        className={cn(
-          "object-cover sm:hidden",
-          variant === "hero" ? "object-center" : "h-auto w-full",
-        )}
+        width={1774}
+        height={887}
+        priority={variant === "hero"}
+        className="h-auto w-full sm:hidden"
       />
     </>
   );
 
   const frame = current.cta_link ? (
-    <Link href={current.cta_link} className="relative block h-full w-full">
+    <Link href={current.cta_link} className="relative block w-full">
       {image}
     </Link>
   ) : (
-    <div className="relative h-full w-full">{image}</div>
+    <div className="relative w-full">{image}</div>
   );
 
   return (
-    <div className={cn("relative", variant === "hero" ? "h-full" : "overflow-hidden rounded-2xl bg-cream ring-1 ring-ink/10")}>
-      {variant === "hero" ? (
-        <div className="relative h-[360px] w-full overflow-hidden sm:h-[480px] lg:h-[600px] xl:h-[640px]">{frame}</div>
-      ) : frame}
+    <div className={cn("relative", variant === "campaign" && "overflow-hidden rounded-2xl bg-cream ring-1 ring-ink/10")}>
+      {variant === "hero" ? <div className="relative w-full">{frame}</div> : frame}
       {current.heading || current.description || current.cta_text ? (
         <div className={cn("space-y-2 bg-ivory/95 p-5 text-ink", variant === "hero" && "absolute inset-x-0 bottom-0")}>
           {current.heading ? <p className="font-display text-3xl font-semibold">{current.heading}</p> : null}

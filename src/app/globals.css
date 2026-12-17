@@ -178,7 +178,8 @@ img {
 }
 
 header img,
-footer img {
+footer img,
+.banner-bleed img {
   border-radius: 0;
 }
 

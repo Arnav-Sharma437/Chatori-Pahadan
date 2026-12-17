@@ -460,7 +460,7 @@ export function CartDrawer() {
                     <button
                       type="button"
                       onClick={() => setCelebration(null)}
-                      className="mt-4 w-full rounded-lg bg-forest py-3 text-sm font-semibold text-ivory transition-colors hover:bg-forest-muted"
+                      className="mt-4 w-full rounded-full bg-chilli py-3 text-sm font-semibold text-ivory transition-colors hover:bg-chilli-dark"
                     >
                       {celebration.action}
                     </button>
@@ -511,7 +511,7 @@ export function CartDrawer() {
                           {settings?.prepaid_enabled ? <option value="prepaid">Prepaid — Razorpay</option> : null}
                         </select>
                         {checkoutError ? <p className="text-xs text-chilli">{checkoutError}</p> : null}
-                        <button type="submit" disabled={checkingOut} className="w-full rounded-lg bg-forest py-3 text-sm font-semibold text-ivory disabled:opacity-60">
+                        <button type="submit" disabled={checkingOut} className="w-full rounded-full bg-chilli py-3 text-sm font-semibold text-ivory disabled:opacity-60">
                           {checkingOut ? "Placing order…" : "Place order"}
                         </button>
                       </form>
@@ -519,7 +519,7 @@ export function CartDrawer() {
                       <button
                         type="button"
                         onClick={() => setCheckoutOpen(true)}
-                        className="w-full rounded-lg bg-forest py-3.5 text-sm font-semibold text-ivory transition-colors hover:bg-forest-muted"
+                        className="w-full rounded-full bg-chilli py-3.5 text-sm font-semibold text-ivory transition-colors hover:bg-chilli-dark"
                       >
                         Checkout
                       </button>

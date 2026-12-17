@@ -1,5 +1,4 @@
 import { DocumentTitle } from "@/components/DocumentTitle";
-import { CategoriesSection } from "@/components/sections/home/CategoriesSection";
 import { CustomBlocks } from "@/components/sections/home/CustomBlocks";
 import { HandpickedProductsSection } from "@/components/sections/home/HandpickedProductsSection";
 import { HeroToProductShowcase } from "@/components/sections/home/HeroToProductShowcase";
@@ -13,7 +12,6 @@ import type { StoreSection } from "@/lib/storefront";
 const DEFAULT_SECTIONS: StoreSection[] = [
   { key: "hero", label: "Hero banner", title: null, description: null, sort_order: 1, is_visible: true },
   { key: "marquee", label: "Benefits marquee", title: null, description: null, sort_order: 2, is_visible: true },
-  { key: "categories", label: "Featured categories", title: null, description: null, sort_order: 3, is_visible: true },
   { key: "favourites", label: "Pahadi favourites", title: null, description: null, sort_order: 5, is_visible: true },
   { key: "campaign", label: "Campaign banners", title: null, description: null, sort_order: 6, is_visible: true },
   { key: "handpicked", label: "Featured products", title: null, description: null, sort_order: 7, is_visible: true },
@@ -26,7 +24,7 @@ function SectionView({ sectionKey }: { sectionKey: string }) {
     case "marquee":
       return <PopMarquee />;
     case "categories":
-      return <CategoriesSection />;
+      return null;
     case "favourites":
       return <PahadiFavouritesSection />;
     case "campaign":

@@ -180,7 +180,7 @@ export function ContactPageView() {
                     href={`https://wa.me/${dialDigits}?text=${encodeURIComponent(`Namaste ${storeName}! I would like to inquire about your jars.`)}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex w-full items-center justify-center gap-2.5 border-2 border-ink bg-forest px-6 py-4 font-display text-sm font-bold tracking-wider text-ivory uppercase transition-colors hover:bg-mustard hover:text-ink"
+                    className="flex w-full items-center justify-center gap-2.5 rounded-full bg-chilli px-6 py-3.5 font-display text-sm font-semibold text-ivory transition-colors hover:bg-chilli-dark"
                   >
                     <MessageCircle className="h-4.5 w-4.5" aria-hidden="true" />
                     Chat on WhatsApp
@@ -374,7 +374,7 @@ export function ContactPageView() {
                     <button
                       type="submit"
                       className={cn(
-                        "inline-flex w-full items-center justify-center gap-2 border-2 border-ink bg-chilli px-8 py-4 font-display text-sm font-bold tracking-wider text-ivory uppercase transition-colors hover:bg-mustard hover:text-ink sm:w-auto"
+                        "inline-flex w-full items-center justify-center gap-2 rounded-full bg-chilli px-8 py-3.5 font-display text-sm font-semibold text-ivory transition-colors hover:bg-chilli-dark sm:w-auto"
                       )}
                     >
                       <Send className="h-4 w-4" aria-hidden="true" />

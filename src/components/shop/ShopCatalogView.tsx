@@ -7,7 +7,6 @@ import { useEffect, useMemo, useState } from "react";
 import { QuickViewModal } from "@/components/shop/QuickViewModal";
 import { ShopProductCard } from "@/components/shop/ShopProductCard";
 import { Container } from "@/components/ui/Container";
-import { PopMarquee } from "@/components/ui/PopArt";
 import {
   type ShopProduct,
   type ShopSortOption,
@@ -146,8 +145,6 @@ export function ShopCatalogView() {
           </motion.div>
         </Container>
       </section>
-
-      <PopMarquee />
 
       {/* Filter Bar & Product Grid */}
       <section className="relative overflow-hidden bg-ivory py-12 sm:py-16">
