@@ -180,7 +180,8 @@ img {
 header img,
 footer img,
 .banner-bleed img,
-.journey-scene img {
+.journey-scene img,
+.spotlight-card img {
   border-radius: 0;
 }
 
