@@ -39,7 +39,7 @@ export function HandpickedProductsSection() {
   if (products.length === 0) return null;
 
   return (
-    <section className="bg-ivory pt-8 pb-16 sm:pt-12 sm:pb-20">
+    <section className="bg-ivory pt-5 pb-8 sm:pt-6 sm:pb-10">
       <Container className="space-y-8">
         <div className="flex items-end justify-between gap-4">
           <div className="space-y-1">

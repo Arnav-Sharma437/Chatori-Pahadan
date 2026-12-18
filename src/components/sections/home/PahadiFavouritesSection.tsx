@@ -71,8 +71,8 @@ export function PahadiFavouritesSection() {
   }, []);
 
   return (
-    <section className="bg-ivory pt-16 pb-8 sm:pt-24 sm:pb-10">
-      <Container className="space-y-10 sm:space-y-12">
+    <section className="bg-ivory pt-5 pb-4 sm:pt-6 sm:pb-5">
+      <Container className="space-y-6 sm:space-y-8">
         <ScrollReveal className="space-y-2 text-center">
           <h2 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
             {section?.title || "Our Pahadi Favourites"}

@@ -42,7 +42,11 @@ function JarCard({
     : null;
 
   return (
-    <article className="spotlight-card relative aspect-[4/5] overflow-hidden rounded-[1.75rem] bg-cream">
+    <article
+      className="spotlight-card relative aspect-[4/5] overflow-hidden rounded-[1.75rem] bg-cream"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
       <Image
         src={image}
         alt={product.name}
@@ -50,11 +54,7 @@ function JarCard({
         sizes="(max-width: 640px) 100vw, 33vw"
         className="object-cover"
       />
-      <div
-        className="absolute right-4 bottom-4 z-10"
-        onMouseEnter={() => setOpen(true)}
-        onMouseLeave={() => setOpen(false)}
-      >
+      <div className="absolute right-4 bottom-4 z-10">
         <div
           className={cn(
             "w-[min(18.5rem,calc(100vw-3.5rem))] rounded-[1.35rem] bg-ivory p-4 pr-[4.25rem] text-ink shadow-xl transition duration-300",
@@ -77,7 +77,7 @@ function JarCard({
           type="button"
           aria-expanded={open}
           aria-label={`Show ${product.name}`}
-          onClick={() => setOpen((current) => !current)}
+          onClick={() => setOpen(true)}
           className={cn(
             "grid h-11 w-11 place-items-center rounded-full bg-ivory text-forest shadow-md transition",
             open ? "pointer-events-none absolute right-3 bottom-3 opacity-0" : "relative",
@@ -138,8 +138,8 @@ export function ValleyJarsSection() {
   }));
 
   return (
-    <section className="bg-ivory py-14 sm:py-20">
-      <Container className="space-y-8">
+    <section className="bg-ivory pt-6 pb-4 sm:pt-8 sm:pb-5">
+      <Container className="space-y-5">
         <div className="max-w-xl space-y-2">
           <h2 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-[2.5rem]">
             {section?.title || "Three Jars from the Valley"}
