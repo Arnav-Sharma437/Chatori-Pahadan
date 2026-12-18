@@ -36,7 +36,10 @@ function JarCard({
 }) {
   const [open, setOpen] = useState(false);
   const price = product.variants[0]?.price ?? product.price;
-  const detail = product.weight || product.category;
+  const rawWeight = product.variants[0]?.weight || product.weight || "";
+  const detail = /\d/.test(rawWeight) && /[gklm]/i.test(rawWeight) && !/pack/i.test(rawWeight)
+    ? rawWeight
+    : null;
 
   return (
     <article className="spotlight-card relative aspect-[4/5] overflow-hidden rounded-[1.75rem] bg-cream">
@@ -47,11 +50,6 @@ function JarCard({
         sizes="(max-width: 640px) 100vw, 33vw"
         className="object-cover"
       />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-ink/60 to-transparent" />
-      <h3 className="absolute top-5 right-16 left-5 font-display text-2xl leading-none font-semibold tracking-wide text-ivory uppercase sm:text-[1.7rem]">
-        {product.name}
-      </h3>
-
       <div
         className="absolute right-4 bottom-4 z-10"
         onMouseEnter={() => setOpen(true)}
